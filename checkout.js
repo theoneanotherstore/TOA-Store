@@ -178,6 +178,7 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
   const cr=await sb.functions.invoke(RZP.createFn,{body:{customer:c,items}});
   if(cr.error||!cr.data||!cr.data.order_id)throw new Error("Could not start the payment. Please try again.");
   emit("initiated",cr.data.order_id);
+  if(dg.open)dg.close();
   return new Promise((resolve,reject)=>{
    const rz=new Razorpay({key:RZP.keyId,order_id:cr.data.order_id,amount:cr.data.amount,currency:"INR",name:"theoneanother",description:"Order payment",
     prefill:{name:c.name,email:c.email,contact:c.phone},theme:{color:"#ff6a00"},
@@ -199,8 +200,9 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
    const c=customer(),items=await uploadItems();
    const id=await placeRzp(items,c);
    emit("success");
+   if(!dg.open)dg.showModal();
    done(id,c,total)}
-  catch(err){K.busy=false;b.disabled=false;fail(err)}}
+  catch(err){K.busy=false;b.disabled=false;if(!dg.open)open();fail(err)}}
  function fail(err){const m=E(err&&err.message||"Could not place your order");
   status("fail",`<b>Order not completed</b><span>${m}</span><span>If money was deducted, please do not pay again. Message us on WhatsApp and we will sort it out.</span><span class="row"><button type="button" class="pri" id="k9-retry">Try again</button><a class="btn" target="_blank" rel="noopener" href="${wa("Hi theoneanother, I had a problem placing my order on the website.")}">WhatsApp us</a></span>`);
   loadData().then(shop).catch(()=>{})}

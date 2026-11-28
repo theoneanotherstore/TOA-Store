@@ -61,6 +61,6 @@ async function confirmOnWhatsApp(orderNumber: string, c: any, amountPaise: numbe
   const claim = await d.from("orders").update({ wa_confirm_sent_at: now() }).eq("id", o.id).is("wa_confirm_sent_at", null).select("id");
   if (!claim.data?.length) return;
   const amount = (amountPaise / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
-  const r = await sendTemplate({ to: c.phone, template: env("WA_TPL_ORDER") || "toa_order_confirmed", params: [firstName(c.name), orderNumber, amount], ref: orderNumber });
+  const r = await sendTemplate({ to: c.phone, template: env("WA_TPL_ORDER") || "toa_order_confirmed", params: [firstName(c.name), orderNumber, amount], names: ["customer_name", "order_number", "amount"], ref: orderNumber });
   if (!r.ok) await d.from("orders").update({ wa_confirm_sent_at: null }).eq("id", o.id);   // allow a retry later
 }

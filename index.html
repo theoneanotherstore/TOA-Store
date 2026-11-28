@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://shop.theoneanother.in/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
-{"@type":"Store","name":"theoneanother","url":"https://shop.theoneanother.in/","logo":"https://shop.theoneanother.in/apple-touch-icon.png","email":"theoneanotherstore@gmail.com","telephone":"+917397193050","sameAs":["https://www.instagram.com/theoneanother.in"],"areaServed":"IN","address":{"@type":"PostalAddress","streetAddress":"15/1/2, Kattabomman Main Street, Kodungaiyur","addressLocality":"Chennai","postalCode":"600118","addressCountry":"IN"}},
+{"@type":"Store","name":"theoneanother","url":"https://shop.theoneanother.in/","logo":"https://shop.theoneanother.in/apple-touch-icon.png","email":"theoneanotherstore@gmail.com","telephone":"+917397193050","sameAs":["https://www.instagram.com/theoneanother.in"],"areaServed":"IN"},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"How does ordering work?","acceptedAnswer":{"@type":"Answer","text":"Pick a product and size, upload your photos if it is a Customization product, add a short note if you like, and pay securely with Razorpay (UPI, cards, net banking). We check your photos with you on WhatsApp before printing."}},
 {"@type":"Question","name":"Which photos can I upload?","acceptedAnswer":{"@type":"Answer","text":"JPG, JPEG, PNG, WebP or PDF files, up to 10 per product and 50 MB each. Customised polaroids need at least 5 designs and customised stickers at least 10. Customised UNO cards need two PDFs: one with all card designs (front and back) and one for the packaging."}},
@@ -51,9 +51,10 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 :focus-visible{outline:3px solid #ffb27a;outline-offset:2px}
 .sf{font-family:var(--display);font-style:italic;font-weight:500;letter-spacing:-.03em}
 .eyebrow{display:block;color:var(--o2);font:700 12px Roboto;letter-spacing:.2em;text-transform:uppercase;margin-bottom:10px}
-.band{background:#ff6a00;color:#17120e;overflow:hidden;white-space:nowrap;font-weight:500;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
-.band div{display:inline-block;padding:9px 0;animation:mq 42s linear infinite}
+.band{background:#ff6a00;color:#17120e;overflow:hidden;white-space:nowrap;font-weight:500;font-size:12.5px;letter-spacing:.02em}
+.band div{display:inline-block;padding:9px 0;animation:mq 75s linear infinite}
 .band span{padding:0 30px}
+.band a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 @keyframes mq{to{transform:translateX(-50%)}}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;display:flex;align-items:center;gap:16px;padding:12px 5vw;background:#ffffffe6;backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
 .logo{font-weight:700;font-size:24px;letter-spacing:-.05em;line-height:1;display:inline-flex;overflow:hidden;padding:6px 0}
@@ -216,7 +217,7 @@ footer .fl a:hover{color:var(--o2)}
 .rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
 .rg a{display:grid;gap:6px;font-size:13px;cursor:pointer}.rg a b{font-weight:500}
 body.productpage{background:#fff}
-body.productpage>.band,body.productpage>section{display:none!important}
+body.productpage>section{display:none!important}
 body.productpage #productPage{display:block;max-width:1280px;margin:0 auto;padding:32px 5vw 72px}
 .pd-back{display:inline-flex;align-items:center;gap:8px;margin-bottom:24px;color:var(--mut);font-weight:500}
 .pd-back:hover{color:var(--o2)}
@@ -374,7 +375,7 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 <footer id="contact"><div class="fg"><div><a class="logo" href="index.html" aria-label="theoneanother">theoneanother</a><p style="margin-top:8px">The one you never were. Custom posters, stickers, polaroids and UNO cards.</p><p class="cta" style="margin-top:14px"><a class="btn" id="waF" target="_blank" rel="noopener"></a><a class="btn" id="igF" target="_blank" rel="noopener"></a></p></div>
 <div class="fl"><h4>Shop</h4><a href="#shopgrid">Customizations</a><a href="#shopgrid">Ready-made</a><a href="#reviews">Reviews</a></div>
 <div class="fl"><h4>Help</h4><a href="#how">How it works</a><a href="#faq">Questions</a><a href="https://wa.me/917397193050" target="_blank" rel="noopener">WhatsApp support</a></div>
-<div><h4>Contact</h4><p>15/1/2, Kattabomman Main Street, Kodungaiyur, Chennai – 118<br>theoneanotherstore@gmail.com<br>+91 73971 93050</p><p style="margin-top:10px">Custom products are non-refundable and non-returnable. Minimum order ₹249. Lead time 5–7 working days.</p></div></div>
+<div><h4>Contact</h4><p>theoneanotherstore@gmail.com<br>+91 73971 93050</p><p style="margin-top:10px">Custom products are non-refundable and non-returnable. Minimum order ₹249. Lead time 5–7 working days.</p></div></div>
 <div class="fb"><span>© theoneanother</span><a href="#top">Back to top ↑</a></div></footer>
 <div class="band"><div id="band-bottom"></div></div>
 <div class="dov" id="dov" hidden></div>
@@ -420,7 +421,15 @@ let V={cat:"all",n:12,wl:LS("toa-wl",[])};
 const CQ=new URLSearchParams(location.search).get("cat"),PQ=new URLSearchParams(location.search).get("product");if(CQ!=null)document.body.classList.add("catpage");if(PQ!=null){document.body.classList.add("productpage");document.querySelectorAll("#contact a[href^='#']").forEach(a=>a.href="index.html"+a.getAttribute("href"))}
 const goTo=id=>{const el=$(id);if((CQ!=null||PQ!=null)&&(!el||el.offsetParent===null)){location.href="index.html#"+id;return}if(el&&!el.hidden)el.scrollIntoView({behavior:"smooth"})};
 $("waF").innerHTML=ic("chat")+" WhatsApp";$("waF").href=`https://wa.me/${WA}`;$("igF").innerHTML=ic("ig")+" Instagram";$("igF").href=IG;
-function band(){const n=new Date().toISOString().slice(0,10),on=S.set.band&&(!S.set.bf||n>=S.set.bf)&&(!S.set.bt||n<=S.set.bt),t=on?S.set.band.split("|").map(x=>`<span>${esc(x)}</span>`).join(""):"";["band","band-bottom"].forEach(id=>{const el=$(id);el.parentElement.hidden=!on;el.innerHTML=t+t})}
+function band(){
+ const items=[
+  `Delivery in 5–7 working days`,
+  `<a href="mailto:theoneanotherstore@gmail.com">Make reels or room tours? Collab with us →</a>`,
+  `Custom products are non-refundable and non-returnable`
+ ];
+ const t=items.map(x=>`<span>${x}</span>`).join("");
+ ["band","band-bottom"].forEach(id=>{$(id).innerHTML=t+t})
+}
 function cartBtn(){$("cartBtn").innerHTML=ic("bag")+" "+C.reduce((a,i)=>a+i.q,0)}
 const isSeparateUno=p=>p.t=="uno"&&p.name.toLowerCase()=="thalapathy uno cards",customProducts=()=>S.P.filter(p=>p.cu&&!isSeparateUno(p));
 const secs=()=>{const cu=customProducts();return[...S.C,{id:null,name:"More"}].map(c=>({id:c.id,name:c.name,l:S.P.filter(p=>((p.cat||null)===c.id&&(!p.cu||isSeparateUno(p)))||(c.name.toLowerCase()=="customizations"&&cu.includes(p)))})).filter(x=>x.l.length)};

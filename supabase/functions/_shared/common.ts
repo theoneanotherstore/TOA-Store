@@ -54,14 +54,15 @@ async function log(phone: string, template: string, res: { ok: boolean; id: stri
   try { await db().from("wa_messages").insert({ direction: "out", phone: digits10(phone), template, status: res.ok ? "sent" : "failed", wa_message_id: res.id, error: res.error, ref: ref ?? null }); } catch (_) { /* logging must never break a send */ }
 }
 
-/** Send an approved template. For the OTP template pass `code`; otherwise pass the body variables in `params`. */
-export async function sendTemplate(o: { to: string; template: string; params?: string[]; code?: string; ref?: string }) {
+/** Send an approved template. For the OTP template pass `code`; otherwise pass the body variables in `params` (and their variable names in `names` if the template uses named variables). */
+export async function sendTemplate(o: { to: string; template: string; params?: string[]; names?: string[]; code?: string; ref?: string }) {
   const components: unknown[] = [];
   if (o.code) {
     components.push({ type: "body", parameters: [{ type: "text", text: o.code }] },
       { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: o.code }] });
   } else if (o.params?.length) {
-    components.push({ type: "body", parameters: o.params.map((t) => ({ type: "text", text: clean(t) })) });
+    // templates made with NAMED variables ({{customer_name}}) need parameter_name; pass `names` in the same order as `params`
+    components.push({ type: "body", parameters: o.params.map((t, i) => ({ type: "text", text: clean(t), ...(o.names?.[i] ? { parameter_name: o.names[i] } : {}) })) });
   }
   const template: Record<string, unknown> = { name: o.template, language: { code: env("WA_TEMPLATE_LANG") || "en" } };
   if (components.length) template.components = components;

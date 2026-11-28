@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
       const { data: oo } = await d.rpc("wa_is_opted_out", { p: digits10(c.phone) });
       if (oo) return reply(req, { error: "This customer asked not to be contacted." }, 403);
       const items = (c.items ?? []).map((i: any) => `${i.name}${i.qty > 1 ? " x" + i.qty : ""}`).join(", ") || "your items";
-      const r = await sendTemplate({ to: c.phone, template: env("WA_TPL_FOLLOWUP") || "toa_cart_followup", params: [firstName(c.name), items, `${SHOP()}/#r=${c.token}`], ref: "followup:" + c.id });
+      const r = await sendTemplate({ to: c.phone, template: env("WA_TPL_FOLLOWUP") || "toa_cart_followup", params: [firstName(c.name), items, `${SHOP()}/#r=${c.token}`], names: ["customer_name", "items", "link"], ref: "followup:" + c.id });
       if (!r.ok) return reply(req, { error: "WhatsApp said: " + r.error }, 502);
       await d.from("rec_messages").insert({ checkout_id: c.id, channel: "whatsapp", status: "sent", detail: "Sent by template", provider_id: r.id });
       return reply(req, { ok: true });
@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
       if (offer.length < 5) return reply(req, { error: "Write the offer text first." }, 400);
       const tpl = env("WA_TPL_OFFERS") || "toa_offers";
       if (b.kind === "offer_one") {
-        const r = await sendTemplate({ to: String(b.phone), template: tpl, params: ["there", offer, link(b.link)], ref: "offer_test" });
+        const r = await sendTemplate({ to: String(b.phone), template: tpl, params: ["there", offer, link(b.link)], names: ["customer_name", "offer", "link"], ref: "offer_test" });
         return r.ok ? reply(req, { ok: true }) : reply(req, { error: "WhatsApp said: " + r.error }, 502);
       }
       const { data: list } = await d.rpc("wa_offer_audience");
@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
       if (b.dry_run) return reply(req, { ok: true, audience: everyone.length, already_sent: already.size, pending: people.length, cap: DAILY_CAP, can_send_now: Math.min(room, people.length, PER_CALL) });
       const batch = people.slice(0, Math.min(room, PER_CALL));
       let sent = 0, failed = 0;
-      for (const p of batch) { const r = await sendTemplate({ to: p.phone, template: tpl, params: [firstName(p.name), offer, link(b.link)], ref: "offer" }); r.ok ? sent++ : failed++; await sleep(150); }
+      for (const p of batch) { const r = await sendTemplate({ to: p.phone, template: tpl, params: [firstName(p.name), offer, link(b.link)], names: ["customer_name", "offer", "link"], ref: "offer" }); r.ok ? sent++ : failed++; await sleep(150); }
       return reply(req, { ok: true, sent, failed, remaining: Math.max(0, people.length - batch.length), daily_room_left: Math.max(0, room - batch.length) });
     }
     return reply(req, { error: "Unknown request" }, 400);

@@ -1,4 +1,4 @@
-// Browser -> { customer:{name,email,phone,address}, items:[{variant_id,qty,note,photos}] }  ->  { order_id, amount }
+// Browser -> { customer:{name,email,phone,address}, items:[{variant_id,qty,note,photos}], coupon_code? }  ->  { order_id, amount }
 // The price is always worked out HERE from the variants table. Nothing the browser says about money is trusted.
 import { db, env, preflight, reply, validEmail, validPhone } from "../_shared/common.ts";
 
@@ -33,14 +33,22 @@ Deno.serve(async (req) => {
     const min = Number(m?.value) || 249;
     if (total < min) return reply(req, { error: `Minimum order is ₹${min}` }, 400);
 
-    const amount = Math.round(total * 100);   // paise
+    // Coupon: re-validated here from the variants table. The browser only sends the code, never an amount.
+    let discount = 0, couponCode: string | null = null;
+    const codeIn = String(body?.coupon_code ?? "").trim().slice(0, 40);
+    if (codeIn) {
+      const { data: q, error: qe } = await d.rpc("quote_coupon", { p_code: codeIn, p_items: items.map((i: any) => ({ variant_id: i.variant_id, qty: i.qty })), p_phone: customer.phone });
+      if (qe || !q?.valid) return reply(req, { error: q?.message ?? "This coupon could not be applied." }, 400);
+      discount = Number(q.discount) || 0; couponCode = String(q.code);
+    }
+    const amount = Math.round((total - discount) * 100);   // paise
     const auth = "Basic " + btoa(`${env("RAZORPAY_KEY_ID")}:${env("RAZORPAY_KEY_SECRET")}`);
     const r = await fetch("https://api.razorpay.com/v1/orders", { method: "POST", headers: { Authorization: auth, "Content-Type": "application/json" },
-      body: JSON.stringify({ amount, currency: "INR", receipt: "toa_" + Date.now().toString(36), notes: { customer: customer.name, phone: customer.phone } }) });
+      body: JSON.stringify({ amount, currency: "INR", receipt: "toa_" + Date.now().toString(36), notes: { customer: customer.name, phone: customer.phone, coupon: couponCode ?? "", discount: String(discount) } }) });
     const o = await r.json().catch(() => ({}));
     if (!r.ok || !o?.id) { console.error("razorpay order failed", JSON.stringify(o)); return reply(req, { error: "Could not start the payment. Please try again." }, 502); }
 
-    const ins = await d.from("razorpay_pending").insert({ rzp_order_id: o.id, status: "created", amount, customer, items });
+    const ins = await d.from("razorpay_pending").insert({ rzp_order_id: o.id, status: "created", amount, customer, items, coupon_code: couponCode, discount });
     if (ins.error) { console.error("pending insert failed", ins.error.message); return reply(req, { error: "Could not start the payment. Please try again." }, 500); }
     return reply(req, { order_id: o.id, amount });
   } catch (e) { console.error(e); return reply(req, { error: "Something went wrong." }, 500); }

@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
         const { data: taken } = await d.rpc("wa_email_taken", { e: email });
         if (taken) return reply(req, { error: "This email is already in use. Try logging in or use another email." }, 409);
       } else if (!existing) {
-        return reply(req, { error: "No account found for this number. Create one first." }, 404);
+        return reply(req, { ok: true, expires_in: TTL_MIN * 60 }); // same answer as a real send, so nobody can probe which numbers have accounts (nothing is sent)
       }
 
       // rate limits

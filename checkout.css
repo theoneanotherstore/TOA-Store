@@ -90,3 +90,12 @@ dialog.wide[data-co]{width:min(96vw,1000px)}
 .k9-act .pri{max-width:none}
 dialog.wide[data-co]{overflow-x:hidden}
 }
+
+/* coupon box (payment step) */
+.k9-cp{display:grid;gap:6px}
+.k9-cp label{font-size:13px;font-weight:500}
+.k9-cpr{display:flex;gap:8px}
+.k9-cpr input{flex:1;min-width:0;font-size:16px;text-transform:uppercase;letter-spacing:.06em}
+.k9-cpr button,.k9-cpok button{white-space:nowrap}
+.k9-cpok{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--peach);font-size:14px}
+.k9-disc b,.k9-disc span{color:#15803d}

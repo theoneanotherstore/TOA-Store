@@ -424,13 +424,9 @@ const CQ=new URLSearchParams(location.search).get("cat"),PQ=new URLSearchParams(
 const goTo=id=>{const el=$(id);if((CQ!=null||PQ!=null)&&(!el||el.offsetParent===null)){location.href="index.html#"+id;return}if(el&&!el.hidden)el.scrollIntoView({behavior:"smooth"})};
 $("waF").innerHTML=ic("chat")+" WhatsApp";$("waF").href=`https://wa.me/${WA}`;$("igF").innerHTML=ic("ig")+" Instagram";$("igF").href=IG;
 function band(){
- const items=[
-  `Delivery in 5–7 working days`,
-  `<a href="mailto:theoneanotherstore@gmail.com">Make reels or room tours? Collab with us →</a>`,
-  `Custom products are non-refundable and non-returnable`
- ];
- const t=items.map(x=>`<span>${x}</span>`).join("");
- ["band","band-bottom"].forEach(id=>{$(id).innerHTML=t+t})
+ const item=`Fan art, not official merchandise unless stated. Artwork concerns: <a href="mailto:theoneanotherstore@gmail.com">theoneanotherstore@gmail.com</a> · Order help: <a href="https://wa.me/${WA}?text=${encodeURIComponent("Hi theoneanother, I need help with my order. (via shop.theoneanother.in)")}" target="_blank" rel="noopener">WhatsApp us via shop.theoneanother.in</a> · © 2026 theoneanother`;
+ const t=`<span>${item}</span>`.repeat(6);
+ ["band","band-bottom"].forEach(id=>{$(id).innerHTML=t})
 }
 function cartBtn(){$("cartBtn").innerHTML=ic("bag")+" "+C.reduce((a,i)=>a+i.q,0)}
 const isSeparateUno=p=>p.t=="uno"&&p.name.toLowerCase()=="thalapathy uno cards",customProducts=()=>S.P.filter(p=>p.cu&&!isSeparateUno(p));

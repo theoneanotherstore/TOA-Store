@@ -55,3 +55,20 @@ header.top .logo{align-self:center}
 
 /* 8. FAQ: question text and the + sign centred on the same line ---------------------------------------- */
 details summary{display:flex;align-items:center;justify-content:space-between;gap:16px}
+
+/* 9. Checkboxes and radios: ui.css gives every input min-height:46px, which made each tick box 46px tall and pushed it below its text.
+      Now a fixed 18px box, sitting level with the first line of its label. ---------------------------------------- */
+input[type=checkbox],input[type=radio]{width:18px;height:18px;min-height:0;padding:0;flex:none;accent-color:var(--o2)}
+input[type=checkbox]{margin:1px 0 0}
+label:has(>input[type=checkbox]),.k9-chk,#acct .ac-ck{display:flex;align-items:flex-start;gap:10px;line-height:1.45;text-align:left}
+.k9-chk span,.ac-ck span{flex:1;min-width:0}
+
+/* 10. Checkout steps: fields, notes and buttons are direct children of each <section>, not of the <form>, so the form's grid gap never reached them. */
+.k9-wrap form>section{display:grid;gap:16px;align-content:start}
+.k9-wrap form>section[hidden]{display:none}
+.k9-wrap form>section>h3{margin-bottom:-8px}              /* heading and its intro line read as one block */
+.k9-wrap form>section>.k9-chk+.k9-chk,
+.k9-wrap form>section>.k9-chk+p{margin-top:-6px}          /* the two reminder boxes and their note stay together */
+.k9-act>span:empty{display:none}
+.k9-act>.pri:last-child{margin-left:auto}                  /* single "Continue" button sits on the right like the other steps */
+.k9-act{margin-top:4px}

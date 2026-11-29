@@ -1,0 +1,57 @@
+/* Alignment pass. Load AFTER ui.css (last stylesheet). One gutter, one column, equal cards, consistent icons. */
+
+:root{--gx:5vw}   /* the single left/right gutter every section already uses */
+
+/* 1. Everything shares the same left and right edge ------------------------------------------------ */
+header.top{padding-inline:var(--gx)}                       /* was 4vw on phones, so the logo sat left of the content */
+.hmhero{margin-inline:var(--gx);border-radius:24px}        /* was full-bleed, so its corners touched the screen edge */
+section#how,section#thanks.brand{margin-inline:var(--gx)}  /* were 3vw / 2vw, wider than the text column */
+
+/* 2. Header: logo, nav and icons on one centre line, cart count centred on its icon ---------------- */
+header.top{align-items:center}
+header.top .logo{align-self:center}
+.hacts{align-items:center}
+.hacts #cartBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1;font-weight:700}
+.hacts #cartBtn .ic{display:block;flex:none}
+.hacts{margin-right:-6px}                                   /* optical: icon edges line up with the content's right edge */
+
+/* 3. Shop heading and "Sort by" on one row (wide screens), stacked and tidy on phones ---------------- */
+@media(min-width:701px){
+  #shopgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px}
+  #shopgrid>*{grid-column:1/-1}
+  #shopgrid>.hd{grid-column:1;grid-row:1;margin-bottom:22px}
+  #shopgrid>.sortbar{grid-column:2;grid-row:1;align-self:end;margin:0 0 22px}
+}
+.sortbar select{min-height:44px;height:44px}
+.sortbar>div{align-items:center}
+
+/* 4. Product cards: equal height per row, price row and button always on the same line ------------------ */
+.grid{align-items:stretch}
+.pc{align-content:stretch;grid-template-rows:auto 1fr auto auto}
+.pc-name{align-self:start}
+.pc .row{min-height:30px;align-items:center}
+.pc>button{align-self:end}
+
+/* 5. Icons: one box size, centred, same stroke as the header icons -------------------------------- */
+.t5-chip{line-height:1.2}
+.t5-chip svg,.t5-ico svg{width:1.2em;height:1.2em;flex:none;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.t5-chip svg{color:var(--o2)}
+.t5-ico{display:grid;place-items:center;width:44px;height:44px;margin-bottom:6px;border-radius:14px;background:var(--peach);color:var(--o2);font-size:0}
+.t5-ico svg{width:22px;height:22px}
+.t5-pol div{display:flex;flex-direction:column;align-items:flex-start}
+.t5-pol h3{margin:4px 0 6px}
+
+/* 6. Social cards: heading and follow button behave the same in both cards ------------------------- */
+.t5-social__panel .hd{flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px}
+@media(max-width:700px){
+  .t5-social__panel .hd{flex-direction:column;align-items:flex-start}
+}
+
+/* 7. Reviews header and rating on one centre line --------------------------------------------------- */
+#reviews .hd{align-items:center}
+.t5-avg{align-items:center}
+.t5-avg b{line-height:1}
+.t5-st{line-height:1}
+
+/* 8. FAQ: question text and the + sign centred on the same line ---------------------------------------- */
+details summary{display:flex;align-items:center;justify-content:space-between;gap:16px}

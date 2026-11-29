@@ -29,7 +29,7 @@
    ============================================================================= */
 (function(){
  "use strict";
- const RZP={enabled:true,keyId:"place",createFn:"create-razorpay-order",verifyFn:"verify-razorpay-payment"};
+ const RZP={enabled:true,keyId:"rzp_live_U5zCKoqBh9Cwob",createFn:"create-razorpay-order",verifyFn:"verify-razorpay-payment"};
 
  const $=i=>document.getElementById(i),E=s=>esc(s==null?"":s),money=n=>inr(n),say=m=>toast(m);
  const dg=$("dg");

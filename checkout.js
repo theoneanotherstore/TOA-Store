@@ -113,7 +113,7 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
 <section data-p="2" hidden><h3 tabindex="-1">Payment</h3><p class="mut" id="k9-due">Total to pay <b>${money(due())}</b>. Shipping is free.</p>
 <div class="k9-pm" role="radiogroup" aria-label="Payment method">
 <label class="k9-opt"><input type="radio" name="k-pm" value="rzp" checked><span><b>UPI, cards, net banking, wallets</b><small>Secure payment window by Razorpay. Your payment is confirmed automatically. We never see or store your card details.</small></span></label></div>
-<div class="k9-box" id="k9-rz" hidden><b>Pay on Razorpay</b><span class="mut">A secure Razorpay window opens to take your payment. Your order is created once it succeeds.</span></div>
+<div class="k9-box" id="k9-rz" hidden></div>
 <div class="k9-cp" id="k9-cp">${cpHtml()}</div>
 <div><label class="k9-chk"><input type="checkbox" id="k-tc"> <span>I understand custom products are non-refundable and non-returnable.</span></label><small class="k9-er" id="k-tc-er" role="alert"></small></div>
 <div class="k9-st" id="k9-st" role="status" aria-live="polite" hidden></div>
@@ -124,7 +124,7 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
   if(K.d["k-st"])$("k-st").value=K.d["k-st"];
   sync();pay();show(K.step);if(!dg.open)dg.showModal()}
 
- const pay=()=>{const b=$("k9-pay");if(!b)return;const ready=paymentReady();b.textContent=ready?"Pay "+money(due())+" securely":"Online payment unavailable";b.disabled=!ready;const z=$("k9-rz");if(z){z.hidden=false;if(!ready)z.innerHTML=`<b>Online payment is not set up yet.</b><span class="mut">You can contact us to place your order on WhatsApp instead.</span><a class="btn pri" target="_blank" rel="noopener" href="${orderOnWhatsApp()}">Order on WhatsApp</a>`}};
+ const pay=()=>{const b=$("k9-pay");if(!b)return;const ready=paymentReady();b.textContent=ready?"Pay "+money(due())+" securely":"Online payment unavailable";b.disabled=!ready;const z=$("k9-rz");if(z){z.hidden=ready;if(!ready)z.innerHTML=`<b>Online payment is not set up yet.</b><span class="mut">You can contact us to place your order on WhatsApp instead.</span><a class="btn pri" target="_blank" rel="noopener" href="${orderOnWhatsApp()}">Order on WhatsApp</a>`}};
  /* ---------- coupon ---------- */
  const cpHtml=()=>K.cp
   ?`<div class="k9-cpok"><span><b>${E(K.cp.code)}</b> applied. You save ${money(off())}.</span><button type="button" id="k9-cpx">Remove</button></div>`

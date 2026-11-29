@@ -47,9 +47,19 @@ export async function finalizeOrder(rzpOrderId: string, paymentId: string, paidA
   if (up.error) up = await d.from("orders").update({ paid: true, razorpay_payment_id: paymentId }).eq("number", num);
   if (up.error) console.error("could not mark order paid", num, up.error.message);
 
+  // coupon: record it on the order, take it off the order total, and count the use (never blocks the order)
+  if (row.coupon_code && Number(row.discount) > 0) {
+    try {
+      const disc = Number(row.discount);
+      const { data: o } = await d.from("orders").select("total").eq("number", num).maybeSingle();
+      await d.from("orders").update({ coupon_code: row.coupon_code, discount_amount: disc, ...(o ? { total: Math.max(Number(o.total) - disc, 0) } : {}) }).eq("number", num);
+      await d.rpc("redeem_coupon", { p_code: row.coupon_code, p_order_number: num, p_phone: c.phone, p_discount: disc });
+    } catch (e) { console.error("coupon bookkeeping failed", num, e); }
+  }
+
   await d.from("razorpay_pending").update({ status: "done", order_number: num, updated_at: now() }).eq("rzp_order_id", rzpOrderId);
   await confirmOnWhatsApp(num, c, row.amount).catch((e) => console.error("whatsapp confirmation failed", e));
-  await sendReceiptEmail({ name: c.name, email: c.email, orderNumber: num, amountRupees: row.amount / 100, paymentId }).catch((e) => console.error("receipt email failed", e));
+  await sendReceiptEmail({ name: c.name, email: c.email, orderNumber: num, amountRupees: row.amount / 100, paymentId, couponCode: row.coupon_code, discount: Number(row.discount) || 0 }).catch((e) => console.error("receipt email failed", e));
   return { order_number: num };
 }
 

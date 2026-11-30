@@ -84,27 +84,6 @@ header nav{margin-left:auto;display:flex;gap:6px;align-items:center}
 .nl{display:inline-flex;align-items:center;min-height:42px;padding:8px 10px;border-radius:10px;color:#50473f;font:500 14px Roboto,sans-serif;text-decoration:none;white-space:nowrap}
 .nl:hover,.nl:focus-visible{color:var(--o2);background:none}
 
-/* Footer: same layout as Posterized, in theoneanother orange. For an all-orange footer use class="ft ft-orange". */
-footer.ft{margin:0;padding:0;background:#000;color:#fff;contain-intrinsic-size:auto 320px}
-.ft-in{padding:0;display:block}
-.ft-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 0;padding:70px 5vw 34px;font:500 13px Roboto,sans-serif;letter-spacing:.04em}
-.ft-links>*{position:relative;padding:0 12px;color:#fff;text-decoration:none}
-.ft-links>:first-child{padding-left:0}
-.ft-links>*+*::before{content:"\00b7";position:absolute;left:-3px;color:#9b9188}
-.ft-links a:hover{color:#ff8a1f}
-.ft-help{display:block;margin:0;padding:24px 16px;border:1px solid #ffffff59;border-radius:16px;text-align:center;color:#fff;font:700 18px Roboto,sans-serif;text-decoration:none}
-.ft-help b{color:#ff8a1f}
-.ft-help:hover{border-color:#ff8a1f}
-.ft-collab{margin:0;max-width:none;padding:32px 5vw 30px;text-align:center;color:#fff;font-size:16px}
-.ft-collab a{color:#ff8a1f;font-weight:700;text-decoration:none}
-.fband{background:#ff6a00;color:#17120e;text-align:center;font:500 12.5px Roboto,sans-serif;letter-spacing:.02em;line-height:1.5;padding:11px 5vw}
-.fband a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-footer.ft-orange{background:#ff6a00;color:#17120e}
-footer.ft-orange .ft-links>*,footer.ft-orange .ft-help,footer.ft-orange .ft-help b,footer.ft-orange .ft-collab,footer.ft-orange .ft-collab a{color:#17120e}
-footer.ft-orange .ft-help{border-color:#17120e66}
-footer.ft-orange .ft-links>*+*::before{color:#3a2412}
-footer.ft-orange+.fband{background:#17120e;color:#fff}
-@media(max-width:700px){.ft-links{padding:44px 5vw 26px}.ft-help{font-size:16px;padding:20px 14px}.ft-collab{padding:26px 5vw 24px}}
 .mc{flex:1 1 0;min-width:0}
 .mc h4{font:700 11px Roboto;letter-spacing:.16em;text-transform:uppercase;color:var(--o2);margin-bottom:10px}
 .mc a,.mt{display:block;padding:6px 0;font-size:15px;color:var(--ink)}
@@ -389,6 +368,7 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 <link rel="stylesheet" href="checkout.css">
 <link rel="stylesheet" href="ui.css">
 <link rel="stylesheet" href="alignment.css">
+<link rel="stylesheet" href="footer.css">
 </head>
 <body>
 <div class="band"><div id="band"></div></div>
@@ -407,12 +387,7 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 <details><summary>Is there a minimum order?</summary><p>Yes, the minimum order is ₹249.</p></details>
 </section>
 <section class="brand thanks" id="thanks"><div><span class="eyebrow">A note from us</span><h2>Thank you for <span class="sf">choosing us.</span></h2><p>Every order supports our small print studio in Chennai and helps us turn your favorite memories into something you can hold on to. Thank you for being part of our story.</p></div></section>
-<footer id="contact" class="ft"><div class="ft-in">
-<nav class="ft-links" aria-label="Footer"><span>&copy; 2026, theoneanother</span><a href="#policies">Refund policy</a><a href="#policies">Shipping policy</a><a href="#" id="t5-tr2">Track your order</a><a id="waF" target="_blank" rel="noopener">WhatsApp support</a><a href="mailto:theoneanotherstore@gmail.com">Contact information</a></nav>
-<a class="ft-help" id="waF2" target="_blank" rel="noopener">Need help with an order? <b>Help &amp; Support &rarr;</b></a>
-<p class="ft-collab">Make reels or room tours? <a id="igF2" target="_blank" rel="noopener">Collab with us &rarr;</a></p>
-</div></footer>
-<div class="fband" id="band-bottom">Fan art, not official merchandise unless stated. Artwork concerns: <a href="mailto:theoneanotherstore@gmail.com">theoneanotherstore@gmail.com</a> &middot; Order help: <a href="https://wa.me/917397193050?text=Hi%20theoneanother%2C%20I%20need%20help%20with%20my%20order.%20(via%20shop.theoneanother.in)" target="_blank" rel="noopener">WhatsApp us via shop.theoneanother.in</a> &middot; &copy; 2026 theoneanother</div>
+<script src="footer.js"></script>
 <div class="dov" id="dov" hidden></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" inert><div class="dwh"><a class="dwlogo" href="index.html">theoneanother</a><button type="button" class="dwx" id="dwx" aria-label="Close menu">×</button></div><nav class="dwn" id="dwn" aria-label="Mobile"></nav></aside>
 <dialog id="dg"></dialog>
@@ -455,7 +430,7 @@ let V={cat:"all",n:12,wl:LS("toa-wl",[])};
 /* ?cat=<id> opens a category page that lists every product of that category */
 const CQ=new URLSearchParams(location.search).get("cat"),PQ=new URLSearchParams(location.search).get("product");if(CQ!=null)document.body.classList.add("catpage");if(PQ!=null){document.body.classList.add("productpage");document.querySelectorAll("#contact a[href^='#']").forEach(a=>a.href="index.html"+a.getAttribute("href"))}
 const goTo=id=>{const el=$(id);if((CQ!=null||PQ!=null)&&(!el||el.offsetParent===null)){location.href="index.html#"+id;return}if(el&&!el.hidden)el.scrollIntoView({behavior:"smooth"})};
-$("waF").href=`https://wa.me/${WA}`;$("waF2").href=`https://wa.me/${WA}`;if($("igF"))$("igF").href=IG;$("igF2").href=IG;
+if($("igF"))$("igF").href=IG;
 function band(){
  const item=`Fan art, not official merchandise unless stated. Artwork concerns: <a href="mailto:theoneanotherstore@gmail.com">theoneanotherstore@gmail.com</a> · Order help: <a href="https://wa.me/${WA}?text=${encodeURIComponent("Hi theoneanother, I need help with my order. (via shop.theoneanother.in)")}" target="_blank" rel="noopener">WhatsApp us via shop.theoneanother.in</a> · © 2026 theoneanother`;
  const t=`<span>${item}</span>`.repeat(6);

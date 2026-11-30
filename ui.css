@@ -7,7 +7,7 @@
   --o2: #b54708;
   --peach: #fff5ec;
   --g: linear-gradient(135deg, #ff9a45, #ed6a18);
-  --display: "Playfair Display", Georgia, serif;
+  --display: Roboto, system-ui, sans-serif;
   --ui-shadow: 0 18px 48px rgba(48, 34, 22, .08);
   --ui-shadow-hover: 0 24px 54px rgba(48, 34, 22, .13);
 }
@@ -67,7 +67,7 @@ textarea {
   border-color: #e5dbd0;
   border-radius: 12px;
   background: #fff;
-  font-size: 15px;
+  font-size: 13.5px;
 }
 
 textarea {
@@ -102,7 +102,7 @@ header nav {
 }
 
 .logo {
-  font-size: 22px;
+  font-size: 20px;
   letter-spacing: -.055em;
 }
 
@@ -114,7 +114,7 @@ header nav {
   min-height: 42px;
   padding: 8px 10px;
   color: #50473f;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .nb:hover,
@@ -188,7 +188,7 @@ header nav {
   border-radius: 50%;
   background: var(--o);
   color: #fff;
-  font: 700 14px/1 Roboto, sans-serif;
+  font: 700 13.5px/1 Roboto, sans-serif;
   text-transform: uppercase;
 }
 
@@ -324,7 +324,7 @@ html, body, button, input, select, textarea, dialog {
 
 .wl-item__info h3 {
   margin: 0 0 4px;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.35;
 }
 
@@ -502,7 +502,7 @@ h2 {
 .hmhero .hm-actions a.btn {
   min-height: 52px;
   padding: 0 34px;
-  font-size: 16px;
+  font-size: 15px;
   border: 0;
   border-radius: 999px;
   display: inline-flex;
@@ -543,7 +543,7 @@ h2 {
 
 .intro h1 {
   font-weight: 900;
-  font-size: clamp(40px, 7.4vw, 96px);
+  font-size: clamp(36px, 6.66vw, 86.5px);
   line-height: .98;
   letter-spacing: -.035em;
   text-transform: uppercase;
@@ -562,12 +562,12 @@ h2 {
   max-width: 56ch;
   margin: 22px auto 0;
   color: var(--mut);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 300;
 }
 
 .pd-title h1 {
-  font: 500 clamp(26px, 3vw, 34px)/1.1 var(--display);
+  font: 700 clamp(23.5px, 2.7vw, 30.5px)/1.1 var(--display);
   letter-spacing: -.03em;
 }
 
@@ -628,14 +628,14 @@ h2 {
 
 .catsec-hd h3 {
   font-weight: 900;
-  font-size: clamp(24px, 3.4vw, 40px);
+  font-size: clamp(21.5px, 3.06vw, 36px);
   line-height: 1.05;
   letter-spacing: -.02em;
   text-transform: uppercase;
 }
 
 .catsec-hd .mut {
-  font-size: 14px;
+  font-size: 13.5px;
   white-space: nowrap;
 }
 
@@ -650,7 +650,7 @@ h2 {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 15px;
+  font-size: 13.5px;
 }
 
 .sr {
@@ -665,7 +665,7 @@ h2 {
 .backlink {
   display: inline-block;
   font-weight: 500;
-  font-size: 15px;
+  font-size: 13.5px;
   color: var(--mut);
   margin-bottom: 6px;
 }
@@ -741,7 +741,7 @@ h2 {
 
 .pc h3 {
   padding-inline: 3px;
-  font-size: 15px;
+  font-size: 13.5px;
   letter-spacing: -.01em;
 }
 
@@ -817,7 +817,7 @@ h2 {
 }
 
 .shop-custom__head h3 {
-  font: 500 clamp(23px, 3vw, 32px)/1.15 Roboto, sans-serif;
+  font: 700 clamp(20.5px, 2.7vw, 29px)/1.15 Roboto, sans-serif;
   letter-spacing: -.025em;
   color: #fff;
 }
@@ -829,7 +829,7 @@ h2 {
 .shop-custom__head p {
   max-width: 38ch;
   color: #d9cfc6;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .shop-custom .cgrid {
@@ -857,7 +857,7 @@ h2 {
 }
 
 .shop-custom .cb h3 {
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .shop-custom .cb p {
@@ -888,7 +888,7 @@ h2 {
 .shop-custom .steps b {
   margin-bottom: 10px;
   color: var(--o2);
-  font-size: clamp(30px, 3vw, 38px);
+  font-size: clamp(27px, 2.7vw, 34px);
 }
 
 .shop-custom .steps p {
@@ -932,7 +932,7 @@ h2 {
 }
 
 .steps b {
-  font-size: 38px;
+  font-size: 34px;
 }
 
 /* ===== FAQ, footer ===== */
@@ -943,7 +943,7 @@ details {
 summary {
   min-height: 44px;
   align-items: center;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 details p {
@@ -1093,7 +1093,7 @@ dialog h2 {
   }
 
   .logo {
-    font-size: 19px;
+    font-size: 17px;
   }
 
   .hacts {
@@ -1128,7 +1128,7 @@ dialog h2 {
     flex: 1 1 40%;
     min-height: 48px;
     padding: 0 16px;
-    font-size: 15px;
+    font-size: 13.5px;
   }
 
   .intro {
@@ -1136,11 +1136,11 @@ dialog h2 {
   }
 
   .intro h1 {
-    font-size: clamp(34px, 10.5vw, 52px);
+    font-size: clamp(30.5px, 9.45vw, 47px);
   }
 
   .intro p {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .hd {
@@ -1200,7 +1200,7 @@ dialog h2 {
   }
 
   .shop-custom .cb h3 {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .shop-custom .steps {

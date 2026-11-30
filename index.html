@@ -470,7 +470,7 @@ function hero(){const box=$("hmbg");if(CQ!=null||PQ!=null||!box||box.dataset.rea
   dots.onclick=e=>{const d=e.target.closest(".hm-d");if(d)show([...dots.children].indexOf(d))};
   show(0)},()=>{})}
 const saved=p=>V.wl.includes(p.id);
-const card=p=>`<article class="pc"><div class="pw"><a class="pc-link" href="index.html?product=${encodeURIComponent(p.id)}" aria-label="View ${esc(p.name)}">${art(p)}</a><button type="button" class="wl ${saved(p)?"on":""}" data-w="${p.id}" aria-pressed="${saved(p)}" aria-label="${saved(p)?"Remove from":"Save to"} wishlist: ${esc(p.name)}">${saved(p)?"✦":"✧"}</button></div><a class="pc-name" href="index.html?product=${encodeURIComponent(p.id)}"><h3>${esc(p.name)}</h3></a><div class="row"><span>From <b>${from(p)}</b></span>${out(p)?'<span class="tag out">Out of stock</span>':'<span class="tag">In stock</span>'}</div><button class="${out(p)?"":"blk"}" data-o="${p.id}" ${out(p)?"disabled":""}>${out(p)?"Out of stock":"View product"}</button></article>`;
+const card=p=>`<article class="pc"><div class="pw"><a class="pc-link" href="index.html?product=${encodeURIComponent(p.id)}" aria-label="View ${esc(p.name)}">${art(p)}</a><button type="button" class="wl ${saved(p)?"on":""}" data-w="${p.id}" aria-pressed="${saved(p)}" aria-label="${saved(p)?"Remove from":"Save to"} wishlist: ${esc(p.name)}">${saved(p)?"✦":"✧"}</button></div><a class="pc-name" href="index.html?product=${encodeURIComponent(p.id)}"><h3>${esc(p.name)}</h3></a><div class="row"><span>From <b>${from(p)}</b></span>${out(p)?'<span class="tag out">Out of stock</span>':'<span class="tag">In stock</span>'}</div><button class="${out(p)?"":"blk"}" data-o="${p.id}" ${out(p)?"disabled":""}>${out(p)?"Out of stock":p.cu&&!isSeparateUno(p)?"Customise":"View product"}</button></article>`;
 /* Fade cards in as they scroll into view */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
 const reveal=()=>document.querySelectorAll(".pc:not(.in)").forEach((c,i)=>{c.style.transitionDelay=(i%4)*70+"ms";io.observe(c)});
@@ -549,12 +549,13 @@ dg.addEventListener("close",()=>{if(!document.body.classList.contains("productpa
 function ldp(){let el=$("ldp");if(!el){el=document.createElement("script");el.type="application/ld+json";el.id="ldp";document.head.appendChild(el)}
  el.textContent=JSON.stringify({"@context":"https://schema.org","@graph":S.P.map(p=>{const pr=p.v.map(v=>v.p);return{"@type":"Product",name:p.name,...(p.img?{image:[p.img]}:{}),description:p.desc||p.name+" by theoneanother",brand:{"@type":"Brand",name:"theoneanother"},offers:{"@type":"AggregateOffer",priceCurrency:"INR",lowPrice:Math.min(...pr),highPrice:Math.max(...pr),offerCount:pr.length,availability:"https://schema.org/"+(out(p)?"OutOfStock":"InStock")}}})})}
 /* Ready-made products use a shareable page URL instead of the quick-view dialog. */
-function openP(id){location.href="index.html?product="+encodeURIComponent(id)}
+function openP(id){const p=S.P.find(x=>x.id==id);if(p&&p.cu&&!isSeparateUno(p)){openB(id);return}location.href="index.html?product="+encodeURIComponent(id)}
 function productPage(id){
  cur=S.P.find(p=>p.id==id);
  const page=$("productPage");
  page.hidden=false;
  if(!cur){page.innerHTML='<a class="pd-back" href="index.html#shopgrid">← Back to shop</a><h2>Product not found</h2><p class="mut">This product may no longer be available.</p>';return}
+ if(cur.cu&&!isSeparateUno(cur)){location.replace("index.html?customise="+encodeURIComponent(cur.id));return}
  seo(cur);cleanup();
  let vi=Math.max(0,cur.v.findIndex(v=>v.s>0)),q=1,gi=0;
  const source=cur.imgs&&cur.imgs.length?cur.imgs:cur.img?[cur.img]:[],im=source.slice(0,5),labels=["Original image","Framed mockup","Lifestyle mockup","Detail mockup","Gift mockup"],cat=(S.C.find(c=>c.id==cur.cat)||{}).name||"";
@@ -667,7 +668,7 @@ let bd=false;dg.addEventListener("pointerdown",e=>{bd=e.target===dg&&outside(e)}
 /* Header: every category (All products, New launches, Posters, Stickers, ...) as its own link */
 /* Header: categories live inside the All products dropdown (built by mmHTML("prod")) */
 function drawNav(){}
-async function init(){band();$("cartBtn").innerHTML=ic("bag")+" "+C.reduce((a,i)=>a+i.q,0);hero();$("grid").innerHTML='<p class="mut">Loading…</p>';try{await loadData();if(typeof window.restoreCart=="function")await window.restoreCart()}catch(e){console.error("Store loading failed",e);const target=PQ?$("productPage"):$("grid");if(PQ)target.hidden=false;target.innerHTML='<div role="alert"><p class="mut">The store could not load. Check your connection and try again.</p><button type="button" class="pri" id="load-retry">Try again</button></div>';const b=$("load-retry");if(b)b.onclick=init;return}band();drawNav();if(PQ!=null)productPage(PQ);else shop()}
+async function init(){band();$("cartBtn").innerHTML=ic("bag")+" "+C.reduce((a,i)=>a+i.q,0);hero();$("grid").innerHTML='<p class="mut">Loading…</p>';try{await loadData();if(typeof window.restoreCart=="function")await window.restoreCart()}catch(e){console.error("Store loading failed",e);const target=PQ?$("productPage"):$("grid");if(PQ)target.hidden=false;target.innerHTML='<div role="alert"><p class="mut">The store could not load. Check your connection and try again.</p><button type="button" class="pri" id="load-retry">Try again</button></div>';const b=$("load-retry");if(b)b.onclick=init;return}band();drawNav();if(PQ!=null)productPage(PQ);else{shop();const cq=new URLSearchParams(location.search).get("customise");if(cq!=null){const pp=S.P.find(x=>x.id==cq);if(pp&&pp.cu){history.replaceState(null,"","index.html");openB(pp.id)}}}}
 document.addEventListener("DOMContentLoaded",init,{once:true});
 </script>
 <script src="animations.js?v=20261130b" defer></script>

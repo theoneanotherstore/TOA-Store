@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Collab with us – theoneanother</title>
+<meta name="description" content="Make reels or room tours? Collaborate with theoneanother.">
+<link rel="canonical" href="https://shop.theoneanother.in/collab/">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/jpeg" href="/TOA%20logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap">
+<link rel="stylesheet" href="/policy.css">
+<link rel="stylesheet" href="/collab.css">
+<link rel="stylesheet" href="/footer.css">
+</head>
+<body>
+<header class="top"><a class="logo" href="/index.html" aria-label="theoneanother home">theoneanother</a><a class="back" href="/index.html">&larr; Back to shop</a></header>
+<main class="pol">
+<span class="eyebrow">Collaborations</span>
+<h1>Collab with us</h1>
+<p class="lead">Make reels or room tours? Tell us about your page and we will get in touch if it is a fit.</p>
+<form class="cf" id="cf" novalidate>
+<div class="fld"><label class="l" for="c-name">Your name</label><input type="text" id="c-name" name="name" autocomplete="name" maxlength="100" required><div class="err" id="e-name" role="alert"></div></div>
+<div class="fld"><label class="l" for="c-ig">Instagram handle</label><div class="pre"><span>@</span><input type="text" id="c-ig" name="instagram" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" required></div><div class="err" id="e-ig" role="alert"></div></div>
+<fieldset><legend>Followers</legend><div class="chips" id="c-fol">
+<label><input type="radio" name="followers" value="Under 5K"><span>Under 5K</span></label>
+<label><input type="radio" name="followers" value="5K to 20K"><span>5K to 20K</span></label>
+<label><input type="radio" name="followers" value="20K to 100K"><span>20K to 100K</span></label>
+<label><input type="radio" name="followers" value="100K+"><span>100K+</span></label></div><div class="err" id="e-fol" role="alert"></div></fieldset>
+<fieldset><legend>What you make <span class="opt">(pick any)</span></legend><div class="chips">
+<label><input type="checkbox" name="types" value="Room tours"><span>Room tours</span></label>
+<label><input type="checkbox" name="types" value="Anime"><span>Anime</span></label>
+<label><input type="checkbox" name="types" value="Cars"><span>Cars</span></label>
+<label><input type="checkbox" name="types" value="Lifestyle"><span>Lifestyle</span></label>
+<label><input type="checkbox" name="types" value="Other"><span>Other</span></label></div></fieldset>
+<div class="fld"><label class="l" for="c-wa">WhatsApp number</label><div class="pre"><span>+91</span><input type="tel" id="c-wa" name="whatsapp" inputmode="numeric" autocomplete="tel-national" maxlength="20" required></div><div class="err" id="e-wa" role="alert"></div></div>
+<div class="fld"><label class="l" for="c-mail">Email <span class="opt">(optional)</span></label><input type="email" id="c-mail" name="email" autocomplete="email" maxlength="150"><div class="err" id="e-mail" role="alert"></div></div>
+<div class="fld"><label class="l" for="c-msg">Anything else? <span class="opt">(optional)</span></label><textarea id="c-msg" name="message" maxlength="1000"></textarea></div>
+<div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" id="c-hp" tabindex="-1" autocomplete="off"></label></div>
+<p class="agree">By sending, you agree that our team may contact you on the phone number or email you gave about this request.</p>
+<button type="submit" id="c-go">Send to team</button>
+<div class="fail" id="c-fail" role="alert" hidden></div>
+</form>
+<div class="thx" id="thx" hidden tabindex="-1"><h2>Thanks! We have your details.</h2><p>Our team will get in touch if it is a fit.</p><a class="btn" href="/index.html">Back to shop</a></div>
+</main>
+<script src="/footer.js"></script>
+<script src="/collab.js"></script>
+</body>
+</html>

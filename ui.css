@@ -620,7 +620,7 @@ h2 {
 .catsec-hd {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
   margin-bottom: 20px;
   padding-bottom: 12px;
@@ -680,6 +680,7 @@ h2 {
 .catpage .intro,
 .catpage .brand,
 .catpage #faq,
+.catpage .hmsec,
 .catpage #shopgrid > .hd {
   display: none !important;
 }

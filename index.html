@@ -78,8 +78,8 @@ header nav{margin-left:auto;display:flex;gap:6px;align-items:center}
 
 #shopgrid{padding-top:24px}
 .pc[hidden]{display:none}.vmore{white-space:nowrap;flex:none}.vmore[hidden]{display:none}.hmsec{padding:44px 5vw 8px}.hmsec[hidden]{display:none}.hmsec .hd{margin-bottom:22px}
-.hm-vid-box{max-width:960px;margin:0 auto}.hm-vid-box video,.hm-vid-box img{display:block;width:100%;max-height:70vh;border-radius:22px;background:#17120e;object-fit:contain}
-@media(max-width:700px){.hmsec{padding:32px 5vw 4px}.hm-vid-box video,.hm-vid-box img{border-radius:16px}}   /* products start straight away, no "The shop" heading */
+.hmsec.hmvid{padding:0;margin:56px 0 0}.hm-snd{position:absolute;z-index:2;right:max(16px,2.5vw);bottom:16px;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:#17120e8c;color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px)}.hm-snd:hover{background:#17120eb3;transform:none}.hm-snd svg{width:22px;height:22px}
+@media(max-width:700px){.hmsec{padding:32px 5vw 4px}.hmsec.hmvid{padding:0;margin-top:40px}}   /* products start straight away, no "The shop" heading */
 /* Header: every category is a link (wraps to a second row when there are many) */
 #nav{flex:1 1 auto;min-width:0}
 .nbs{flex-wrap:wrap;row-gap:0}
@@ -385,7 +385,7 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 <section class="intro" id="intro"><span class="eyebrow">Printed from your photos</span><h1><span class="rv"><span style="--w:0">The</span></span> <span class="rv"><span style="--w:1">one</span></span><em class="sf"><span class="rv"><span style="--w:2">you</span></span> <span class="rv"><span style="--w:3">never</span></span> <span class="rv"><span style="--w:4">were.</span></span></em></h1><p>Posters, stickers, polaroids and UNO cards made from your own memories. Choose, upload, and we print.</p></section>
 <section class="hmsec" id="hm-new" aria-labelledby="hm-new-t" hidden><div class="hd"><div><span class="eyebrow">Just in</span><h2 id="hm-new-t">New launches</h2></div><a class="btn vmore" href="index.html?list=new" hidden>View more <span aria-hidden="true">→</span><span class="sr"> new launches</span></a></div><div class="grid one" id="hm-new-g"></div></section>
 <section class="hmsec" id="hm-fav" aria-labelledby="hm-fav-t" hidden><div class="hd"><div><span class="eyebrow">Loved by customers</span><h2 id="hm-fav-t">Fan favourites</h2></div><a class="btn vmore" href="index.html?list=fav" hidden>View more <span aria-hidden="true">→</span><span class="sr"> fan favourites</span></a></div><div class="grid one" id="hm-fav-g"></div></section>
-<section class="hmsec" id="hm-vid" aria-label="Video" hidden><div class="hd" id="hm-vid-h" hidden><div><h2 id="hm-vid-t"></h2></div></div><div class="hm-vid-box" id="hm-vid-b"></div></section>
+<section class="hmsec hmvid" id="hm-vid" aria-label="Video" hidden><div class="hm-stage hm-vstage" id="hm-vid-b"></div></section>
 <section id="shopgrid"><div id="grid"></div></section>
 <section class="shop-custom" id="how" aria-labelledby="how-title"><div class="hd"><div><span class="eyebrow">How it works</span><h2 id="how-title">Simple, from photo to doorstep</h2></div></div><div class="steps"><div><b>01</b><h3>Pick</h3><p class="mut">Choose a product and a size.</p></div><div><b>02</b><h3>Upload</h3><p class="mut">On Customization products, add up to 10 photos and a note.</p></div><div><b>03</b><h3>Pay securely</h3><p class="mut">UPI, cards or net banking through Razorpay.</p></div><div><b>04</b><h3>We confirm</h3><p class="mut">We check your photos on WhatsApp, then print in 5–7 working days.</p></div></div></section>
 <section id="faq"><div class="hd"><div><span class="eyebrow">Good to know</span><h2>Questions</h2></div></div>
@@ -495,9 +495,13 @@ function homeSecs(){
  const paint=()=>{
   [["new","hm-new"],["fav","hm-fav"]].forEach(([k,id])=>{const l=HS[k]||[];$(id).hidden=!l.length;$(id+"-g").innerHTML=l.map(card).join("")});
   const v=HS.row&&HS.row.video;
-  if(v&&v.media_path){const u=/^https?:\/\//i.test(v.media_path)?v.media_path:sb.storage.from("product-images").getPublicUrl(v.media_path).data.publicUrl,isV=v.media_type=="video"||/\.(mp4|webm|mov|m4v)$/i.test(v.media_path);
-   $("hm-vid-b").innerHTML=isV?`<video src="${esc(u)}" controls muted loop playsinline autoplay preload="metadata" aria-label="${esc(v.caption||"theoneanother video")}"></video>`:`<img src="${esc(u)}" alt="${esc(v.caption||"theoneanother")}" loading="lazy">`;
-   $("hm-vid-h").hidden=!v.caption;$("hm-vid-t").textContent=v.caption||"";$("hm-vid").hidden=false}
+  if(v&&v.media_path&&$("hm-vid").dataset.ready)$("hm-vid").hidden=false;
+  else if(v&&v.media_path){$("hm-vid").dataset.ready="1";const u=/^https?:\/\//i.test(v.media_path)?v.media_path:sb.storage.from("product-images").getPublicUrl(v.media_path).data.publicUrl,isV=v.media_type=="video"||/\.(mp4|webm|mov|m4v)$/i.test(v.media_path);
+   const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,al=esc(v.caption||"theoneanother");
+   $("hm-vid-b").innerHTML=isV?`<div class="hm-s on"><video src="${esc(u)}" muted loop playsinline ${calm?"controls":"autoplay"} preload="auto" aria-label="${al}"></video></div>${calm?"":`<button type="button" class="hm-snd" id="hm-snd" aria-label="Turn sound on" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6" id="hm-snd-x"/></svg></button>`}`:`<div class="hm-s on" style="--bgi:url(&quot;${esc(u)}&quot;)"><img src="${esc(u)}" alt="${al}" loading="lazy"></div>`;
+   const vd=$("hm-vid-b").querySelector("video"),sb_=$("hm-snd");
+   if(vd&&sb_){sb_.onclick=()=>{vd.muted=!vd.muted;sb_.setAttribute("aria-pressed",String(!vd.muted));sb_.setAttribute("aria-label",vd.muted?"Turn sound on":"Turn sound off");$("hm-snd-x").style.display=vd.muted?"":"none";if(!vd.muted)vd.play().catch(()=>{})}}
+   $("hm-vid").hidden=false}
   else $("hm-vid").hidden=true;
   fitRows();reveal()};
  homeLists().then(paint)}

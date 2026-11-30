@@ -6,10 +6,10 @@ footer.ft .ft-links>*{padding:0;color:#fff;text-decoration:none}
 footer.ft .ft-links>*::before{content:none}
 footer.ft .ft-links>span{color:#ffffff9e;margin-right:6px}
 footer.ft .ft-links a:hover,footer.ft .ft-links a:focus-visible{color:#ff8a1f;text-decoration:underline;text-underline-offset:4px}
-footer.ft .ft-help{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:0;min-height:46px;padding:10px 16px;border:1px solid #ffffff2e;border-radius:12px;text-align:center;color:#fff;font:700 15px/1.3 Roboto,system-ui,sans-serif;text-decoration:none;transition:border-color .2s}
+footer.ft .ft-help{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:0;min-height:46px;padding:10px 16px;border:1px solid #ffffff2e;border-radius:12px;text-align:center;color:#fff;font:700 13.5px/1.3 Roboto,system-ui,sans-serif;text-decoration:none;transition:border-color .2s}
 footer.ft .ft-help b{color:#ff8a1f}
 footer.ft .ft-help:hover,footer.ft .ft-help:focus-visible{border-color:#ff8a1f}
-footer.ft .ft-collab{margin:0;max-width:none;padding:0;text-align:center;color:#ffffffd9;font-size:14px;line-height:1.4}
+footer.ft .ft-collab{margin:0;max-width:none;padding:0;text-align:center;color:#ffffffd9;font-size:13.5px;line-height:1.4}
 footer.ft .ft-collab a{color:#ff8a1f;font-weight:700;text-decoration:none}
 footer.ft .ft-collab a:hover{text-decoration:underline;text-underline-offset:4px}
 .fband{background:#ff6a00;color:#17120e;text-align:center;font:500 12px/1.5 Roboto,system-ui,sans-serif;letter-spacing:.01em;padding:8px var(--gx,5vw)}

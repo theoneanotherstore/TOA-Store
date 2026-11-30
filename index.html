@@ -78,7 +78,8 @@ header nav{margin-left:auto;display:flex;gap:6px;align-items:center}
 
 #shopgrid{padding-top:24px}
 .pc[hidden]{display:none}.vmore{white-space:nowrap;flex:none}.vmore[hidden]{display:none}.hmsec{padding:44px 5vw 8px}.hmsec[hidden]{display:none}.hmsec .hd{margin-bottom:22px}
-.hmsec.hmvid{padding:0;margin:56px 0 0}.hm-stage.hm-vstage{height:auto;min-height:0;aspect-ratio:var(--vr,16/9);max-height:calc(100svh - 110px)}.hm-vstage .hm-s video,.hm-vstage .hm-s img{object-fit:cover}.hm-vstage.port .hm-s video,.hm-vstage.port .hm-s img{object-fit:contain}.hm-snd{position:absolute;z-index:2;left:max(16px,2.5vw);bottom:16px;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:#17120e8c;color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px)}.hm-snd:hover{background:#17120eb3;transform:none}.hm-snd svg{width:22px;height:22px}
+.hmsec.hmvid{padding:0;margin:56px 0 0}@media(min-width:701px){.hm-stage.ar{height:auto;min-height:340px;aspect-ratio:var(--ar);max-height:min(78svh,760px)}.hm-stage.ar .hm-s img,.hm-stage.ar .hm-s video{object-fit:cover}}
+.hm-stage.hm-vstage{height:auto;min-height:0;aspect-ratio:var(--vr,16/9);max-height:calc(100svh - 110px)}.hm-vstage .hm-s video,.hm-vstage .hm-s img{object-fit:cover}.hm-vstage.port .hm-s video,.hm-vstage.port .hm-s img{object-fit:contain}.hm-snd{position:absolute;z-index:2;left:max(16px,2.5vw);bottom:16px;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:#17120e8c;color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px)}.hm-snd:hover{background:#17120eb3;transform:none}.hm-snd svg{width:22px;height:22px}
 @media(max-width:700px){.hmsec{padding:32px 5vw 4px}.hmsec.hmvid{padding:0;margin-top:40px}}   /* products start straight away, no "The shop" heading */
 /* Header: every category is a link (wraps to a second row when there are many) */
 #nav{flex:1 1 auto;min-width:0}
@@ -457,7 +458,7 @@ function hero(){const box=$("hmbg");if(CQ!=null||PQ!=null||!box||box.dataset.rea
    calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
   box.innerHTML=L.map((x,i)=>`<div class="hm-s"${isV(x)?"":` style="--bgi:url(&quot;${esc(url(x))}&quot;)"`}>${isV(x)?`<video src="${esc(url(x))}" muted playsinline preload="${i?"none":"auto"}" ${L.length==1?"loop":""} aria-label="${esc(x.caption||"theoneanother")}"></video>`:`<img src="${esc(url(x))}" alt="${esc(x.caption||"theoneanother")}" ${i?'loading="lazy"':'fetchpriority="high"'}>`}</div>`).join("");
   const sl=[...box.children],dots=$("hmdots");let cur=-1,tm;
-  const stage=box.parentElement,setAR=(w,h)=>{if(w>0&&h>0)stage.style.setProperty("--ar",Math.min(Math.max(w/h,.8),2.4).toFixed(4))},m0=sl[0].querySelector("img,video");
+  const stage=box.parentElement,setAR=(w,h)=>{if(w>0&&h>0){stage.style.setProperty("--ar",Math.min(Math.max(w/h,.8),4).toFixed(4));stage.classList.add("ar")}},m0=sl[0].querySelector("img,video");
   if(m0){if(m0.tagName=="VIDEO"){const f=()=>setAR(m0.videoWidth,m0.videoHeight);m0.readyState>=1?f():m0.addEventListener("loadedmetadata",f,{once:true})}
    else{const f=()=>setAR(m0.naturalWidth,m0.naturalHeight);m0.complete&&m0.naturalWidth?f():m0.addEventListener("load",f,{once:true})}}
   if(L.length>1)dots.innerHTML=L.map((_,i)=>`<button type="button" class="hm-d" aria-label="Show item ${i+1}"></button>`).join("");

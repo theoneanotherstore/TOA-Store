@@ -1,5 +1,5 @@
 /* Collab form: uses the policy.css base (header, gutter, tokens). */
-.cf{max-width:640px;margin-top:8px}
+.cf{max-width:640px;margin-top:4px}
 .cf .fld{display:grid;gap:8px;margin-bottom:22px}
 .cf label.l,.cf legend{font:700 14px Roboto,sans-serif;color:var(--ink);padding:0}
 .cf .opt{font-weight:400;color:var(--mut)}

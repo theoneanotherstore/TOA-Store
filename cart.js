@@ -28,6 +28,8 @@
  }
  window.restoreCart=restoreCart;
  const prod=id=>S.P.find(p=>p.id==id);
+ const need=p=>p.t=="uno"?2:p.t=="polaroid"?5:p.t=="sticker"?10:1;
+ const bad=()=>C.map(i=>({i,p:prod(i.pid)})).find(x=>x.p&&x.p.cu&&((x.i.raw||[]).length!==(x.i.files||[]).length||(x.i.raw||[]).length<need(x.p)));
  const rows=()=>C.map((i,k)=>{const p=prod(i.pid);return p&&p.v[i.vi]?{k,i,p,v:p.v[i.vi]}:null}).filter(Boolean);
  const count=()=>C.reduce((a,i)=>a+i.q,0);
  const sub=()=>rows().reduce((a,r)=>a+r.v.p*r.i.q,0);
@@ -46,7 +48,7 @@
  dr.id="c8-dr";dr.setAttribute("role","dialog");dr.setAttribute("aria-modal","true");dr.setAttribute("aria-label","Your cart");dr.inert=true;
  ov.id="c8-ov";ov.hidden=true;document.body.append(ov,dr);
  const dHead=()=>`<div class="c8-h"><h3>Your cart <span class="mut">(${count()})</span></h3><button type="button" class="c8-x" id="c8-x" aria-label="Close cart">×</button></div>`;
- const dHTML=()=>{const R=rows();if(!R.length)return dHead()+`<div class="c8-body">${empty()}${savedHTML()}</div>`;const t=tot(),ok=t.s>=S.set.min;
+ const dHTML=()=>{const R=rows();if(!R.length)return dHead()+`<div class="c8-body">${empty()}${savedHTML()}</div>`;const t=tot(),ok=t.s>=S.set.min&&!bad();
   return dHead()+`<div class="c8-body">${lastAdded?`<div class="c8-ad" role="status">✓ <span><b>${E(lastAdded)}</b> added to your cart</span></div>`:""}${R.map(r=>line(r,true)).join("")}${savedHTML()}</div><div class="c8-foot">${meter(t.s)}${sum(t)}<div class="c8-btns"><button type="button" class="pri" data-go="co" ${ok?"":"disabled"}>Checkout</button></div></div>`};
  const paintDr=()=>{const b=dr.querySelector(".c8-body"),y=b?b.scrollTop:0;dr.innerHTML=dHTML();const n=dr.querySelector(".c8-body");if(n)n.scrollTop=y};
  function openDr(pid){const p=pid&&prod(pid);lastAdded=p?p.name:"";eat=!!p;setTimeout(()=>{eat=false},60);dr.innerHTML=dHTML();ov.hidden=false;dr.inert=false;isOpen=true;html.classList.add("lock");
@@ -74,7 +76,7 @@
   const p=prod(s.pid),v=p&&p.v[s.vi];if(!v||v.s<=0)return say("Sorry, that item is out of stock");
   const ex=C.find(i=>i.pid==s.pid&&i.vi==s.vi);if(ex)ex.q=Math.min(v.s,ex.q+s.q);else C.push({pid:s.pid,vi:s.vi,q:Math.min(s.q,v.s),files:[],raw:[],note:""});
   SL.splice(n,1);keep();quiet();refresh()}
- function checkout(){if(!C.length)return;if(tot().s<S.set.min)return say("Minimum order is "+money(S.set.min));closeDr();
+ function checkout(){if(!C.length)return;if(tot().s<S.set.min)return say("Minimum order is "+money(S.set.min));const b=bad();if(b)return say("Please add all required photos for "+b.p.name+" (remove it and add it again).");closeDr();
   if(typeof window.openCheckout=="function"){window.openCheckout();return}
   say("Checkout is unavailable right now. Please try again.")}
  function go(a){if(a=="shop"){closeDr();if(dg.open)dg.close();$("shopgrid").scrollIntoView({behavior:"smooth"})}else if(a=="co")checkout()}

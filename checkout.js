@@ -58,7 +58,7 @@ const RZP={enabled:true,keyId:"rzp_live_U5zCKoqBh9Cwob",createFn:"create-razorpa
   cn:v=>v.trim().length<2?"Enter your full name":"",
   ce:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())?"":"Enter a valid email, like name@example.com",
   cp:v=>okPh(v)?"":"Enter a valid 10-digit mobile number",
-  "k-h":v=>v.trim()?"":"Enter your house, flat or building number",
+  "k-h":v=>/\d/.test(v)?"":"Enter your door / flat number (it must include a number, e.g. 12, 4B or 7/3)",
   "k-s":v=>v.trim().length<3?"Enter your street and area":"",
   "k-c":v=>v.trim()?"":"Enter your city",
   "k-st":v=>v?"":"Choose your state",
@@ -101,7 +101,7 @@ ${fld("ce","Email","input",'type="email" name="email" autocomplete="email" input
 ${fld("cp","Mobile number","input",'type="tel" name="tel" autocomplete="tel" inputmode="tel" required maxlength="16" placeholder="10-digit mobile number"',d.cp)}
 <div class="k9-act"><span></span><button class="pri big" type="submit">Continue to delivery</button></div></section>
 <section data-p="1" hidden><h3 tabindex="-1">Delivery address</h3><p class="mut">Where should we send your order?</p>
-${fld("k-h","House / Flat / Building no.","input",'type="text" name="address-line1" autocomplete="shipping address-line1" required maxlength="100"',d["k-h"])}
+${fld("k-h","Door / Flat / Building no.","input",'type="text" name="address-line1" autocomplete="shipping address-line1" required maxlength="100"',d["k-h"])}
 ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomplete="shipping address-line2" required maxlength="150"',d["k-s"])}
 <div class="k9-2 k9-keep">${fld("k-c","City","input",'type="text" name="city" autocomplete="shipping address-level2" required maxlength="60"',d["k-c"])}${fld("k-pin","PIN code","input",'type="text" name="zip" autocomplete="shipping postal-code" inputmode="numeric" maxlength="6" required',d["k-pin"])}</div>
 <div class="k9-2">${fld("k-st","State","select",'name="state" autocomplete="shipping address-level1" required','<option value="">Choose state</option>'+STATES.map(x=>`<option ${d["k-st"]==x?"selected":""}>${x}</option>`).join(""))}${fld("k-lm","Landmark","input",'type="text" name="landmark" maxlength="80"',d["k-lm"],1)}</div>
@@ -185,7 +185,7 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
   if(K.up&&K.upSig==sig)return K.up;
   const uploads=C.flatMap(i=>i.raw||[]),totalBytes=uploads.reduce((n,f)=>n+f.size,0);let completedBytes=0,fileNo=0;
   const items=[];for(const i of C){const p=prod(i.pid),v=p&&p.v[i.vi],files=i.raw||[];
-   if(p&&p.cu&&(!files.length||files.length!==(i.files||[]).length))throw new Error("The photo files for "+p.name+" are missing. Remove this cart item, add it again, and select the photos before checkout.");
+   if(p&&p.cu&&(!files.length||files.length!==(i.files||[]).length||files.length<(p.t=="uno"?2:p.t=="polaroid"?5:p.t=="sticker"?10:1)))throw new Error("The photo files for "+p.name+" are missing. Remove this cart item, add it again, and select the photos before checkout.");
    const paths=[];for(let n=0;n<files.length;n++){const f=files[n],key=(i.fileKeys||[])[n]||[i.pid,i.vi,n,f.name,f.size,f.lastModified].join(":");fileNo++;
     if(K.uploaded[key]){paths.push(K.uploaded[key]);completedBytes+=f.size;continue}
     const before=totalBytes?Math.round(completedBytes/totalBytes*100):0;

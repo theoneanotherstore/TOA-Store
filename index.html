@@ -448,7 +448,7 @@ function band(){
  $("band").innerHTML=t
 }
 function cartBtn(){$("cartBtn").innerHTML=ic("bag")+" "+C.reduce((a,i)=>a+i.q,0)}
-const isSeparateUno=p=>p.t=="uno"&&p.name.toLowerCase()=="thalapathy uno cards",customProducts=()=>S.P.filter(p=>p.cu&&!isSeparateUno(p));
+/* Every customizable product (UNO included) uses the photo/PDF upload builder, so none can reach checkout without files. */const isSeparateUno=()=>false,customProducts=()=>S.P.filter(p=>p.cu&&!isSeparateUno(p));
 const secs=()=>{const cu=customProducts();return[...S.C,{id:null,name:"More"}].map(c=>({id:c.id,name:c.name,l:S.P.filter(p=>((p.cat||null)===c.id&&(!p.cu||isSeparateUno(p)))||(c.name.toLowerCase()=="customizations"&&cu.includes(p)))})).filter(x=>x.l.length)};
 function hero(){const box=$("hmbg");if(CQ!=null||PQ!=null||!box||box.dataset.ready||!sb)return;box.dataset.ready="1";
  sb.from("home_content").select("media_path,media_type,caption").eq("active",true).order("position").order("id").limit(12).then(r=>{

@@ -438,12 +438,23 @@ h2 {
   opacity: 1;
 }
 
+/* Whole picture always visible (nothing cropped); leftover space is filled by a blurred copy */
+.hm-s::before {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  background: var(--bgi) center/cover no-repeat;
+  filter: blur(26px) saturate(1.15);
+  transform: translateZ(0);
+}
+
 .hm-s img,
 .hm-s video {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
 }
 

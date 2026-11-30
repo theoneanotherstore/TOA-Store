@@ -114,7 +114,7 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
 <label class="k9-opt"><input type="radio" name="k-pm" value="rzp" checked><span><b>UPI, cards, net banking, wallets</b><small>Secure payment window by Razorpay. Your payment is confirmed automatically. We never see or store your card details.</small></span></label></div>
 <div class="k9-box" id="k9-rz" hidden></div>
 <div class="k9-cp" id="k9-cp">${cpHtml()}</div>
-<div><label class="k9-chk"><input type="checkbox" id="k-tc"> <span>I understand custom products are non-refundable and non-returnable.</span></label><small class="k9-er" id="k-tc-er" role="alert"></small></div>
+<div><label class="k9-chk"><input type="checkbox" id="k-tc"> <span>I understand and agree that all purchases are non-refundable.</span></label><small class="k9-er" id="k-tc-er" role="alert"></small></div>
 <div class="k9-st" id="k9-st" role="status" aria-live="polite" hidden></div>
 <div class="k9-act"><button type="button" data-goto="1">← Back</button><button class="pri big" type="submit" id="k9-pay"></button></div>
 <p class="k9-secure">🔒 Your details are used only for this order. Card details are never collected on this site.</p></section>

@@ -9,7 +9,7 @@
  var hero=document.getElementById("intro")||document.querySelector(".hero"),shopgrid=$("shopgrid"),faq=$("faq");
 
  /* 1. Trust strip under the hero */
- if(hero)hero.insertAdjacentHTML("afterend",'<section id="trustbar"><div class="t5-row"><span class="t5-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></svg><b>Secure Razorpay payment</b></span><span class="t5-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.4l2.5 2.5 5-5.4"/></svg><b>Payment confirmed instantly</b></span><span class="t5-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3.2l1.3-2h7l1.3 2H20a1 1 0 011 1V18a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5a1 1 0 011-1z"/><circle cx="12" cy="13.5" r="3.4"/></svg><b>Photos checked on WhatsApp</b></span><span class="t5-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h11v10h-11z"/><path d="M13.5 10h4l3 3v3.5h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><b>5–7 working days</b></span><button type="button" class="t5-chip" id="t5-tr1">Track your order</button></div></section>');
+ /* 1. Trust strip removed */
 
  /* 2. Recently viewed (under the shop) */
  if(shopgrid)shopgrid.insertAdjacentHTML("afterend",'<section class="t5s" id="t5-recent" hidden><div class="hd"><div><span class="eyebrow">Pick up where you left off</span><h2>Recently viewed</h2></div></div><div class="t5-rv" id="t5-rvg"></div></section>');

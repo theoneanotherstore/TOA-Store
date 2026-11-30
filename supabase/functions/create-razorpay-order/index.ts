@@ -10,6 +10,8 @@ Deno.serve(async (req) => {
     const customer = { name: String(c.name ?? "").trim().slice(0, 100), email: String(c.email ?? "").trim().slice(0, 200), phone: String(c.phone ?? "").trim().slice(0, 30), address: String(c.address ?? "").slice(0, 600) };
     if (customer.name.length < 2 || !validPhone(customer.phone) || (customer.email && !validEmail(customer.email))) return reply(req, { error: "Please check your name, phone and email." }, 400);
 
+    if (!/\d/.test(customer.address.split(/[,\n]/)[0] ?? "")) return reply(req, { error: "Please enter your door / flat number in the address." }, 400);
+
     const raw = Array.isArray(body?.items) ? body.items : [];
     if (!raw.length || raw.length > 50) return reply(req, { error: "Your cart is empty." }, 400);
     const items = raw.map((i: any) => ({

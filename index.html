@@ -84,6 +84,16 @@ header nav{margin-left:auto;display:flex;gap:6px;align-items:center}
 /* Header: every category is a link (wraps to a second row when there are many) */
 #nav{flex:1 1 auto;min-width:0}
 .nbs{flex-wrap:wrap;row-gap:0}
+#nav{margin-left:auto}
+.search-form{position:relative;flex:0 1 260px;min-width:170px}
+.search-form input{width:100%;min-height:42px;padding:8px 14px 8px 38px;border-radius:999px;background:#fff}
+.search-form:before{content:"";position:absolute;left:14px;top:13px;width:13px;height:13px;border:1.7px solid var(--mut);border-radius:50%;pointer-events:none}
+.search-form:after{content:"";position:absolute;left:27px;top:26px;width:6px;height:1.7px;background:var(--mut);rotate:45deg;pointer-events:none}
+.search-results{position:absolute;z-index:45;top:calc(100% + 8px);left:0;right:0;display:grid;gap:2px;max-height:60vh;overflow:auto;padding:8px;background:#fff;border:1px solid var(--ln);border-radius:16px;box-shadow:0 18px 40px #17120e24}
+.search-results a{display:block;padding:9px 10px;border-radius:10px;font-size:13px}
+.search-results a:hover,.search-results a:focus-visible{background:var(--peach)}
+.search-results small{display:block;color:var(--mut);font-size:11px}
+.search-results .search-all{border-top:1px solid var(--ln);margin-top:4px;padding-top:12px;color:var(--o2);font-weight:700}
 .nbc{margin-left:6px;vertical-align:middle;transition:transform .2s}.nb[aria-expanded="true"] .nbc{transform:rotate(180deg)}
 .nl{display:inline-flex;align-items:center;min-height:42px;padding:8px 10px;border-radius:10px;color:#50473f;font:500 13.5px Roboto,sans-serif;text-decoration:none;white-space:nowrap}
 .nl:hover,.nl:focus-visible{color:var(--o2);background:none}
@@ -255,12 +265,15 @@ body.productpage #productPage{display:block;max-width:1280px;margin:0 auto;paddi
 .gt button small{display:block;font-size:9px;line-height:1.2;color:var(--mut);white-space:nowrap}
 .pd .buybar{bottom:0}
 .pd .rel .art{border-radius:12px}
+body.searchpage .hmhero,body.searchpage #how,body.searchpage .intro,body.searchpage .brand,body.searchpage #faq,body.searchpage .hmsec,body.searchpage #shopgrid>.hd{display:none!important}
+body.searchpage #shopgrid{padding-top:36px}
 body.productpage .top{background:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pc{opacity:1;translate:0 0}}
 @media(max-width:900px){.hero{grid-template-columns:1fr;min-height:auto}.stack{height:340px}.bld{grid-template-columns:1fr}.brand{grid-template-columns:1fr;gap:28px}.fg{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){
 header.top{flex-wrap:wrap;gap:6px 10px;padding:10px 4vw}
 header nav{display:contents}
+.search-form{order:3;flex:0 0 100%;min-width:0}
 #cartBtn{order:2;margin-left:auto;padding:7px 14px}
 .nbs{order:3;width:100%;overflow-x:auto;margin:0 -8px}
 .nb{padding:8px 12px;white-space:nowrap;font-size:13.5px}
@@ -316,7 +329,9 @@ summary{min-height:44px;align-items:center}
 @keyframes sheet{from{transform:translateY(60px);opacity:0}}
 @media(max-width:700px){
 html{scroll-padding-top:16px}
-header.top{flex-wrap:nowrap;gap:8px;padding:6px 4vw;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+header.top{flex-wrap:wrap;gap:6px 8px;padding:6px 4vw;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.search-form{order:3;flex:0 0 100%;min-width:0}
+.search-form input{min-height:40px}
 header.top.away{transform:translateY(-100%)}
 .burger{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:12px;margin-left:-10px}
 .burger:active{background:var(--peach)}
@@ -380,7 +395,7 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 </head>
 <body>
 <div class="band"><div id="band"></div></div>
-<header class="top" id="top"><button type="button" class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><a class="logo" href="index.html" aria-label="theoneanother">theoneanother</a><nav id="nav" aria-label="Main"><div class="nbs"><button class="nb nb-prod" data-m="prod" aria-expanded="false" aria-haspopup="true">All products<svg class="nbc" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button><button class="nb" data-m="orders" aria-expanded="false" aria-haspopup="true">Orders</button></div></nav><div class="hacts"><button type="button" class="hb" id="acctBtn" aria-haspopup="dialog" aria-label="Sign in or create account" title="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></button><button type="button" class="hb" id="wishBtn" aria-haspopup="dialog" aria-controls="wl-dialog" aria-label="Wishlist" title="Wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c.7 5.3 4.2 8.8 9.5 9.5-5.3.7-8.8 4.2-9.5 9.5-.7-5.3-4.2-8.8-9.5-9.5 5.3-.7 8.8-4.2 9.5-9.5z"/></svg></button><button id="cartBtn" aria-label="Cart"></button></div><div class="mm" id="mm" role="region" aria-label="Menu"></div></header>
+<header class="top" id="top"><button type="button" class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><a class="logo" href="index.html" aria-label="theoneanother">theoneanother</a><nav id="nav" aria-label="Main"><div class="nbs"><button class="nb nb-prod" data-m="prod" aria-expanded="false" aria-haspopup="true">All products<svg class="nbc" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button><button class="nb" data-m="orders" aria-expanded="false" aria-haspopup="true">Orders</button></div></nav><form class="search-form" id="productSearchForm" action="index.html" method="get" role="search"><label class="sr" for="productSearch">Search products or hashtags</label><input id="productSearch" type="search" name="q" placeholder="Search products or #hashtags" autocomplete="off" aria-controls="searchResults" aria-expanded="false"><div id="searchResults" class="search-results" role="listbox" hidden></div></form><div class="hacts"><button type="button" class="hb" id="acctBtn" aria-haspopup="dialog" aria-label="Sign in or create account" title="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></button><button type="button" class="hb" id="wishBtn" aria-haspopup="dialog" aria-controls="wl-dialog" aria-label="Wishlist" title="Wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c.7 5.3 4.2 8.8 9.5 9.5-5.3.7-8.8 4.2-9.5 9.5-.7-5.3-4.2-8.8-9.5-9.5 5.3-.7 8.8-4.2 9.5-9.5z"/></svg></button><button id="cartBtn" aria-label="Cart"></button></div><div class="mm" id="mm" role="region" aria-label="Menu"></div></header>
 <main id="productPage" hidden></main>
 <section class="hmhero" id="hmhero" aria-label="Featured"><div class="hm-stage" id="hmstage"><div class="hm-bg" id="hmbg"></div><div class="hm-dots" id="hmdots"></div></div><div class="hm-actions" id="hmactions"><a class="btn pri big" href="#shopgrid" id="shopNow">Shop now</a><a class="btn big" href="#shopgrid" id="homeCustomise">Customise</a></div></section>
 <section class="intro" id="intro"><span class="eyebrow">Printed from your photos</span><h1><span class="rv"><span style="--w:0">The</span></span> <span class="rv"><span style="--w:1">one</span></span><em class="sf"><span class="rv"><span style="--w:2">you</span></span> <span class="rv"><span style="--w:3">never</span></span> <span class="rv"><span style="--w:4">were.</span></span></em></h1><p>Posters, stickers, polaroids and UNO cards made from your own memories. Choose, upload, and we print.</p></section>
@@ -412,13 +427,18 @@ const inr=n=>"₹"+Number(n).toLocaleString("en-IN"),esc=s=>String(s).replace(/[
 const CFG={url:"https://eymxrutbkbtglynynokb.supabase.co",key:"sb_publishable_wyqPB_t2uyQjEN_JFDdQLA_vAPUV79U"};
 const sb=CFG.url.includes("YOUR-")?null:supabase.createClient(CFG.url,CFG.key);
 const CL={poster:["#ffc58f","#ff6a00"],sticker:["#fff0e0","#ff8a1f"],polaroid:["#fde5cf","#f2a65a"],uno:["#ff7a18","#17120e"]};
-let S={set:{band:"",upi:"",min:249},P:[],C:[]};
+let S={set:{band:"",upi:"",min:249},P:[],C:[],tags:{}};
 async function loadData(){if(!sb)throw new Error("Store is not connected yet");const[p,c,t,x]=await Promise.all([sb.from("products").select("id,name,type,image,category_id,customizable,variants(id,name,price,stock,min_qty)").order("id").then(r=>r.error?sb.from("products").select("id,name,type,image,category_id,customizable,variants(id,name,price,stock)").order("id"):r),sb.from("categories").select("*").order("position").order("id"),sb.from("settings").select("*"),sb.from("products").select("id,description,images").then(r=>r,()=>({error:1}))]);if(p.error||c.error||t.error)throw(p.error||c.error||t.error);
  S.C=c.data;const cn=id=>((S.C.find(x=>x.id==id)||{}).name||"").toLowerCase(),shape=n=>n.includes("sticker")?"sticker":n.includes("polaroid")?"polaroid":n.includes("uno")?"uno":"poster";
  S.P=p.data.map(x=>{const sh=x.type&&CL[x.type]?x.type:shape(cn(x.category_id)),cz=!!x.customizable||/customi[sz]/.test(cn(x.category_id));return{id:x.id,name:x.name,cat:x.category_id,cu:cz,t:sh,c:CL[sh],img:x.image?sb.storage.from("product-images").getPublicUrl(x.image).data.publicUrl:"",v:x.variants.sort((a,b)=>a.id-b.id).map(v=>({id:v.id,n:v.name,p:v.price,s:v.stock,m:cz?Math.max(1,v.min_qty||1,sh=="polaroid"?5:sh=="sticker"?10:1):1}))}}).filter(x=>x.v.length);
- const m={};t.data.forEach(r=>m[r.key]=r.value);S.set={band:m.band||"",bf:m.band_from||"",bt:m.band_to||"",upi:m.upi||"",min:+m.min_order||249};band();
+ const m={};t.data.forEach(r=>m[r.key]=r.value);S.set={band:m.band||"",bf:m.band_from||"",bt:m.band_to||"",upi:m.upi||"",min:+m.min_order||249};try{S.tags=JSON.parse(m.hashtags||"{}")}catch(e){S.tags={}}band();
  /* Optional product detail fields (description, extra images), fetched in parallel above so missing columns never break the shop or slow it down. */
  if(x&&!x.error&&x.data)x.data.forEach(r=>{const p=S.P.find(y=>y.id==r.id);if(p){p.desc=r.description||"";p.imgs=(r.images||[]).map(k=>sb.storage.from("product-images").getPublicUrl(k).data.publicUrl)}});}
+const normSearch=s=>String(s||"").toLowerCase().replace(/[#*]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const tagsFor=p=>[...(Array.isArray(S.tags[p.id])?S.tags[p.id]:[]),...((p.desc||"").match(/[#*][\w-]+/g)||[]),((S.C.find(c=>c.id==p.cat)||{}).name||"")].map(t=>String(t).replace(/^[#*]+/,"").trim()).filter(Boolean);
+function productsForQuery(query){const terms=normSearch(query).split(/\s+/).filter(Boolean);if(!terms.length)return[];return S.P.filter(p=>{const text=normSearch([p.name,p.desc,p.t,(S.C.find(c=>c.id==p.cat)||{}).name,...tagsFor(p)].join(" "));return terms.every(term=>text.includes(term))})}
+function relatedProducts(product){const productTags=tagsFor(product).map(normSearch);return S.P.filter(p=>!p.cu&&p.id!=product.id&&!out(p)).map(p=>{const shared=tagsFor(p).map(normSearch).filter(t=>productTags.includes(t)).length,score=(p.cat==product.cat?4:0)+shared*3+(p.t==product.t?1:0);return{p,score}}).sort((a,b)=>b.score-a.score||b.p.id-a.p.id).slice(0,4).map(x=>x.p)}
+const relatedMarkup=products=>products.length?`<div class="rel"><h4>You may also like</h4><div class="rg">${products.map(p=>`<a href="index.html?product=${encodeURIComponent(p.id)}">${art(p)}<b>${esc(p.name)}</b><span class="mut">From ${from(p)}</span></a>`).join("")}</div></div>`:"";
 /* Failed-checkout tracking: once a phone number is entered at checkout, the cart and contact details are saved so the shop can follow up if payment is never completed. */
 const ckTok=()=>{try{let t=localStorage.getItem("toa-ck");if(!t){t=crypto.randomUUID();localStorage.setItem("toa-ck",t)}return t}catch(e){return window.__ck||(window.__ck=crypto.randomUUID())}};
 const ckReset=()=>{try{localStorage.removeItem("toa-ck")}catch(e){}window.__ck=null};
@@ -439,7 +459,7 @@ let C=[],dg=$("dg"),cur=null,F=[],urls=[];
 const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 let V={cat:"all",n:12,wl:LS("toa-wl",[])};
 /* ?cat=<id> opens a category page that lists every product of that category */
-const CQ=(u=>u.get("cat")!=null?u.get("cat"):u.get("list")?"~"+u.get("list"):null)(new URLSearchParams(location.search)),PQ=new URLSearchParams(location.search).get("product");if(CQ!=null)document.body.classList.add("catpage");if(PQ!=null){document.body.classList.add("productpage");document.querySelectorAll("#contact a[href^='#']").forEach(a=>a.href="index.html"+a.getAttribute("href"))}
+const SQ=new URLSearchParams(location.search).get("q"),CQ=(u=>u.get("cat")!=null?u.get("cat"):u.get("list")?"~"+u.get("list"):null)(new URLSearchParams(location.search)),PQ=new URLSearchParams(location.search).get("product");if(CQ!=null)document.body.classList.add("catpage");if(SQ!=null)document.body.classList.add("searchpage");if(PQ!=null){document.body.classList.add("productpage");document.querySelectorAll("#contact a[href^='#']").forEach(a=>a.href="index.html"+a.getAttribute("href"))}
 const goTo=id=>{const el=$(id);if((CQ!=null||PQ!=null)&&(!el||el.offsetParent===null)){location.href="index.html#"+id;return}if(el&&!el.hidden)el.scrollIntoView({behavior:"smooth"})};
 if($("igF"))$("igF").href=IG;
 /* Top band: text comes from Admin > Settings > "Top band messages" (separate messages with |), optional from/until dates. Falls back to the default notice while settings load or if none is set. */
@@ -487,7 +507,10 @@ const catKey=k=>k===""||k==null?"more":String(k),catId=k=>"cat-"+catKey(k);
 function cards(keepAll){const f={new:(a,b)=>b.id-a.id,low:(a,b)=>minP(a)-minP(b),high:(a,b)=>minP(b)-minP(a),name:(a,b)=>a.name.localeCompare(b.name)}[($("sort")||{}).value]||((a,b)=>b.id-a.id),
  G=secs().map(x=>({k:catKey(x.id),name:x.name,l:[...x.l].sort(f)}));
  const LIM=matchMedia("(max-width:700px)").matches?4:8;
- if(CQ!=null&&CQ[0]=="~")listPage(CQ.slice(1));
+ if(SQ!=null){const found=productsForQuery(SQ);document.title="Search: "+SQ+" | theoneanother";
+  $("grid").innerHTML=`<a class="backlink" href="index.html#shopgrid">← All products</a><section class="catsec" aria-label="Search results"><div class="catsec-hd"><h3>Results for “${esc(SQ)}”</h3><span class="mut">${found.length} product${found.length==1?"":"s"}</span></div><div class="grid">${found.map(card).join("")||'<p class="mut">No products match this search. Try a product name, category, or hashtag.</p>'}</div></section>`;
+  reveal()}
+ else if(CQ!=null&&CQ[0]=="~")listPage(CQ.slice(1));
  else if(CQ!=null){const g=G.find(x=>x.k==CQ);
   if(g)document.title=g.name.replace("✦ ","")+" | theoneanother";
   $("grid").innerHTML=`<a class="backlink" href="index.html#shopgrid">← All categories</a>`+(g?`<section class="catsec" id="${catId(g.k)}" aria-label="${esc(g.name)}"><div class="catsec-hd"><h3>${esc(g.name)}</h3></div><div class="grid">${g.l.map(card).join("")}</div></section>`:`<p class="mut" style="margin-top:20px">This category was not found.</p>`)}
@@ -548,6 +571,17 @@ const gridClick=e=>{const t=e.target.closest("button");if(!t)return;
   cards(true);homeSecs();toast(i>=0?"Removed from saved":"Saved to your wishlist");return}
  if(t.dataset.o)openP(+t.dataset.o)};
 $("grid").onclick=gridClick;
+const searchForm=$("productSearchForm"),searchInput=$("productSearch"),searchResults=$("searchResults");
+function closeSearch(){searchResults.hidden=true;searchInput.setAttribute("aria-expanded","false")}
+function showSearch(){const q=searchInput.value.trim();if(!q){closeSearch();return}const found=productsForQuery(q).slice(0,5),allHref="index.html?q="+encodeURIComponent(q);
+ searchResults.innerHTML=found.map(p=>`<a role="option" href="index.html?product=${encodeURIComponent(p.id)}">${esc(p.name)}<small>${esc((S.C.find(c=>c.id==p.cat)||{}).name||"Product")}</small></a>`).join("")+`<a role="option" class="search-all" href="${allHref}">See all results for “${esc(q)}”</a>`;
+ searchResults.hidden=false;searchInput.setAttribute("aria-expanded","true")}
+if(SQ!=null)searchInput.value=SQ;
+searchInput.addEventListener("input",showSearch);
+searchInput.addEventListener("focus",showSearch);
+searchInput.addEventListener("keydown",e=>{if(e.key=="Escape")closeSearch()});
+searchForm.addEventListener("submit",e=>{if(!searchInput.value.trim()){e.preventDefault();searchInput.focus();return}closeSearch()});
+document.addEventListener("click",e=>{if(!e.target.closest(".search-form"))closeSearch()});
 function cleanup(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[]}
 dg.addEventListener("close",cleanup);
 /* Section 7: per-product page title and description while a product is open, and Product structured data for the whole catalogue */
@@ -569,7 +603,7 @@ function productPage(id){
  const source=cur.imgs&&cur.imgs.length?cur.imgs:cur.img?[cur.img]:[],im=source.slice(0,5),labels=["Original image","Framed mockup","Lifestyle mockup","Detail mockup","Gift mockup"],cat=(S.C.find(c=>c.id==cur.cat)||{}).name||"";
  while(im.length&&im.length<5)im.push(source[im.length%source.length]);
  const eta=()=>{const f=n=>{let d=new Date();while(n>0){d.setDate(d.getDate()+1);if(d.getDay()!=0)n--}return d},o={day:"numeric",month:"short"};return f(4).toLocaleDateString("en-IN",o)+" – "+f(7).toLocaleDateString("en-IN",o)};
- let rel=S.P.filter(x=>!x.cu&&x.id!=cur.id&&!out(x)&&x.cat==cur.cat);if(rel.length<4)rel=rel.concat(S.P.filter(x=>!x.cu&&x.id!=cur.id&&!out(x)&&!rel.includes(x))).slice(0,4);else rel=rel.slice(0,4);
+ const rel=relatedProducts(cur);
  const desc=(cur.desc||"").split(/\n+/).filter(Boolean).map(l=>`<p>${esc(l)}</p>`).join("")||"<p>Ready-made, no photo upload needed.</p>";
  page.innerHTML=`<a class="pd-back" href="index.html#shopgrid">← Back to shop</a><div class="pd"><div class="gal"><div class="zm" id="zm">${im.length?`<div class="mockstage m0" id="mockstage"><img id="gi" ${ia(im[0],900,"(max-width:700px) 92vw,560px")} alt="${esc(cur.name)} - ${labels[0]}" width="900" height="900"><span class="mock-label">${labels[0]}</span></div>`:art(cur)}</div>${im.length?`<div class="gt" id="gt">${im.map((u,i)=>`<button type="button" class="${i==0?"on":""}" data-g="${i}" aria-label="${labels[i]}"><img src="${esc(tu(u,128))}" data-o="${esc(u)}" loading="lazy" alt=""><small>${labels[i]}</small></button>`).join("")}</div>`:""}</div>
 <div><span class="eyebrow">${esc(cat||"Ready-made")}</span><div class="pd-title"><h1>${esc(cur.name)}</h1><button type="button" class="pd-wish ${saved(cur)?"on":""}" id="pdWish" aria-label="${saved(cur)?"Remove from":"Add to"} wishlist" aria-pressed="${saved(cur)}">${saved(cur)?"✦":"✧"}</button></div><div class="pp" id="pp"></div><div class="stk" id="sk"></div><div class="dsc">${desc}</div>
@@ -577,7 +611,7 @@ function productPage(id){
 <div class="eta">🚚 <span>Estimated delivery: <b>4–7 days</b> <small>(${eta()})</small></span></div>
 <span class="lb">Quantity</span><div class="qs"><button type="button" id="qm" aria-label="Decrease">−</button><span id="qv">1</span><button type="button" id="qp" aria-label="Increase">+</button></div>
 <div class="buybar"><button class="pri big" id="pa"></button></div></div>
-${rel.length?`<div class="rel"><h4>You may also like</h4><div class="rg">${rel.map(p=>`<a href="index.html?product=${encodeURIComponent(p.id)}">${art(p)}<b>${esc(p.name)}</b><span class="mut">From ${from(p)}</span></a>`).join("")}</div></div>`:""}</div>`;
+${relatedMarkup(rel)}</div>`;
  const upd=()=>{const v=cur.v[vi];if(!v||v.s<=0){$("pa").disabled=true;$("pa").textContent="Out of stock";$("pp").textContent=v?inr(v.p):"";$("sk").className="stk no";$("sk").textContent="Out of stock";$("qv").textContent="0";return}
   q=Math.min(Math.max(1,q),v.s);$("qv").textContent=q;$("pp").textContent=inr(v.p);
   $("sk").className="stk "+(v.s<=5?"low":"ok");$("sk").textContent=v.s<=5?"Only "+v.s+" left":"In stock";
@@ -601,11 +635,11 @@ ${rel.length?`<div class="rel"><h4>You may also like</h4><div class="rg">${rel.m
 function openB(id,asPage){cur=S.P.find(p=>p.id==id);seo(cur);cleanup();F=[];const MAX=cur.t=="polaroid"?5:10,uno=cur.t=="uno";let vi=Math.max(0,cur.v.findIndex(v=>v.s>0)),U1=null,U2=null;
  const need=()=>uno?2:cur.t=="poster"?1:cur.t=="polaroid"?5:cur.t=="sticker"?10:Math.max(1,(cur.v[vi]||{}).m||1),qty=()=>{const v=cur.v[vi];return Math.max(v?v.m:1,Math.floor(+$("pq").value||1))};
  const imgsAll=[...new Set([cur.img,...(cur.imgs||[])].filter(Boolean))].slice(0,7),gv=()=>imgsAll.length>1?`<div class="art" style="background:#f6efe8"><img id="bmain" ${ia(imgsAll[0],600,"(max-width:700px) 90vw,40vw")} alt="${esc(cur.name)}" width="400" height="400"></div><div id="bth" style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap">${imgsAll.map((u,i)=>`<button type="button" data-g="${i}" aria-label="Show image ${i+1}" style="padding:0;width:56px;height:56px;border-radius:10px;overflow:hidden;border:2px solid ${i?"transparent":"#ff6a00"};background:none"><img src="${esc(tu(u,128))}" data-o="${esc(u)}" alt="" style="width:100%;height:100%;object-fit:cover"></button>`).join("")}</div>`:art(cur);
- const box=asPage?$("productPage"):dg;if(asPage)box.hidden=false;else dg.className="wide";box.innerHTML=(asPage?`<a class="pd-back" href="index.html#shopgrid">← Back to shop</a>`:`<button class="x" id="px" aria-label="Close">×</button>`)+`<div class="bld"><div class="bl">${gv()}<ul class="how2"><li><b>1</b>Choose your size</li><li><b>2</b>Add your photos</li><li><b>3</b>We confirm on WhatsApp, then print</li></ul></div><div class="br"><span class="eyebrow">Customization</span><h3>${esc(cur.name)}</h3>${(cur.desc||"").split(/\n+/).filter(Boolean).map(l=>`<p class="mut">${esc(l)}</p>`).join("")||'<p class="mut">Printed from your own photos and delivered in 5–7 working days.</p>'}
+ const related=asPage?relatedProducts(cur):[],box=asPage?$("productPage"):dg;if(asPage)box.hidden=false;else dg.className="wide";box.innerHTML=(asPage?`<a class="pd-back" href="index.html#shopgrid">← Back to shop</a>`:`<button class="x" id="px" aria-label="Close">×</button>`)+`<div class="bld"><div class="bl">${gv()}<ul class="how2"><li><b>1</b>Choose your size</li><li><b>2</b>Add your photos</li><li><b>3</b>We confirm on WhatsApp, then print</li></ul></div><div class="br"><span class="eyebrow">Customization</span><h3>${esc(cur.name)}</h3>${(cur.desc||"").split(/\n+/).filter(Boolean).map(l=>`<p class="mut">${esc(l)}</p>`).join("")||'<p class="mut">Printed from your own photos and delivered in 5–7 working days.</p>'}
 <span class="lb">Size and pack</span><div class="opts" id="opts">${cur.v.map((v,i)=>`<button type="button" class="opt ${i==vi?"on":""}" data-vi="${i}" ${v.s<=0?"disabled":""}>${esc(v.n)}<small>${inr(v.p)}${v.s<=0?" · sold out":""}</small></button>`).join("")}</div>
 ${uno?`<span class="lb">1. Card designs PDF</span><label class="drop" for="u1">${ic("up")}<span id="u1n">Tap to add your designs PDF</span><small>One PDF with all your card designs, front and back · PDF only · 50 MB</small></label><input id="u1" type="file" accept=".pdf,application/pdf" hidden><span class="lb">2. Packaging PDF</span><label class="drop" for="u2">${ic("up")}<span id="u2n">Tap to add your packaging PDF</span><small>A separate PDF for the packaging · PDF only · 50 MB</small></label><input id="u2" type="file" accept=".pdf,application/pdf" hidden>`:`<span class="lb">Your photos</span><label class="drop" for="pf">${ic("up")}<span>Tap to add your photos</span><small>JPG, JPEG, PNG, WebP or PDF · up to ${MAX} files · ${need()>1?need()+" photos required · ":""}select many at once · 50 MB each</small></label><input id="pf" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" hidden><div class="thumbs" id="th"></div><p class="mut" id="fl">No photos added yet</p>`}
 <span class="lb">Note (optional)</span><textarea id="pn" rows="2" maxlength="500" placeholder="A name, a message, or how you would like it"></textarea>
-<div class="buy"><input id="pq" type="number" min="${cur.v[vi]?cur.v[vi].m:1}" value="${cur.v[vi]?cur.v[vi].m:1}" aria-label="Quantity"><button class="pri" id="pa"></button></div><p class="mut sm2">We review every photo with you on WhatsApp before anything is printed.</p></div></div>`;
+<div class="buy"><input id="pq" type="number" min="${cur.v[vi]?cur.v[vi].m:1}" value="${cur.v[vi]?cur.v[vi].m:1}" aria-label="Quantity"><button class="pri" id="pa"></button></div><p class="mut sm2">We review every photo with you on WhatsApp before anything is printed.</p></div></div>${asPage?relatedMarkup(related):""}`;
  const price=()=>{const v=cur.v[vi];if(v){$("pq").min=v.m;if(+$("pq").value<v.m)$("pq").value=v.m}const q=qty();const short=!uno&&F.length<need()?need()-F.length:0,miss=uno&&(!U1||!U2);$("pa").textContent=!v?"Sold out":short?"Add "+short+" more photo"+(short>1?"s":"")+" to continue":miss?"Add both PDFs to continue":"Add to cart";$("pa").disabled=!v||v.s<=0||!!short||!!miss};
  const thumbs=()=>{$("th").innerHTML=F.map((f,i)=>{const im=/^image\//.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name);if(im&&!f.u){f.u=URL.createObjectURL(f);urls.push(f.u)}return`<div class="th">${im?`<img src="${f.u}" alt="">`:"PDF"}<button type="button" data-rm="${i}" aria-label="Remove photo">×</button></div>`}).join("");$("fl").textContent=F.length?F.length+" of "+MAX+" photos added"+(need()>1?" (need "+need()+")":""):"No photos added yet"+(need()>1?" · need "+need():"");price()};
  if($("bth"))$("bth").onclick=e=>{const b=e.target.closest("button[data-g]");if(!b)return;const m=$("bmain"),u=imgsAll[+b.dataset.g];m.removeAttribute("srcset");delete m.dataset.f;m.dataset.o=u;m.src=tu(u,600);$("bth").querySelectorAll("button").forEach(x=>x.style.borderColor=x==b?"#ff6a00":"transparent")};

@@ -1,11 +1,11 @@
 /* Collab form: uses the policy.css base (header, gutter, tokens). */
 .cf{max-width:640px;margin-top:4px}
 .cf .fld{display:grid;gap:8px;margin-bottom:22px}
-.cf label.l,.cf legend{font:700 14px Roboto,sans-serif;color:var(--ink);padding:0}
+.cf label.l,.cf legend{font:700 13.5px Roboto,sans-serif;color:var(--ink);padding:0}
 .cf .opt{font-weight:400;color:var(--mut)}
 .cf fieldset{border:0;padding:0;margin:0 0 22px;min-width:0}
 .cf legend{margin-bottom:10px}
-.cf input[type=text],.cf input[type=tel],.cf input[type=email],.cf textarea{width:100%;font:400 16px Roboto,sans-serif;color:var(--ink);background:#fff;border:1.5px solid #e5dbd0;border-radius:12px;padding:13px 14px;min-height:48px;transition:border-color .2s,box-shadow .2s}
+.cf input[type=text],.cf input[type=tel],.cf input[type=email],.cf textarea{width:100%;font:400 15px Roboto,sans-serif;color:var(--ink);background:#fff;border:1.5px solid #e5dbd0;border-radius:12px;padding:13px 14px;min-height:48px;transition:border-color .2s,box-shadow .2s}
 .cf textarea{min-height:120px;resize:vertical;line-height:1.6}
 .cf input:focus,.cf textarea:focus{outline:0;border-color:var(--o);box-shadow:0 0 0 3px #ed6a1a22}
 .cf .pre{display:flex;align-items:stretch}
@@ -22,11 +22,11 @@
 .cf [aria-invalid=true]{border-color:#b42318!important}
 .cf .agree{color:var(--mut);font-size:13.5px;line-height:1.6;margin:4px 0 16px}
 .cf .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.cf button[type=submit]{font:700 16px Roboto,sans-serif;background:linear-gradient(135deg,#ff9a45,#ed6a18);color:#211b17;border:0;border-radius:999px;padding:15px 34px;min-height:52px;cursor:pointer;box-shadow:0 10px 26px #ff6a0038;transition:transform .2s}
+.cf button[type=submit]{font:700 15px Roboto,sans-serif;background:linear-gradient(135deg,#ff9a45,#ed6a18);color:#211b17;border:0;border-radius:999px;padding:15px 34px;min-height:52px;cursor:pointer;box-shadow:0 10px 26px #ff6a0038;transition:transform .2s}
 .cf button[type=submit]:hover{transform:translateY(-1px)}
 .cf button[disabled]{opacity:.55;cursor:wait;transform:none}
 .cf .fail{margin-top:14px;padding:14px 16px;border-radius:12px;background:#fef3f2;color:#b42318;font-size:14.5px}
 .thx{max-width:640px;margin-top:8px;padding:34px 28px;border-radius:22px;background:var(--peach);text-align:left}
-.thx h2{margin:0 0 8px!important;font:500 28px/1.2 Roboto,sans-serif!important}
+.thx h2{margin:0 0 8px!important;font:700 25px/1.2 Roboto,sans-serif!important}
 .thx p{margin:0!important;color:#4a423b}
-.thx a.btn{display:inline-block;margin-top:18px;padding:12px 26px;border:1.5px solid var(--ink);border-radius:999px;font:500 14px Roboto,sans-serif}
+.thx a.btn{display:inline-block;margin-top:18px;padding:12px 26px;border:1.5px solid var(--ink);border-radius:999px;font:500 13.5px Roboto,sans-serif}

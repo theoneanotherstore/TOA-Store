@@ -76,7 +76,10 @@ header nav{margin-left:auto;display:flex;gap:6px;align-items:center}
  .mc{flex:0 1 auto;max-width:280px}
 }
 
-#shopgrid{padding-top:24px}   /* products start straight away, no "The shop" heading */
+#shopgrid{padding-top:24px}
+.pc[hidden]{display:none}.vmore{white-space:nowrap;flex:none}.vmore[hidden]{display:none}.hmsec{padding:44px 5vw 8px}.hmsec[hidden]{display:none}.hmsec .hd{margin-bottom:22px}
+.hm-vid-box{max-width:960px;margin:0 auto}.hm-vid-box video,.hm-vid-box img{display:block;width:100%;max-height:70vh;border-radius:22px;background:#17120e;object-fit:contain}
+@media(max-width:700px){.hmsec{padding:32px 5vw 4px}.hm-vid-box video,.hm-vid-box img{border-radius:16px}}   /* products start straight away, no "The shop" heading */
 /* Header: every category is a link (wraps to a second row when there are many) */
 #nav{flex:1 1 auto;min-width:0}
 .nbs{flex-wrap:wrap;row-gap:0}
@@ -380,6 +383,9 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 <main id="productPage" hidden></main>
 <section class="hmhero" id="hmhero" aria-label="Featured"><div class="hm-stage" id="hmstage"><div class="hm-bg" id="hmbg"></div><div class="hm-dots" id="hmdots"></div></div><div class="hm-actions" id="hmactions"><a class="btn pri big" href="#shopgrid" id="shopNow">Shop now</a><a class="btn big" href="#shopgrid" id="homeCustomise">Customise</a></div></section>
 <section class="intro" id="intro"><span class="eyebrow">Printed from your photos</span><h1><span class="rv"><span style="--w:0">The</span></span> <span class="rv"><span style="--w:1">one</span></span><em class="sf"><span class="rv"><span style="--w:2">you</span></span> <span class="rv"><span style="--w:3">never</span></span> <span class="rv"><span style="--w:4">were.</span></span></em></h1><p>Posters, stickers, polaroids and UNO cards made from your own memories. Choose, upload, and we print.</p></section>
+<section class="hmsec" id="hm-new" aria-labelledby="hm-new-t" hidden><div class="hd"><div><span class="eyebrow">Just in</span><h2 id="hm-new-t">New launches</h2></div><button type="button" class="btn vmore" data-vm hidden>View more →</button></div><div class="grid one" id="hm-new-g"></div></section>
+<section class="hmsec" id="hm-fav" aria-labelledby="hm-fav-t" hidden><div class="hd"><div><span class="eyebrow">Loved by customers</span><h2 id="hm-fav-t">Fan favourites</h2></div><button type="button" class="btn vmore" data-vm hidden>View more →</button></div><div class="grid one" id="hm-fav-g"></div></section>
+<section class="hmsec" id="hm-vid" aria-label="Video" hidden><div class="hd" id="hm-vid-h" hidden><div><h2 id="hm-vid-t"></h2></div></div><div class="hm-vid-box" id="hm-vid-b"></div></section>
 <section id="shopgrid"><div id="grid"></div></section>
 <section class="shop-custom" id="how" aria-labelledby="how-title"><div class="hd"><div><span class="eyebrow">How it works</span><h2 id="how-title">Simple, from photo to doorstep</h2></div></div><div class="steps"><div><b>01</b><h3>Pick</h3><p class="mut">Choose a product and a size.</p></div><div><b>02</b><h3>Upload</h3><p class="mut">On Customization products, add up to 10 photos and a note.</p></div><div><b>03</b><h3>Pay securely</h3><p class="mut">UPI, cards or net banking through Razorpay.</p></div><div><b>04</b><h3>We confirm</h3><p class="mut">We check your photos on WhatsApp, then print in 5–7 working days.</p></div></div></section>
 <section id="faq"><div class="hd"><div><span class="eyebrow">Good to know</span><h2>Questions</h2></div></div>
@@ -476,16 +482,45 @@ function cards(keepAll){const f={new:(a,b)=>b.id-a.id,low:(a,b)=>minP(a)-minP(b)
   if(g)document.title=g.name.replace("✦ ","")+" | theoneanother";
   $("grid").innerHTML=`<a class="backlink" href="index.html#shopgrid">← All categories</a>`+(g?`<section class="catsec" id="${catId(g.k)}" aria-label="${esc(g.name)}"><div class="catsec-hd"><h3>${esc(g.name)}</h3></div><div class="grid">${g.l.map(card).join("")}</div></section>`:`<p class="mut" style="margin-top:20px">This category was not found.</p>`)}
  else{
-  $("grid").innerHTML=G.length?G.map(x=>`<section class="catsec" id="${catId(x.k)}" aria-label="${esc(x.name)}"><div class="catsec-hd"><h3>${esc(x.name)}</h3></div><div class="grid">${x.l.slice(0,LIM).map(card).join("")}</div>${x.l.length>LIM?`<p class="vm"><a class="btn" href="index.html?cat=${encodeURIComponent(x.k)}">View more <span aria-hidden="true">→</span><span class="sr"> ${esc(x.name)} products</span></a></p>`:""}</section>`).join(""):`<p class="mut">Ready-made products are coming soon.</p>`}
- if(keepAll)document.querySelectorAll("#grid .pc").forEach(c=>c.classList.add("in"));reveal()}
+  $("grid").innerHTML=G.length?G.map(x=>`<section class="catsec" id="${catId(x.k)}" aria-label="${esc(x.name)}"><div class="catsec-hd"><h3>${esc(x.name)}</h3><a class="btn vmore" href="index.html?cat=${encodeURIComponent(x.k)}" hidden>View more <span aria-hidden="true">→</span><span class="sr"> ${esc(x.name)} products</span></a></div><div class="grid one">${x.l.map(card).join("")}</div></section>`).join(""):`<p class="mut">Ready-made products are coming soon.</p>`}
+ fitRows();if(keepAll)document.querySelectorAll("#grid .pc").forEach(c=>c.classList.add("in"));reveal()}
 function setCat(k,scroll){k=String(k);if(CQ!=null){location.href=k=="all"?"index.html#shopgrid":"index.html?cat="+encodeURIComponent(catKey(k));return}const el=$(k=="all"?"shopgrid":catId(k));if(!el)return;if(scroll)el.scrollIntoView({behavior:"smooth"})}
-function shop(){hero();cards();reveal();ldp()}
+/* Home sections between the banner and the product list: New launches, Fan favourites, video.
+   Admin picks (table home_sections) win; otherwise New launches = random mix of the newest products (no category), Fan favourites = Thalapathy UNO cards + random others. */
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const HS={};
+function homeSecs(){
+ if(CQ!=null||PQ!=null||!$("hm-new"))return;
+ const pick=ids=>(ids||[]).map(id=>S.P.find(p=>p.id==id)).filter(Boolean).slice(0,12);
+ const paint=()=>{
+  [["new","hm-new"],["fav","hm-fav"]].forEach(([k,id])=>{const l=HS[k]||[];$(id).hidden=!l.length;$(id+"-g").innerHTML=l.map(card).join("")});
+  const v=HS.row&&HS.row.video;
+  if(v&&v.media_path){const u=/^https?:\/\//i.test(v.media_path)?v.media_path:sb.storage.from("product-images").getPublicUrl(v.media_path).data.publicUrl,isV=v.media_type=="video"||/\.(mp4|webm|mov|m4v)$/i.test(v.media_path);
+   $("hm-vid-b").innerHTML=isV?`<video src="${esc(u)}" controls muted loop playsinline autoplay preload="metadata" aria-label="${esc(v.caption||"theoneanother video")}"></video>`:`<img src="${esc(u)}" alt="${esc(v.caption||"theoneanother")}" loading="lazy">`;
+   $("hm-vid-h").hidden=!v.caption;$("hm-vid-t").textContent=v.caption||"";$("hm-vid").hidden=false}
+  else $("hm-vid").hidden=true;
+  fitRows();reveal()};
+ if(HS.done){paint();return}
+ sb.from("home_sections").select("key,product_ids,media_path,media_type,caption").then(r=>r,()=>({error:1})).then(r=>{
+  const row={};(r.error?[]:r.data||[]).forEach(x=>row[x.key]=x);HS.row=row;HS.done=1;
+  const nl=pick(row.new_launches&&row.new_launches.product_ids),ff=pick(row.fan_favs&&row.fan_favs.product_ids);
+  HS.new=nl.length?nl:shuf([...S.P].sort((a,b)=>b.id-a.id).slice(0,12));
+  if(ff.length)HS.fav=ff;else{const th=S.P.filter(p=>/thalapathy/i.test(p.name));HS.fav=[...th,...shuf(S.P.filter(p=>!th.includes(p)))].slice(0,12)}
+  paint()})}
+/* One row per product section; the rest sit behind "View more" (category sections link to their page, home sections expand in place) */
+function fitRows(){document.querySelectorAll(".grid.one").forEach(g=>{if(!g.offsetWidth)return;const k=[...g.children];k.forEach(c=>c.hidden=false);
+ const cols=getComputedStyle(g).gridTemplateColumns.split(" ").length,sec=g.closest("section"),open=sec.classList.contains("open"),lnk=sec.querySelector(".vmore");
+ if(!open)k.forEach((c,i)=>{c.hidden=i>=cols});
+ if(lnk){lnk.hidden=k.length<=cols;if(lnk.hasAttribute("data-vm"))lnk.textContent=open?"Show less ↑":"View more →"}})}
+let fitT;addEventListener("resize",()=>{clearTimeout(fitT);fitT=setTimeout(()=>{fitRows();reveal()},120)});
+$("hm-new").onclick=$("hm-fav").onclick=e=>{const b=e.target.closest("[data-vm]");if(b){b.closest("section").classList.toggle("open");fitRows();reveal();return}gridClick(e)};
+function shop(){hero();cards();homeSecs();reveal();ldp()}
 const scrollTo_=k=>{const el=$(k);if(el&&!el.hidden)el.scrollIntoView({behavior:"smooth"})};
 if($("sort"))$("sort").onchange=()=>cards(true);
 $("homeCustomise").onclick=e=>{const c=S.C.find(x=>x.name.toLowerCase()=="customizations");if(c){e.preventDefault();setCat(c.id,true)}};
 const gridClick=e=>{const t=e.target.closest("button");if(!t)return;
  if(t.dataset.w){const id=+t.dataset.w,i=V.wl.indexOf(id),next=V.wl.slice();i>=0?next.splice(i,1):next.push(id);try{localStorage.setItem("toa-wl",JSON.stringify(next))}catch(x){toast("Wishlist could not be updated in this browser.");return}V.wl=next;
-  cards(true);toast(i>=0?"Removed from saved":"Saved to your wishlist");return}
+  cards(true);homeSecs();toast(i>=0?"Removed from saved":"Saved to your wishlist");return}
  if(t.dataset.o)openP(+t.dataset.o)};
 $("grid").onclick=gridClick;
 function cleanup(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[]}

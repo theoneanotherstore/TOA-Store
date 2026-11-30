@@ -16,7 +16,7 @@ main.pol .sub{font-weight:700;margin-bottom:2px}
 main.pol .upd{font-style:italic;color:var(--mut);font-size:14.5px;margin-bottom:22px}
 main.pol h3{font:700 15.5px/1.35 Roboto,sans-serif;margin:26px 0 8px}
 main.pol p{color:#4a423b;line-height:1.75;margin-bottom:10px;max-width:75ch}
-main.pol ul{margin:0 0 10px;padding-left:1.25em;color:#4a423b;line-height:1.75;max-width:75ch}
+main.pol ul,main.pol ol{margin:0 0 10px;padding-left:1.25em;color:#4a423b;line-height:1.75;max-width:75ch}
 main.pol li{margin-bottom:4px}
 main.pol a.lnk{color:var(--o2);text-decoration:underline;text-underline-offset:3px}
 .ph{margin:6px 0 0;padding:18px 20px;border:1.5px dashed #e5cdb5;border-radius:14px;background:var(--peach);max-width:75ch}

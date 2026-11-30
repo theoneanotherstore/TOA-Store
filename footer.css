@@ -1,25 +1,25 @@
-/* Shared footer (index + every policy page). Same gutter as the rest of the site: --gx (5vw). */
-footer.ft{margin:40px 0 0;padding:0;background:var(--ink,#17120e);color:#fff;content-visibility:visible;contain-intrinsic-size:none}
-footer.ft .ft-in{display:grid;gap:clamp(22px,3vw,30px);padding:clamp(40px,5vw,60px) var(--gx,5vw) clamp(32px,4vw,44px)}
-footer.ft .ft-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px clamp(18px,2.4vw,30px);margin:0;padding:0;font:500 14px/1.4 Roboto,system-ui,sans-serif;letter-spacing:.02em}
+/* Shared footer (index + every policy page). Compact. Same gutter as the rest of the site: --gx (5vw). */
+footer.ft{margin:32px 0 0;padding:0;background:var(--ink,#211b17);color:#fff;content-visibility:visible;contain-intrinsic-size:none}
+footer.ft .ft-in{display:grid;gap:14px;padding:26px var(--gx,5vw) 20px}
+footer.ft .ft-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px clamp(16px,2vw,24px);margin:0;padding:0;font:500 13px/1.4 Roboto,system-ui,sans-serif;letter-spacing:.02em}
 footer.ft .ft-links>*{padding:0;color:#fff;text-decoration:none}
 footer.ft .ft-links>*::before{content:none}
-footer.ft .ft-links>span{color:#ffffff9e;margin-right:clamp(0px,1vw,10px)}
-footer.ft .ft-links a{text-underline-offset:4px}
-footer.ft .ft-links a:hover,footer.ft .ft-links a:focus-visible{color:#ff8a1f;text-decoration:underline}
-footer.ft .ft-help{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0;min-height:72px;padding:20px 24px;border:1px solid #ffffff2e;border-radius:18px;text-align:center;color:#fff;font:700 18px/1.3 Roboto,system-ui,sans-serif;text-decoration:none;transition:border-color .2s,background .2s}
+footer.ft .ft-links>span{color:#ffffff9e;margin-right:6px}
+footer.ft .ft-links a:hover,footer.ft .ft-links a:focus-visible{color:#ff8a1f;text-decoration:underline;text-underline-offset:4px}
+footer.ft .ft-help{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:0;min-height:46px;padding:10px 16px;border:1px solid #ffffff2e;border-radius:12px;text-align:center;color:#fff;font:700 15px/1.3 Roboto,system-ui,sans-serif;text-decoration:none;transition:border-color .2s}
 footer.ft .ft-help b{color:#ff8a1f}
-footer.ft .ft-help:hover,footer.ft .ft-help:focus-visible{border-color:#ff8a1f;background:#ffffff0a}
-footer.ft .ft-collab{margin:0;max-width:none;padding:0;text-align:center;color:#ffffffd9;font-size:16px;line-height:1.5}
+footer.ft .ft-help:hover,footer.ft .ft-help:focus-visible{border-color:#ff8a1f}
+footer.ft .ft-collab{margin:0;max-width:none;padding:0;text-align:center;color:#ffffffd9;font-size:14px;line-height:1.4}
 footer.ft .ft-collab a{color:#ff8a1f;font-weight:700;text-decoration:none}
 footer.ft .ft-collab a:hover{text-decoration:underline;text-underline-offset:4px}
-.fband{background:#ff6a00;color:#17120e;text-align:center;font:500 12.5px/1.6 Roboto,system-ui,sans-serif;letter-spacing:.02em;padding:12px var(--gx,5vw)}
+.fband{background:#ff6a00;color:#17120e;text-align:center;font:500 12px/1.5 Roboto,system-ui,sans-serif;letter-spacing:.01em;padding:8px var(--gx,5vw)}
 .fband a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:700px){
- footer.ft .ft-in{gap:22px;padding:36px var(--gx,5vw) 30px}
- footer.ft .ft-links{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
- footer.ft .ft-links>span{grid-column:1/-1;margin:0 0 2px}
- footer.ft .ft-help{min-height:64px;padding:16px 18px;font-size:16px}
- footer.ft .ft-collab{font-size:15px}
- .fband{padding-right:max(var(--gx,5vw),72px)}   /* keep the text clear of the floating "?" button */
+ footer.ft{margin-top:24px}
+ footer.ft .ft-in{gap:12px;padding:22px var(--gx,5vw) 16px}
+ footer.ft .ft-links{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+ footer.ft .ft-links>span{grid-column:1/-1;margin:0}
+ footer.ft .ft-help{min-height:44px;padding:9px 14px;font-size:14.5px}
+ footer.ft .ft-collab{font-size:13.5px}
+ .fband{padding-right:max(var(--gx,5vw),68px)}   /* keep text clear of the floating "?" button */
 }

@@ -1,0 +1,118 @@
+// Admin only. Tells the customer when an order changes. Called by the admin as:
+//   { number: "TOA-1005", event: "status" | "tracking" | "refund" | "cancelled" }
+// Always answers 200 with { whatsapp, email, whatsapp_error?, email_error?, skipped?, reason?, error? }
+// so the admin can show exactly what happened.
+//
+// Email goes out through Resend (RESEND_API_KEY + MAIL_FROM, the same secrets as the receipt email).
+// WhatsApp is only sent when the matching approved template is named in a Supabase secret:
+//   WA_TPL_SHIPPED   variables: customer_name, order_number, courier, tracking   (also used when tracking is added later)
+//   WA_TPL_DELIVERED variables: customer_name, order_number
+//   WA_TPL_CANCELLED variables: customer_name, order_number
+// A template secret that is not set is NOT an error: that update simply goes by email only.
+import { db, digits10, env, firstName, preflight, reply, sendTemplate, validEmail, validPhone } from "../_shared/common.ts";
+
+const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+
+async function sendMail(to: string, subject: string, html: string) {
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: env("MAIL_FROM"), to: [to], subject, html }),
+  });
+  if (r.ok) return { ok: true, error: null as string | null };
+  const t = await r.text().catch(() => "");
+  console.error("notify-order email failed", r.status, t);
+  return { ok: false, error: `Email service said HTTP ${r.status}` };
+}
+
+type Kind = "confirmed" | "shipped" | "tracking" | "delivered" | "cancelled" | "refund";
+
+Deno.serve(async (req) => {
+  const pf = preflight(req); if (pf) return pf;
+  try {
+    const d = db();
+
+    // staff only (same check as wa-send)
+    const tok = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const { data: u } = tok ? await d.auth.getUser(tok) : { data: null as any };
+    if (!u?.user) return reply(req, { error: "Please log in to the admin again." }, 401);
+    const { data: staff } = await d.from("profiles").select("id").eq("id", u.user.id).maybeSingle();
+    if (!staff) return reply(req, { error: "Not allowed." }, 403);
+
+    const b = await req.json().catch(() => ({}));
+    const number = String(b.number ?? "").trim().slice(0, 40);
+    const event = String(b.event ?? "");
+    if (!number || !["status", "tracking", "refund", "cancelled"].includes(event)) return reply(req, { error: "Unknown request" }, 400);
+
+    const { data: o } = await d.from("orders")
+      .select("number,customer_name,phone,email,status,courier,tracking,refunded")
+      .eq("number", number).maybeSingle();
+    if (!o) return reply(req, { error: "Order not found." }, 404);
+
+    // what, if anything, should the customer hear about this change?
+    let kind: Kind | null = null;
+    if (event === "cancelled") kind = "cancelled";
+    else if (event === "refund") kind = o.refunded ? "refund" : null;                              // un-marking a refund sends nothing
+    else if (event === "tracking") kind = o.tracking && ["shipped", "delivered"].includes(o.status) ? "tracking" : null;
+    else if (["confirmed", "shipped", "delivered"].includes(o.status)) kind = o.status as Kind;  // reversing to "pending" sends nothing
+    if (!kind) return reply(req, { skipped: true, reason: "no message is needed for this change" });
+
+    const name = firstName(o.customer_name);
+    const courier = String(o.courier ?? "").trim();
+    const tracking = String(o.tracking ?? "").trim();
+    const trackLine = tracking ? `Courier: ${courier || "our courier"}. Tracking number: ${tracking}.` : "";
+
+    const copy: Record<Kind, { subject: string; text: string }> = {
+      confirmed: { subject: `Order ${o.number} is confirmed`, text: "Good news: your order is confirmed and we are getting it ready." },
+      shipped: { subject: `Order ${o.number} has shipped`, text: `Your order is on its way. ${trackLine || "We will share the tracking number soon."}` },
+      tracking: { subject: `Tracking for order ${o.number}`, text: `Here is the tracking for your order. ${trackLine}` },
+      delivered: { subject: `Order ${o.number} was delivered`, text: "Your order has been delivered. We hope you love it! If anything is not right, just reply to this email or message us on WhatsApp." },
+      cancelled: { subject: `Order ${o.number} was cancelled`, text: "Your order has been cancelled. If you already paid, we will refund it and let you know. Questions? Reply to this email or message us on WhatsApp." },
+      refund: { subject: `Refund for order ${o.number}`, text: "We have sent your refund. It usually shows in your account within a few working days depending on your bank." },
+    };
+
+    const out: Record<string, unknown> = { whatsapp: false, email: false };
+    const why: string[] = [];
+
+    // ---- WhatsApp (needs an approved template named in a secret) ----
+    const tplKey = ({ shipped: "WA_TPL_SHIPPED", tracking: "WA_TPL_SHIPPED", delivered: "WA_TPL_DELIVERED", cancelled: "WA_TPL_CANCELLED" } as Record<string, string>)[kind];
+    const tpl = tplKey ? env(tplKey) : "";
+    if (!tpl) why.push("no WhatsApp template is set up for this update");
+    else if (!validPhone(o.phone)) why.push("the customer's phone number is not valid for WhatsApp");
+    else {
+      const { data: optedOut } = await d.rpc("wa_is_opted_out", { p: digits10(o.phone) });
+      if (optedOut) why.push("the customer asked not to be contacted on WhatsApp");
+      else {
+        const withTrack = kind === "shipped" || kind === "tracking";
+        const r = await sendTemplate({
+          to: o.phone, template: tpl, ref: o.number,
+          params: withTrack ? [name, o.number, courier || "our courier", tracking || "will be shared soon"] : [name, o.number],
+          names: withTrack ? ["customer_name", "order_number", "courier", "tracking"] : ["customer_name", "order_number"],
+        });
+        out.whatsapp = r.ok;
+        if (!r.ok) out.whatsapp_error = r.error;
+      }
+    }
+
+    // ---- Email ----
+    if (!env("RESEND_API_KEY") || !env("MAIL_FROM")) why.push("email is not set up");
+    else if (!validEmail(o.email)) why.push("the customer gave no email address");
+    else {
+      const c = copy[kind];
+      const html = `<div style="font-family:Arial,sans-serif;max-width:520px"><h2>Hi ${esc(name)},</h2><p>${esc(c.text)}</p>
+<p><b>Order:</b> ${esc(o.number)}</p><p>- theoneanother</p></div>`;
+      const r = await sendMail(String(o.email), c.subject, html);
+      out.email = r.ok;
+      if (!r.ok) out.email_error = r.error;
+    }
+
+    if (!out.whatsapp && !out.email && !out.whatsapp_error && !out.email_error) {
+      out.skipped = true;
+      out.reason = why.join("; ");
+    }
+    return reply(req, out);
+  } catch (e) {
+    console.error("notify-order", e);
+    return reply(req, { error: "Could not send the update. Please try again." });
+  }
+});

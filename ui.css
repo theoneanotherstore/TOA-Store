@@ -387,8 +387,9 @@ h2 {
   padding: 14px 26px;
 }
 
-/* ===== Home banner: full screen, edge to edge =====
-   The photo / GIF / video covers the whole first screen (below the offer band and header).
+/* ===== Home banner: full width, edge to edge, compact height =====
+   About 60% of the screen height (like a normal hero section), so the shop starts to show below it.
+   To change the height, edit the two clamp(...) values below: clamp(smallest, % of screen height, tallest).
    Both buttons sit over the bottom of the picture. */
 .hmhero {
   position: relative;
@@ -408,10 +409,10 @@ h2 {
   border-radius: 0;
   background: linear-gradient(135deg, #ffb066, #ff6a00 55%, #e85d04);
   aspect-ratio: auto;
-  min-height: 420px;
+  min-height: 340px;
   max-height: none;
-  height: calc(100vh - 108px);
-  height: calc(100svh - 108px); /* offer band + header */
+  height: clamp(340px, 62vh, 600px);
+  height: clamp(340px, 62svh, 600px);   /* desktop and tablet height */
 }
 
 .hm-stage::after {
@@ -1113,9 +1114,9 @@ dialog h2 {
 
   /* Banner on phones */
   .hm-stage {
-    height: calc(100vh - 94px);
-    height: calc(100svh - 94px);
-    min-height: 420px;
+    height: clamp(300px, 50vh, 440px);
+    height: clamp(300px, 50svh, 440px);   /* phone height */
+    min-height: 300px;
   }
 
   .hm-actions {

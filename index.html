@@ -361,14 +361,18 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 .dwc{display:grid;gap:10px;padding:22px 20px 0}
 .dwc .btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 }
+/* Home headline: one line, Roboto (id selector so it wins over ui.css even if that file is cached) */
+#intro h1{font-size:clamp(22px,4.6vw,64px);line-height:1.05;white-space:nowrap}
+#intro h1 em{display:inline;margin:0 0 0 .26em;font:italic 700 1em/1.05 Roboto,system-ui,sans-serif;letter-spacing:-.03em}
+@media(max-width:700px){#intro h1{font-size:clamp(19px,6.1vw,30px)}}
 </style>
-<link rel="stylesheet" href="animations.css">
-<link rel="stylesheet" href="trust.css">
-<link rel="stylesheet" href="cart.css">
-<link rel="stylesheet" href="checkout.css">
-<link rel="stylesheet" href="ui.css">
-<link rel="stylesheet" href="alignment.css">
-<link rel="stylesheet" href="footer.css">
+<link rel="stylesheet" href="animations.css?v=20261130b">
+<link rel="stylesheet" href="trust.css?v=20261130b">
+<link rel="stylesheet" href="cart.css?v=20261130b">
+<link rel="stylesheet" href="checkout.css?v=20261130b">
+<link rel="stylesheet" href="ui.css?v=20261130b">
+<link rel="stylesheet" href="alignment.css?v=20261130b">
+<link rel="stylesheet" href="footer.css?v=20261130b">
 </head>
 <body>
 <div class="band"><div id="band"></div></div>
@@ -387,7 +391,7 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 <details><summary>Is there a minimum order?</summary><p>Yes, the minimum order is ₹249.</p></details>
 </section>
 <section class="brand thanks" id="thanks"><div><span class="eyebrow">A note from us</span><h2>Thank you for <span class="sf">choosing us.</span></h2><p>Every order supports our small print studio in Chennai and helps us turn your favorite memories into something you can hold on to. Thank you for being part of our story.</p></div></section>
-<script src="footer.js"></script>
+<script src="footer.js?v=20261130b"></script>
 <div class="dov" id="dov" hidden></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" inert><div class="dwh"><a class="dwlogo" href="index.html">theoneanother</a><button type="button" class="dwx" id="dwx" aria-label="Close menu">×</button></div><nav class="dwn" id="dwn" aria-label="Mobile"></nav></aside>
 <dialog id="dg"></dialog>
@@ -614,12 +618,12 @@ $("navcats").onclick=e=>{const a=e.target.closest("a[data-c]");if(!a)return;e.pr
 async function init(){band();$("cartBtn").innerHTML=ic("bag")+" "+C.reduce((a,i)=>a+i.q,0);hero();$("grid").innerHTML='<p class="mut">Loading…</p>';try{await loadData();if(typeof window.restoreCart=="function")await window.restoreCart()}catch(e){console.error("Store loading failed",e);const target=PQ?$("productPage"):$("grid");if(PQ)target.hidden=false;target.innerHTML='<div role="alert"><p class="mut">The store could not load. Check your connection and try again.</p><button type="button" class="pri" id="load-retry">Try again</button></div>';const b=$("load-retry");if(b)b.onclick=init;return}band();drawNav();if(PQ!=null)productPage(PQ);else shop()}
 document.addEventListener("DOMContentLoaded",init,{once:true});
 </script>
-<script src="animations.js" defer></script>
-<script src="trust.js" defer></script>
-<script src="cart.js" defer></script>
-<script src="checkout.js" defer></script>
-<script src="recovery.js" defer></script>
-<script src="Header.js" defer></script>
-<script src="Account.js" defer></script>
+<script src="animations.js?v=20261130b" defer></script>
+<script src="trust.js?v=20261130b" defer></script>
+<script src="cart.js?v=20261130b" defer></script>
+<script src="checkout.js?v=20261130b" defer></script>
+<script src="recovery.js?v=20261130b" defer></script>
+<script src="Header.js?v=20261130b" defer></script>
+<script src="Account.js?v=20261130b" defer></script>
 </body>
 </html>

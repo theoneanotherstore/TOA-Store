@@ -416,7 +416,7 @@ let S={set:{band:"",upi:"",min:249},P:[],C:[]};
 async function loadData(){if(!sb)throw new Error("Store is not connected yet");const[p,c,t,x]=await Promise.all([sb.from("products").select("id,name,type,image,category_id,customizable,variants(id,name,price,stock,min_qty)").order("id").then(r=>r.error?sb.from("products").select("id,name,type,image,category_id,customizable,variants(id,name,price,stock)").order("id"):r),sb.from("categories").select("*").order("position").order("id"),sb.from("settings").select("*"),sb.from("products").select("id,description,images").then(r=>r,()=>({error:1}))]);if(p.error||c.error||t.error)throw(p.error||c.error||t.error);
  S.C=c.data;const cn=id=>((S.C.find(x=>x.id==id)||{}).name||"").toLowerCase(),shape=n=>n.includes("sticker")?"sticker":n.includes("polaroid")?"polaroid":n.includes("uno")?"uno":"poster";
  S.P=p.data.map(x=>{const sh=x.type&&CL[x.type]?x.type:shape(cn(x.category_id)),cz=!!x.customizable||/customi[sz]/.test(cn(x.category_id));return{id:x.id,name:x.name,cat:x.category_id,cu:cz,t:sh,c:CL[sh],img:x.image?sb.storage.from("product-images").getPublicUrl(x.image).data.publicUrl:"",v:x.variants.sort((a,b)=>a.id-b.id).map(v=>({id:v.id,n:v.name,p:v.price,s:v.stock,m:cz?Math.max(1,v.min_qty||1,sh=="polaroid"?5:sh=="sticker"?10:1):1}))}}).filter(x=>x.v.length);
- const m={};t.data.forEach(r=>m[r.key]=r.value);S.set={band:m.band||"",bf:m.band_from||"",bt:m.band_to||"",upi:m.upi||"",min:+m.min_order||249};
+ const m={};t.data.forEach(r=>m[r.key]=r.value);S.set={band:m.band||"",bf:m.band_from||"",bt:m.band_to||"",upi:m.upi||"",min:+m.min_order||249};band();
  /* Optional product detail fields (description, extra images), fetched in parallel above so missing columns never break the shop or slow it down. */
  if(x&&!x.error&&x.data)x.data.forEach(r=>{const p=S.P.find(y=>y.id==r.id);if(p){p.desc=r.description||"";p.imgs=(r.images||[]).map(k=>sb.storage.from("product-images").getPublicUrl(k).data.publicUrl)}});}
 /* Failed-checkout tracking: once a phone number is entered at checkout, the cart and contact details are saved so the shop can follow up if payment is never completed. */
@@ -442,10 +442,18 @@ let V={cat:"all",n:12,wl:LS("toa-wl",[])};
 const CQ=(u=>u.get("cat")!=null?u.get("cat"):u.get("list")?"~"+u.get("list"):null)(new URLSearchParams(location.search)),PQ=new URLSearchParams(location.search).get("product");if(CQ!=null)document.body.classList.add("catpage");if(PQ!=null){document.body.classList.add("productpage");document.querySelectorAll("#contact a[href^='#']").forEach(a=>a.href="index.html"+a.getAttribute("href"))}
 const goTo=id=>{const el=$(id);if((CQ!=null||PQ!=null)&&(!el||el.offsetParent===null)){location.href="index.html#"+id;return}if(el&&!el.hidden)el.scrollIntoView({behavior:"smooth"})};
 if($("igF"))$("igF").href=IG;
+/* Top band: text comes from Admin > Settings > "Top band messages" (separate messages with |), optional from/until dates. Falls back to the default notice while settings load or if none is set. */
 function band(){
- const item=`Fan art, not official merchandise unless stated. Artwork concerns: <a href="mailto:theoneanotherstore@gmail.com">theoneanotherstore@gmail.com</a> · Order help: <a href="https://wa.me/${WA}?text=${encodeURIComponent("Hi theoneanother, I need help with my order. (via shop.theoneanother.in)")}" target="_blank" rel="noopener">WhatsApp us via shop.theoneanother.in</a> · © 2026 theoneanother`;
- const t=`<span>${item}</span>`.repeat(6);
- $("band").innerHTML=t
+ const el=$("band"),wrap=el.parentNode,esc2=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const d=new Date(),today=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ if((S.set.bf&&today<S.set.bf)||(S.set.bt&&today>S.set.bt)){wrap.hidden=true;return}
+ wrap.hidden=false;
+ const msgs=(S.set.band||"").split("|").map(x=>x.trim()).filter(Boolean);
+ const dflt=`Fan art, not official merchandise unless stated. Artwork concerns: <a href="mailto:theoneanotherstore@gmail.com">theoneanotherstore@gmail.com</a> · Order help: <a href="https://wa.me/${WA}?text=${encodeURIComponent("Hi theoneanother, I need help with my order. (via shop.theoneanother.in)")}" target="_blank" rel="noopener">WhatsApp us via shop.theoneanother.in</a> · © 2026 theoneanother`;
+ const unit=msgs.length?msgs.map(m=>`<span>${esc2(m)}</span>`).join(""):`<span>${dflt}</span>`;
+ const chars=msgs.length?msgs.join("").length+msgs.length*6:260,half=Math.max(1,Math.ceil(2600/(chars*7))),n=half*2;
+ el.innerHTML=unit.repeat(n);
+ el.style.animationDuration=Math.max(20,Math.round(chars*half*7/45))+"s"
 }
 function cartBtn(){$("cartBtn").innerHTML=ic("bag")+" "+C.reduce((a,i)=>a+i.q,0)}
 /* Every customizable product (UNO included) uses the photo/PDF upload builder, so none can reach checkout without files. */const isSeparateUno=()=>false,customProducts=()=>S.P.filter(p=>p.cu&&!isSeparateUno(p));

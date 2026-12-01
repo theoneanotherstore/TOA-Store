@@ -37,6 +37,13 @@
 .c8-pp{font-size:15px;font-weight:500;white-space:nowrap}
 .c8-nt{display:block;margin-top:8px}
 .c8-grp>.c8-q{padding-top:4px}
+.c8-pf{align-items:start}
+.c8-pf .c8-q{margin-top:6px}
+.c8-pf .c8-ac{margin-top:0}
+.c8-pf .c8-lk{min-height:28px}
+.c8-pf .c8-qs button{min-width:34px;min-height:34px}
+.c8-gt{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0 2px;font-size:14px}
+.c8-gt span{color:var(--mut)}
 .c8-grp>.c8-ac{margin-top:4px}
 
 /* Minimum-order progress and totals */

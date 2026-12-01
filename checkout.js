@@ -185,7 +185,7 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
    xhr.send(file)});
  }
  async function uploadItems(){
-  const sig=JSON.stringify(C.map(i=>[i.pid,i.vi,i.q,i.note,(i.raw||[]).map(f=>[f.name,f.size,f.lastModified])]));
+  const sig=JSON.stringify(C.map(i=>[i.pid,i.vi,i.q,i.fq,i.note,(i.raw||[]).map(f=>[f.name,f.size,f.lastModified])]));
   if(K.up&&K.upSig==sig)return K.up;
   const uploads=C.flatMap(i=>i.raw||[]),totalBytes=uploads.reduce((n,f)=>n+f.size,0);let completedBytes=0,fileNo=0;
   const items=[];for(const i of C){const p=prod(i.pid),v=p&&p.v[i.vi],files=i.raw||[];
@@ -198,7 +198,8 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
     const uploaded=await uploadFile(path,f,loaded=>{const pct=totalBytes?Math.floor((completedBytes+loaded)/totalBytes*100):100;status("work",`<b>Uploading customer photos</b><span>Photo ${fileNo} of ${uploads.length} · ${pct}% uploaded</span><progress value="${pct}" max="100" aria-label="Upload progress"></progress><span class="mut">Keep this window open. If the connection drops, choose Try again.</span>`)});
     K.uploaded[key]=uploaded;paths.push(uploaded);completedBytes+=f.size;
    }
-   items.push({variant_id:v.id,qty:i.q,note:i.note||null,photos:paths});
+   const fqNote=Array.isArray(i.fq)&&i.fq.length==paths.length&&i.fq.some(x=>x>1)?"Quantity per design: "+i.fq.map((x,n)=>"Design "+(n+1)+" x"+x).join(", "):"";
+   items.push({variant_id:v.id,qty:i.q,note:[i.note,fqNote].filter(Boolean).join(" | ").slice(0,500)||null,photos:paths});
   }
   K.up=items;K.upSig=sig;return items
  }

@@ -5,6 +5,7 @@
  var wa="https://wa.me/"+WA+"?text="+encodeURIComponent("Hi theoneanother, I need help with my order. (via shop.theoneanother.in)");
  s.insertAdjacentHTML("beforebegin",
   '<footer id="contact" class="ft"><div class="ft-in">'+
+  '<nav class="ft-links ft-cats" id="ftCats" aria-label="Shop by category" hidden></nav>'+
   '<nav class="ft-links" aria-label="Footer"><span>&copy; 2026, theoneanother</span>'+
   '<a href="/policies/refund-policy/">Refund policy</a>'+
   '<a href="/policies/privacy-policy/">Privacy policy</a>'+
@@ -16,4 +17,17 @@
   '<p class="ft-collab">Make reels or room tours? <a id="igF2" href="/collab/">Collab with us &rarr;</a></p>'+
   '</div></footer>'+
   '<div class="fband" id="band-bottom">Fan art, not official merchandise unless stated. Artwork concerns: <a href="mailto:'+MAIL+'">'+MAIL+'</a> &middot; Order help: <a href="'+wa+'" target="_blank" rel="noopener">WhatsApp us via shop.theoneanother.in</a> &middot; &copy; 2026 theoneanother</div>');
+ /* Shop-by-category links: each category opens its own page (index.html?cat=<id>) */
+ (function(){
+  var box=document.getElementById("ftCats");if(!box)return;
+  var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+  function paint(list){
+   list=list.filter(function(c){return c&&c.name});if(!list.length)return;
+   box.innerHTML='<span>Shop by category</span>'+list.map(function(c){return '<a href="/index.html?cat='+encodeURIComponent(c.id)+'">'+esc(String(c.name).replace(/^[^\w]+/,"").trim())+'</a>'}).join("");
+   box.hidden=false}
+  var cached=null;try{cached=JSON.parse(sessionStorage.getItem("toa-fcats"))}catch(e){}
+  if(cached)paint(cached);
+  fetch("https://eymxrutbkbtglynynokb.supabase.co/rest/v1/categories?select=id,name&order=position.asc,id.asc",{headers:{apikey:"sb_publishable_wyqPB_t2uyQjEN_JFDdQLA_vAPUV79U"}})
+   .then(function(r){return r.ok?r.json():[]}).then(function(d){if(Array.isArray(d)&&d.length){paint(d);try{sessionStorage.setItem("toa-fcats",JSON.stringify(d))}catch(e){}}}).catch(function(){});
+ })();
 })();

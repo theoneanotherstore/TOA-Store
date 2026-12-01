@@ -393,6 +393,7 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 <link rel="stylesheet" href="alignment.css?v=20261130b">
 <link rel="stylesheet" href="footer.css?v=20261130b">
 <link rel="stylesheet" href="headings.css?v=20261201f">
+<link rel="stylesheet" href="search.css?v=20261201g">
 <style id="dark-panels">
 #t5-wr{text-transform:uppercase!important;font-weight:700!important;letter-spacing:.04em}
 /* One size for every section / category title */
@@ -414,7 +415,7 @@ section#policies .t5-ico{background:rgba(237,106,24,.22)!important;color:#ffb27a
 </head>
 <body>
 <div class="band"><div id="band"></div></div>
-<header class="top" id="top"><button type="button" class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><a class="logo" href="index.html" aria-label="theoneanother">theoneanother</a><nav id="nav" aria-label="Main"><div class="nbs"><button class="nb nb-prod" data-m="prod" aria-expanded="false" aria-haspopup="true">All products<svg class="nbc" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button><button class="nb" data-m="orders" aria-expanded="false" aria-haspopup="true">Orders</button></div></nav><form class="search-form" id="productSearchForm" action="index.html" method="get" role="search"><label class="sr" for="productSearch">Search here…</label><input id="productSearch" type="search" name="q" placeholder="Search products or #hashtags" autocomplete="off" aria-controls="searchResults" aria-expanded="false"><div id="searchResults" class="search-results" role="listbox" hidden></div></form><div class="hacts"><button type="button" class="hb" id="acctBtn" aria-haspopup="dialog" aria-label="Sign in or create account" title="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></button><button type="button" class="hb" id="wishBtn" aria-haspopup="dialog" aria-controls="wl-dialog" aria-label="Wishlist" title="Wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c.7 5.3 4.2 8.8 9.5 9.5-5.3.7-8.8 4.2-9.5 9.5-.7-5.3-4.2-8.8-9.5-9.5 5.3-.7 8.8-4.2 9.5-9.5z"/></svg></button><button id="cartBtn" aria-label="Cart"></button></div><div class="mm" id="mm" role="region" aria-label="Menu"></div></header>
+<header class="top" id="top"><button type="button" class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><a class="logo" href="index.html" aria-label="theoneanother">theoneanother</a><nav id="nav" aria-label="Main"><div class="nbs"><button class="nb nb-prod" data-m="prod" aria-expanded="false" aria-haspopup="true">All products<svg class="nbc" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg></button><button class="nb" data-m="orders" aria-expanded="false" aria-haspopup="true">Orders</button></div></nav><form class="search-form" id="productSearchForm" action="index.html" method="get" role="search"><label class="sr" for="productSearch">Search here…</label><input id="productSearch" type="search" name="q" placeholder="Search here…" autocomplete="off" aria-controls="searchResults" aria-expanded="false"><div id="searchResults" class="search-results" role="listbox" hidden></div></form><div class="hacts"><button type="button" class="hb" id="acctBtn" aria-haspopup="dialog" aria-label="Sign in or create account" title="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></button><button type="button" class="hb" id="wishBtn" aria-haspopup="dialog" aria-controls="wl-dialog" aria-label="Wishlist" title="Wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c.7 5.3 4.2 8.8 9.5 9.5-5.3.7-8.8 4.2-9.5 9.5-.7-5.3-4.2-8.8-9.5-9.5 5.3-.7 8.8-4.2 9.5-9.5z"/></svg></button><button id="cartBtn" aria-label="Cart"></button></div><div class="mm" id="mm" role="region" aria-label="Menu"></div></header>
 <main id="productPage" hidden></main>
 <section class="hmhero" id="hmhero" aria-label="Featured"><div class="hm-stage" id="hmstage"><div class="hm-bg" id="hmbg"></div><div class="hm-dots" id="hmdots"></div></div><div class="hm-actions" id="hmactions"><a class="btn pri big" href="#shopgrid" id="shopNow">Shop now</a><a class="btn big" href="#shopgrid" id="homeCustomise">Customise</a></div></section>
 <section class="intro" id="intro"><span class="eyebrow">Printed from your photos</span><h1><span class="rv"><span style="--w:0">The</span></span> <span class="rv"><span style="--w:1">one</span></span><em class="sf"><span class="rv"><span style="--w:2">you</span></span> <span class="rv"><span style="--w:3">never</span></span> <span class="rv"><span style="--w:4">were.</span></span></em></h1><p>Posters, stickers, polaroids and UNO cards made from your own memories. Choose, upload, and we print.</p></section>
@@ -523,11 +524,18 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 const reveal=()=>document.querySelectorAll(".pc:not(.in)").forEach((c,i)=>{c.style.transitionDelay=(i%4)*70+"ms";io.observe(c)});
 /* Shop listing: every category is shown one after another, each with its own heading and products */
 const catKey=k=>k===""||k==null?"more":String(k),catId=k=>"cat-"+catKey(k);
+/* Search results page: "You may also like" posters related to what was searched (or the newest ones when nothing matched) */
+function searchSuggestions(found,q){const ids=new Set(found.map(p=>p.id)),r=[],add=p=>{if(!ids.has(p.id)&&!p.cu&&!out(p)){ids.add(p.id);r.push(p)}};
+ found.slice(0,3).forEach(f=>relatedProducts(f).forEach(add));
+ const terms=normSearch(q).split(/\s+/).filter(Boolean);
+ if(terms.length)S.P.filter(p=>{const t=normSearch([p.name,...tagsFor(p)].join(" "));return terms.some(w=>t.includes(w))}).forEach(add);
+ [...S.P].sort((a,b)=>b.id-a.id).forEach(add);
+ const l=r.slice(0,8);return l.length?`<section class="catsec" aria-label="Suggested posters" style="margin-top:36px"><div class="catsec-hd"><h3>You may also like</h3></div><div class="grid">${l.map(card).join("")}</div></section>`:""}
 function cards(keepAll){const f={new:(a,b)=>b.id-a.id,low:(a,b)=>minP(a)-minP(b),high:(a,b)=>minP(b)-minP(a),name:(a,b)=>a.name.localeCompare(b.name)}[($("sort")||{}).value]||((a,b)=>b.id-a.id),
  G=secs().map(x=>({k:catKey(x.id),name:x.name,l:[...x.l].sort(f)}));
  const LIM=matchMedia("(max-width:700px)").matches?4:8;
  if(SQ!=null){const found=productsForQuery(SQ);document.title="Search: "+SQ+" | theoneanother";
-  $("grid").innerHTML=`<a class="backlink" href="index.html#shopgrid">← All products</a><section class="catsec" aria-label="Search results"><div class="catsec-hd"><h3>Results for “${esc(SQ)}”</h3><span class="mut">${found.length} product${found.length==1?"":"s"}</span></div><div class="grid">${found.map(card).join("")||'<p class="mut">No products match this search. Try a product name, category, or hashtag.</p>'}</div></section>`;
+  $("grid").innerHTML=`<a class="backlink" href="index.html#shopgrid">← All products</a><section class="catsec" aria-label="Search results"><div class="catsec-hd"><h3>Results for “${esc(SQ)}”</h3><span class="mut">${found.length} product${found.length==1?"":"s"}</span></div><div class="grid">${found.map(card).join("")||'<p class="mut">No products match this search. Try a product name, category, or hashtag.</p>'}</div></section>${searchSuggestions(found,SQ)}`;
   reveal()}
  else if(CQ!=null&&CQ[0]=="~")listPage(CQ.slice(1));
  else if(CQ!=null){const g=G.find(x=>x.k==CQ);
@@ -596,9 +604,6 @@ function showSearch(){const q=searchInput.value.trim();if(!q){closeSearch();retu
  searchResults.innerHTML=found.map(p=>`<a role="option" href="index.html?product=${encodeURIComponent(p.id)}">${esc(p.name)}<small>${esc((S.C.find(c=>c.id==p.cat)||{}).name||"Product")}</small></a>`).join("")+`<a role="option" class="search-all" href="${allHref}">See all results for “${esc(q)}”</a>`;
  searchResults.hidden=false;searchInput.setAttribute("aria-expanded","true")}
 if(SQ!=null)searchInput.value=SQ;
-searchInput.addEventListener("input",showSearch);
-searchInput.addEventListener("focus",showSearch);
-searchInput.addEventListener("keydown",e=>{if(e.key=="Escape")closeSearch()});
 searchForm.addEventListener("submit",e=>{if(!searchInput.value.trim()){e.preventDefault();searchInput.focus();return}closeSearch()});
 document.addEventListener("click",e=>{if(!e.target.closest(".search-form"))closeSearch()});
 function cleanup(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[]}
@@ -740,6 +745,7 @@ document.addEventListener("DOMContentLoaded",init,{once:true});
 <script src="checkout.js?v=20261130c" defer></script>
 <script src="recovery.js?v=20261130b" defer></script>
 <script src="Header.js?v=20261130b" defer></script>
+<script src="search.js?v=20261201g" defer></script>
 <script src="Account.js?v=20261130c" defer></script>
 </body>
 </html>

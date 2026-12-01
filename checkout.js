@@ -12,7 +12,7 @@
 
    1. Razorpay dashboard: create an account, copy the Key ID (rzp_test_... first). Keep Key Secret private.
    2. Supabase Edge Function "create-razorpay-order"
-        in:  { customer:{name,email,phone,address}, items:[{variant_id,qty,note,photos}] }
+        in:  { customer:{name,phone,address}, items:[{variant_id,qty,note,photos}] }
         do:  work out the total from the variants table (never trust a price from the browser),
              call Razorpay Orders API (amount in paise, currency INR, receipt = your own id),
              save a pending row (razorpay_order_id, items, customer, total).
@@ -34,7 +34,7 @@ const RZP={enabled:true,keyId:"rzp_live_U5zCKoqBh9Cwob",createFn:"create-razorpa
  const dg=$("dg");
  const STEPS=["Information","Delivery","Payment"];
  const STATES=["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"];
- const FIELDS=["cn","ce","cp","k-h","k-s","k-c","k-st","k-pin","k-lm","k-ba"];
+ const FIELDS=["cn","cp","k-h","k-s","k-c","k-st","k-pin","k-lm","k-ba"];
  try{localStorage.removeItem("toa-co")}catch(e){}
  /* Checkout state lives here so closing and reopening the window does not lose what was typed */
  const K={step:0,method:"rzp",cp:null,amt:"",base:-1,busy:false,upSig:"",up:null,uploaded:Object.create(null),d:{}};
@@ -61,7 +61,6 @@ const RZP={enabled:true,keyId:"rzp_live_U5zCKoqBh9Cwob",createFn:"create-razorpa
  /* ---------- validation ---------- */
  const RULES={
   cn:v=>v.trim().length<2?"Enter your full name":"",
-  ce:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())?"":"Enter a valid email, like name@example.com",
   cp:v=>okPh(v)?"":"Enter a valid 10-digit mobile number",
   "k-h":v=>/\d/.test(v)?"":"Enter your door / flat number (it must include a number, e.g. 12, 4B or 7/3)",
   "k-s":v=>v.trim().length<3?"Enter your street and area":"",
@@ -71,7 +70,7 @@ const RZP={enabled:true,keyId:"rzp_live_U5zCKoqBh9Cwob",createFn:"create-razorpa
   "k-ba":v=>$("k-bill").checked||v.trim().length>=10?"":"Enter your billing address",
   "k-cu":v=>/^[A-Za-z0-9]{8,30}$/.test(v.trim())?"":"Enter the UPI transaction ID (8 to 30 letters or digits)"
  };
- const stepFields=s=>s==0?["cn","ce","cp"]:s==1?["k-h","k-s","k-c","k-st","k-pin","k-ba"]:[];
+ const stepFields=s=>s==0?["cn","cp"]:s==1?["k-h","k-s","k-c","k-st","k-pin","k-ba"]:[];
  function mark(id,msg){const el=$(id),er=$(id+"-er");if(!el)return;el.setAttribute("aria-invalid",msg?"true":"false");if(er)er.textContent=msg}
  function check(s,focus){let first=null;stepFields(s).forEach(id=>{const el=$(id);if(!el)return;const m=RULES[id](el.value);mark(id,m);if(m&&!first)first=el});
   if(s==2){const t=$("k-tc"),m=t&&!t.checked?"Please tick this box to continue":"";if($("k-tc-er"))$("k-tc-er").textContent=m;if(m&&!first)first=t}
@@ -81,7 +80,7 @@ const RZP={enabled:true,keyId:"rzp_live_U5zCKoqBh9Cwob",createFn:"create-razorpa
  const g=i=>$(i)?$(i).value.trim():"";
  const addr=()=>{if(!g("k-h")&&!g("k-s")&&!g("k-pin"))return"";let a=g("k-h")+", "+g("k-s")+(g("k-lm")?"\nLandmark: "+g("k-lm"):"")+"\n"+g("k-c")+", "+g("k-st")+" - "+g("k-pin");if(!$("k-bill").checked)a+="\nBilling address: "+g("k-ba").replace(/\s*\n\s*/g,", ");return a};
  function sync(){FIELDS.forEach(id=>{if($(id))K.d[id]=$(id).value});$("ca").value=addr()}
- const customer=()=>({name:g("cn"),email:g("ce"),phone:g("cp"),address:addr()});
+ const customer=()=>({name:g("cn"),phone:g("cp"),address:addr()});
 
  /* ---------- markup ---------- */
  const fld=(id,label,tag,attrs,val,opt)=>{const v=E(val||"");const inner=tag=="textarea"?`<textarea id="${id}" ${attrs} aria-describedby="${id}-er">${v}</textarea>`:tag=="select"?`<select id="${id}" ${attrs} aria-describedby="${id}-er">${val}</select>`:`<input id="${id}" ${attrs} aria-describedby="${id}-er" value="${v}">`;
@@ -93,7 +92,7 @@ const RZP={enabled:true,keyId:"rzp_live_U5zCKoqBh9Cwob",createFn:"create-razorpa
  function open(){cleanup();if(!C.length){window.openCart();return}
   if(K.cp&&K.cp.sig!==cartSig())K.cp=null;
   const s=sub();if(K.base!==s){K.base=s;K.amt=(s+(1+Math.floor(Math.random()*99))/100).toFixed(2)}
-  const d=K.d,A=window.TOA_ACCOUNT;if(A){if(d.cn==null)d.cn=A.name||"";if(d.ce==null)d.ce=A.email||"";if(d.cp==null)d.cp=A.phone||"";const R=A.addr||{};[["k-h","h"],["k-s","s"],["k-c","c"],["k-st","st"],["k-pin","pin"],["k-lm","lm"]].forEach(m=>{if(d[m[0]]==null&&R[m[1]])d[m[0]]=R[m[1]]})}
+  const d=K.d,A=window.TOA_ACCOUNT;if(A){if(d.cn==null)d.cn=A.name||"";if(d.cp==null)d.cp=A.phone||"";const R=A.addr||{};[["k-h","h"],["k-s","s"],["k-c","c"],["k-st","st"],["k-pin","pin"],["k-lm","lm"]].forEach(m=>{if(d[m[0]]==null&&R[m[1]])d[m[0]]=R[m[1]]})}
   dg.className="wide";dg.dataset.co=1;
   dg.innerHTML=`<button class="x" id="k9-x" type="button" aria-label="Close checkout">×</button><div id="k9">
 <div class="k9-top"><span class="k9-brand">Checkout</span><button type="button" class="c8-lk" id="k9-bc">← Back to cart</button></div>
@@ -102,7 +101,6 @@ const RZP={enabled:true,keyId:"rzp_live_U5zCKoqBh9Cwob",createFn:"create-razorpa
 <div class="k9-wrap"><form id="k9-f" novalidate autocomplete="on"><input type="hidden" id="ca">
 <section data-p="0"><h3 tabindex="-1">Your information</h3><p class="mut">Used only to deliver your order and keep you updated. No account needed.</p>
 ${fld("cn","Full name","input",'type="text" name="name" autocomplete="name" required maxlength="100"',d.cn)}
-${fld("ce","Email","input",'type="email" name="email" autocomplete="email" inputmode="email" required maxlength="200"',d.ce)}
 ${fld("cp","Mobile number","input",'type="tel" name="tel" autocomplete="tel" inputmode="tel" required maxlength="16" placeholder="10-digit mobile number"',d.cp)}
 <div class="k9-act"><span></span><button class="pri big" type="submit">Continue to delivery</button></div></section>
 <section data-p="1" hidden><h3 tabindex="-1">Delivery address</h3><p class="mut">Where should we send your order?</p>
@@ -217,7 +215,7 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
   return new Promise((resolve,reject)=>{
    const rz=new Razorpay({key:RZP.keyId,order_id:cr.data.order_id,amount:cr.data.amount,currency:"INR",name:"theoneanother",description:"Order payment",
     image:location.origin+"/TOA%20logo.jpg",
-    prefill:{name:c.name,email:c.email,contact:c.phone},theme:{color:"#111111"},
+    prefill:{name:c.name,contact:c.phone},theme:{color:"#111111"},
     handler:async r=>{try{const v=await sb.functions.invoke(RZP.verifyFn,{body:{razorpay_order_id:r.razorpay_order_id,razorpay_payment_id:r.razorpay_payment_id,razorpay_signature:r.razorpay_signature}});
      if(v.error||!v.data||!v.data.order_number)throw new Error("We received your payment but could not confirm the order. Please message us on WhatsApp with payment ID "+r.razorpay_payment_id+". Do not pay again.");resolve(v.data.order_number)}catch(e){reject(e)}},
     modal:{ondismiss:()=>reject(new Error("Payment window closed. You have not been charged."))}});
@@ -253,7 +251,7 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
   C=[];cartBtn();
   const msg=`Hi theoneanother, I placed order ${id} on the website and paid online.`;
   dg.dataset.co=1;
-  dg.innerHTML=`<button class="x" id="k9-x" type="button" aria-label="Close">×</button><div class="k9-ok"><div class="k9-tick" aria-hidden="true">✓</div><h2 tabindex="-1" id="k9-h">Order placed</h2><p>Thank you, ${E(c.name.split(" ")[0])}! Your order number is <b style="color:var(--o2)">${E(id)}</b>.</p><p class="mut">Your payment is confirmed. Track your order any time from <b>Orders</b> in the menu, using this order ID and your payment ID or tracking ID. We will also send every update on WhatsApp or email.</p></div>
+  dg.innerHTML=`<button class="x" id="k9-x" type="button" aria-label="Close">×</button><div class="k9-ok"><div class="k9-tick" aria-hidden="true">✓</div><h2 tabindex="-1" id="k9-h">Order placed</h2><p>Thank you, ${E(c.name.split(" ")[0])}! Your order number is <b style="color:var(--o2)">${E(id)}</b>.</p><p class="mut">Your payment is confirmed. Track your order any time from <b>Orders</b> in the menu, using this order ID and your payment ID or tracking ID. We will also send every update on WhatsApp.</p></div>
 <div class="k9-two"><div class="k9-card"><h4>Your items</h4>${snap.map(x=>`<div class="c8-row"><span>${E(x.n)} · ${E(x.v)} × ${x.q}${x.cu?` <span class="mut">(${x.u?"2 PDFs":x.f+" photo"+(x.f==1?"":"s")})</span>`:""}</span><b>${money(x.t)}</b></div>`).join("")}${cpn?`<div class="c8-row"><span>Coupon ${E(cpn.code)}</span><b>-${money(cpn.off)}</b></div>`:""}<div class="c8-row"><span>Shipping</span><b>${money(shp||0)}</b></div><div class="c8-row c8-tot"><span>Total</span><b>${money(total)}</b></div><p class="mut">${method=="upi"?`Payment: UPI ₹${amt}, waiting for our verification`:"Payment: Razorpay"}</p></div>
 <div class="k9-card"><h4>Delivery</h4><div style="white-space:pre-line">${E(c.name)}\n${E(c.address)}\nPhone: ${E(c.phone)}</div><p><b>Estimated delivery:</b> ${when}<br><span class="mut">Counted from when we confirm your photos and payment.</span></p></div></div>
 <div class="k9-card"><h4>What happens next</h4><ol class="k9-ol"><li>We verify your payment.</li><li>We check your photos with you on WhatsApp before printing.</li><li>We print, pack and ship. Delivery in 5 to 7 working days.</li></ol></div>

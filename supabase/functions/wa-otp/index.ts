@@ -1,8 +1,13 @@
-// WhatsApp 6-digit code for sign-up and log-in. No password, no SMS provider.
-//   { action:"send",   purpose:"signup", name, phone, email, marketing }  or  { action:"send", purpose:"login", phone }
-//   { action:"verify", purpose, phone, code }  ->  { token_hash }   (the browser then calls auth.verifyOtp to get a session)
-import { db, digits10, env, preflight, reply, safeEq, sendTemplate, sha256Hex, validEmail, validPhone } from "../_shared/common.ts";
+// WhatsApp 6-digit code for sign-up AND log-in in one flow (phone number only, no email asked from customers).
+//   { action:"send",   phone }         -> code sent on WhatsApp (same for new and returning customers)
+//   { action:"verify", phone, code }   -> { token_hash, is_new }  (the browser then calls auth.verifyOtp to get a session;
+//                                          is_new = true means the account was just created, so the page asks for name + address)
+//   { action:"marketing" }             -> logged-in customer opts in to WhatsApp offers
+// Supabase Auth needs some identifier for a user, so a new customer gets an internal address <phone>@wa.toa.invalid.
+// It is never shown, never emailed (the login token is returned directly), and is not copied into customer_accounts.
+import { db, digits10, env, preflight, reply, safeEq, sendTemplate, sha256Hex, validPhone } from "../_shared/common.ts";
 
+const INTERNAL_DOMAIN = "wa.toa.invalid";
 const TTL_MIN = 5, MAX_TRIES = 5, MAX_PER_HOUR = 5, GAP_SECONDS = 30, MAX_PER_IP_HOUR = 15;
 const pepper = () => env("OTP_PEPPER") || env("WHATSAPP_VERIFY_TOKEN");
 const hashCode = (code: string, phone: string) => sha256Hex(`${code}:${phone}:${pepper()}`);
@@ -24,7 +29,15 @@ Deno.serve(async (req) => {
   const pf = preflight(req); if (pf) return pf;
   try {
     const b = await req.json().catch(() => ({}));
-    const action = String(b?.action ?? ""), purpose = b?.purpose === "login" ? "login" : "signup";
+    const action = String(b?.action ?? ""), purpose = "auth";
+    if (action === "marketing") {
+      const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+      const { data: u } = await db().auth.getUser(jwt);
+      const ph = digits10(String(u?.user?.user_metadata?.phone ?? ""));
+      if (!u?.user || u.user.user_metadata?.account_type !== "customer" || !validPhone(ph)) return reply(req, { error: "Please log in first." }, 401);
+      await db().rpc("wa_set_marketing", { p: ph, v: true });
+      return reply(req, { ok: true });
+    }
     if (!validPhone(b?.phone)) return reply(req, { error: "Enter a valid 10-digit mobile number." }, 400);
     const phone = digits10(b.phone), d = db();
 
@@ -34,19 +47,6 @@ Deno.serve(async (req) => {
       const ipAgo = new Date(Date.now() - 3600_000).toISOString();
       const { count: ipCount } = await d.from("wa_otps").select("id", { count: "exact", head: true }).eq("ip", ip).gt("created_at", ipAgo);
       if ((ipCount ?? 0) >= MAX_PER_IP_HOUR) return reply(req, { error: "Too many requests from your network. Please try again later." }, 429);
-      const name = String(b?.name ?? "").trim().slice(0, 100), email = String(b?.email ?? "").trim().toLowerCase();
-      const { data: acc } = await d.rpc("wa_find_account", { p: phone });
-      const existing = Array.isArray(acc) ? acc[0] : acc;
-      if (purpose === "signup") {
-        if (name.length < 2) return reply(req, { error: "Enter your name." }, 400);
-        if (!validEmail(email)) return reply(req, { error: "Enter a valid email." }, 400);
-        if (existing) return reply(req, { error: "This number already has an account. Please log in." }, 409);
-        const { data: taken } = await d.rpc("wa_email_taken", { e: email });
-        if (taken) return reply(req, { error: "This email is already in use. Try logging in or use another email." }, 409);
-      } else if (!existing) {
-        return reply(req, { ok: true, expires_in: TTL_MIN * 60 }); // same answer as a real send, so nobody can probe which numbers have accounts (nothing is sent)
-      }
-
       // rate limits
       const hourAgo = new Date(Date.now() - 3600_000).toISOString();
       const { data: recent } = await d.from("wa_otps").select("created_at").eq("phone", phone).gt("created_at", hourAgo).order("created_at", { ascending: false });
@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
 
       const code = newCode();
       await d.from("wa_otps").delete().eq("phone", phone).eq("purpose", purpose).is("consumed_at", null);
-      const ins = await d.from("wa_otps").insert({ phone, purpose, code_hash: await hashCode(code, phone), name: name || null, email: email || null, marketing: b?.marketing === true, ip, expires_at: new Date(Date.now() + TTL_MIN * 60_000).toISOString() });
+      const ins = await d.from("wa_otps").insert({ phone, purpose, code_hash: await hashCode(code, phone), ip, expires_at: new Date(Date.now() + TTL_MIN * 60_000).toISOString() });
       if (ins.error) { console.error(ins.error.message); return reply(req, { error: "Something went wrong." }, 500); }
       const sent = await sendTemplate({ to: phone, template: env("WA_TPL_OTP") || "toa_login_code", code });
       if (!sent.ok) { await d.from("wa_otps").delete().eq("phone", phone).eq("purpose", purpose).is("consumed_at", null); console.error("otp send failed:", sent.error); return reply(req, { error: "Could not send the WhatsApp message. Check the number has WhatsApp and try again." }, 502); }
@@ -76,23 +76,24 @@ Deno.serve(async (req) => {
       const used = await d.from("wa_otps").update({ consumed_at: new Date().toISOString() }).eq("id", row.id).is("consumed_at", null).select("id");
       if (!used.data?.length) return reply(req, { error: "That code was already used." }, 400);
 
-      let email: string;
-      if (purpose === "signup") {
-        email = String(row.email);
-        const made = await d.auth.admin.createUser({ email, email_confirm: true, user_metadata: { account_type: "customer", name: row.name, phone } });
-        if (made.error) { console.error("createUser:", made.error.message); return reply(req, { error: "This email can't be used. Try another one." }, 409); }
-        if (row.marketing) await d.rpc("wa_set_marketing", { p: phone, v: true });
-      } else {
-        const { data: acc } = await d.rpc("wa_find_account", { p: phone });
-        const a = Array.isArray(acc) ? acc[0] : acc;
-        if (!a?.email) return reply(req, { error: "No account found for this number." }, 404);
-        email = a.email;
+      let email: string, isNew = false;
+      const find = async () => { const { data: acc } = await d.rpc("wa_find_account", { p: phone }); return Array.isArray(acc) ? acc[0] : acc; };
+      const a = await find();
+      if (a?.email) email = a.email;                       // returning customer (older accounts keep their stored address; it is never shown or emailed)
+      else {
+        email = `${phone}@${INTERNAL_DOMAIN}`;
+        const made = await d.auth.admin.createUser({ email, email_confirm: true, user_metadata: { account_type: "customer", phone } });
+        if (made.error) {
+          const again = await find();                      // double-tap race: the account may have just been created
+          if (!again?.email) { console.error("createUser:", made.error.message); return reply(req, { error: "Could not create your account. Please try again." }, 500); }
+          email = again.email;
+        } else isNew = true;
       }
       // a one-time login token for that customer; the browser exchanges it for a session
       const link = await d.auth.admin.generateLink({ type: "magiclink", email });
       const token_hash = link.data?.properties?.hashed_token;
       if (link.error || !token_hash) { console.error("generateLink:", link.error?.message); return reply(req, { error: "Could not log you in. Please try again." }, 500); }
-      return reply(req, { ok: true, token_hash });
+      return reply(req, { ok: true, token_hash, is_new: isNew });
     }
     return reply(req, { error: "Unknown action" }, 400);
   } catch (e) { console.error(e); return reply(req, { error: "Something went wrong." }, 500); }

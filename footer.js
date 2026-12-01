@@ -5,7 +5,7 @@
  var wa="https://wa.me/"+WA+"?text="+encodeURIComponent("Hi theoneanother, I need help with my order. (via shop.theoneanother.in)");
  s.insertAdjacentHTML("beforebegin",
   '<footer id="contact" class="ft"><div class="ft-in">'+
-  '<nav class="ft-links" aria-label="Footer"><span>&copy; 2026, theoneanother</span>'+
+  '<nav class="ft-links" aria-label="Footer"><span>&copy; 2026, <a class="ft-home" href="https://theoneanother.in/">theoneanother</a></span>'+
   '<a href="/policies/refund-policy/">Refund policy</a>'+
   '<a href="/policies/privacy-policy/">Privacy policy</a>'+
   '<a href="/policies/terms-of-service/">Terms of service</a>'+
@@ -15,5 +15,5 @@
   '<a class="ft-help" id="waF2" href="https://wa.me/'+WA+'" target="_blank" rel="noopener">Need help with an order? <b>Help &amp; Support &rarr;</b></a>'+
   '<p class="ft-collab">Make reels or room tours? <a id="igF2" href="/collab/">Collab with us &rarr;</a></p>'+
   '</div></footer>'+
-  '<div class="fband" id="band-bottom">Fan art, not official merchandise unless stated. Artwork concerns: <a href="mailto:'+MAIL+'">'+MAIL+'</a> &middot; Order help: <a href="'+wa+'" target="_blank" rel="noopener">WhatsApp us via shop.theoneanother.in</a> &middot; &copy; 2026 theoneanother</div>');
+  '<div class="fband" id="band-bottom">Fan art, not official merchandise unless stated. Artwork concerns: <a href="mailto:'+MAIL+'">'+MAIL+'</a> &middot; Order help: <a href="'+wa+'" target="_blank" rel="noopener">WhatsApp us via shop.theoneanother.in</a> &middot; &copy; 2026 <a href="https://theoneanother.in/">theoneanother</a></div>');
 })();

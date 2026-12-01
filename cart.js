@@ -8,7 +8,7 @@
  const CART_KEY="toa-cart-v1";
  function openFileDb(){if(fileDb)return fileDb;fileDb=new Promise((resolve,reject)=>{if(!window.indexedDB)return reject(new Error("File storage is unavailable"));const r=indexedDB.open("toa-store",1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("uploads"))r.result.createObjectStore("uploads",{keyPath:"key"})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error||new Error("Could not open file storage"))});return fileDb}
  function saveCart(){
-  const saved=C.map(i=>{i.raw=Array.isArray(i.raw)?i.raw:[];i.fileKeys=Array.isArray(i.fileKeys)?i.fileKeys:[];if(i.raw.length)i.fileKeys=i.raw.map((f,n)=>i.fileKeys[n]||crypto.randomUUID());return{pid:i.pid,vi:i.vi,q:i.q,files:i.files||[],fileKeys:i.fileKeys,note:i.note||""}});
+  const saved=C.map(i=>{i.raw=Array.isArray(i.raw)?i.raw:[];i.fileKeys=Array.isArray(i.fileKeys)?i.fileKeys:[];if(i.raw.length)i.fileKeys=i.raw.map((f,n)=>i.fileKeys[n]||crypto.randomUUID());return{pid:i.pid,vi:i.vi,q:i.q,fq:Array.isArray(i.fq)?i.fq:null,files:i.files||[],fileKeys:i.fileKeys,note:i.note||""}});
   try{localStorage.setItem(CART_KEY,JSON.stringify(saved))}catch(e){say("Your cart could not be saved in this browser. Keep this page open while you shop.");return}
   const hasFiles=saved.some(i=>i.fileKeys.length);if(!hasFiles&&!fileDb)return;
   openFileDb().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction("uploads","readwrite"),store=tx.objectStore("uploads"),active=new Set();C.forEach(i=>(i.fileKeys||[]).forEach(key=>active.add(key)));const all=store.getAllKeys();all.onsuccess=()=>{const existing=new Set(all.result);C.forEach(i=>(i.raw||[]).forEach((f,n)=>{const key=i.fileKeys[n];active.add(key);if(!existing.has(key))store.put({key,file:f,name:f.name,type:f.type,lastModified:f.lastModified})}));all.result.forEach(key=>{if(!active.has(key))store.delete(key)})};tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("Could not save photo files"));tx.onabort=()=>reject(tx.error||new Error("Could not save photo files"))})).catch(()=>{if(hasFiles&&!storageWarning){storageWarning=true;say("Your cart is saved, but photo files could not be saved by this browser. Please keep this page open.");}});
@@ -21,13 +21,16 @@
   for(const item of saved){const p=prod(item.pid),v=p&&p.v[item.vi];if(!v||!Number.isFinite(+item.q)||+item.q<1)continue;const raw=[];
    if(db&&Array.isArray(item.fileKeys)){for(const key of item.fileKeys){const rec=await new Promise(resolve=>{const r=db.transaction("uploads","readonly").objectStore("uploads").get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>resolve(null)});if(rec&&rec.file)raw.push(new File([rec.file],rec.name,{type:rec.type||"",lastModified:rec.lastModified||Date.now()}))}}
    const files=Array.isArray(item.files)?item.files:[];
-   restored.push({pid:p.id,vi:item.vi,q:Math.min(+item.q,v.s),files,raw,note:item.note||"",fileKeys:Array.isArray(item.fileKeys)?item.fileKeys:[],missingFiles:!!p.cu&&(!files.length||raw.length!==files.length)});
+   restored.push({pid:p.id,vi:item.vi,q:Math.min(+item.q,v.s),fq:Array.isArray(item.fq)&&item.fq.length==files.length&&item.fq.reduce((a,b)=>a+b,0)==Math.min(+item.q,v.s)?item.fq:null,files,raw,note:item.note||"",fileKeys:Array.isArray(item.fileKeys)?item.fileKeys:[],missingFiles:!!p.cu&&(!files.length||raw.length!==files.length)});
   }
   C.splice(0,C.length,...restored);$("cartBtn").innerHTML=ic("bag")+" "+count();last=count();saveCart();
   if(restored.some(i=>i.missingFiles))say("Your cart was restored, but some photo files need to be selected again before checkout.");
  }
  window.restoreCart=restoreCart;
  const prod=id=>S.P.find(p=>p.id==id);
+ /* per-design quantities: for customised items with one quantity per uploaded design, the item quantity is their sum */
+ const hasFq=(i,p)=>p&&p.cu&&p.t!="uno"&&Array.isArray(i.fq)&&i.fq.length==(i.raw||[]).length&&i.fq.length>0&&i.fq.length==(i.files||[]).length;
+ window.toaSyncFq=i=>{if(Array.isArray(i.fq))i.q=i.fq.reduce((a,b)=>a+b,0)};
  const need=p=>p.t=="uno"?2:p.t=="polaroid"?5:p.t=="sticker"?10:1;
  const bad=()=>C.map(i=>({i,p:prod(i.pid)})).find(x=>x.p&&x.p.cu&&((x.i.raw||[]).length!==(x.i.files||[]).length||(x.i.raw||[]).length<need(x.p)));
  const rows=()=>C.map((i,k)=>{const p=prod(i.pid);return p&&p.v[i.vi]?{k,i,p,v:p.v[i.vi]}:null}).filter(Boolean);
@@ -41,12 +44,16 @@
  const urls=new WeakMap(),furl=f=>{let u=urls.get(f);if(!u){u=URL.createObjectURL(f);urls.set(f,u)}return u},isImg=f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name);
  const line0=(r,full)=>{const cu=r.p.cu,q=r.i.q;return`<div class="c8-it" data-k="${r.k}"><div class="c8-th">${art(r.p)}</div><div class="c8-in"><b>${E(r.p.name)}</b><span class="mut">${E(r.v.n)} · ${money(r.v.p)}${cu?" per piece":""}${cu?" · "+(r.p.t=="uno"?"2 PDFs":r.i.files.length+" photo(s)"):""}</span>${cu&&r.i.missingFiles?'<span class="mut">Photo files need to be selected again before checkout.</span>':""}${cu&&r.i.note?`<span class="mut">Note: ${E(r.i.note)}</span>`:""}<div class="c8-q"><div class="c8-qs"><button type="button" data-a="dec" aria-label="Decrease quantity" ${q<=(r.v.m||1)?"disabled":""}>−</button><span aria-live="polite">${q}</span><button type="button" data-a="inc" aria-label="Increase quantity">+</button></div><b>${money(r.v.p*q)}</b></div><div class="c8-ac"><button type="button" class="c8-lk" data-a="rm">Remove</button>${!cu&&full?'<button type="button" class="c8-lk" data-a="sv">Save for later</button>':""}</div></div></div>`};
  /* Customised products: every uploaded file is its own row (own thumbnail, name, per-piece price); one control row (quantity, total, remove) closes the set */
+ const qc=(q,min,d)=>`<div class="c8-qs"><button type="button" data-a="dec"${d!=null?` data-f="${d}"`:""} aria-label="Decrease quantity" ${q<=min?"disabled":""}>−</button><span aria-live="polite">${q}</span><button type="button" data-a="inc"${d!=null?` data-f="${d}"`:""} aria-label="Increase quantity">+</button></div>`;
  const line=(r,full)=>{const F=r.i.raw||[];if(!r.p.cu||!F.length||F.length!==(r.i.files||[]).length)return line0(r,full);
-  const uno=r.p.t=="uno",pr=money(r.v.p),q=r.i.q,N=F.length;
+  const uno=r.p.t=="uno",pr=money(r.v.p),q=r.i.q,N=F.length,per=hasFq(r.i,r.p);
+  if(!per&&!uno&&Array.isArray(r.i.fq)===false){/* old saved carts: spread the existing quantity across the designs */r.i.fq=F.map(()=>1);for(let n=0;n<Math.max(0,q-N);n++)r.i.fq[n%N]++;r.i.q=r.i.fq.reduce((a,b)=>a+b,0)}
+  const P=hasFq(r.i,r.p);
   const rowsH=F.map((f,n)=>{const lab=uno?(/^PACKAGING_/.test(f.name)?"Packaging PDF":"Card designs PDF"):"Design "+(n+1)+" of "+N;
    const th=isImg(f)?`<img class="c8-pi" src="${E(furl(f))}" alt="${E(f.name)}" loading="lazy">`:'<span class="c8-pdf">PDF</span>';
+   if(P){const fq=r.i.fq[n];return`<div class="c8-ph c8-pf" data-f="${n}"><div class="c8-pt">${th}</div><div class="c8-in"><b>${E(r.p.name)}</b><span class="mut">${lab} · ${E(r.v.n)} · ${pr} per piece</span><div class="c8-q">${qc(fq,1,n)}<b>${money(r.v.p*fq)}</b></div><div class="c8-ac"><button type="button" class="c8-lk" data-a="rmf" data-f="${n}">Remove</button></div></div></div>`}
    return`<div class="c8-ph"><div class="c8-pt">${th}</div><div class="c8-in"><b>${E(r.p.name)}</b><span class="mut">${lab}${uno?"":" · "+E(r.v.n)+" · "+pr+" per piece"}</span></div>${uno?"":`<b class="c8-pp">${pr}</b>`}</div>`}).join("");
-  return`<div class="c8-it c8-grp" data-k="${r.k}">${rowsH}${r.i.note?`<span class="mut c8-nt">Note: ${E(r.i.note)}</span>`:""}<div class="c8-q"><div class="c8-qs"><button type="button" data-a="dec" aria-label="Decrease quantity" ${q<=(r.v.m||1)?"disabled":""}>−</button><span aria-live="polite">${q}</span><button type="button" data-a="inc" aria-label="Increase quantity">+</button></div><b>${money(r.v.p*q)}</b></div><div class="c8-ac"><button type="button" class="c8-lk" data-a="rm">Remove all ${N} ${uno?"files":"designs"}</button></div></div>`};
+  return`<div class="c8-it c8-grp" data-k="${r.k}">${rowsH}${r.i.note?`<span class="mut c8-nt">Note: ${E(r.i.note)}</span>`:""}${P?`<div class="c8-gt"><span>${q} piece${q==1?"":"s"} in this set</span><b>${money(r.v.p*q)}</b></div>`:`<div class="c8-q">${qc(q,r.v.m||1,null)}<b>${money(r.v.p*q)}</b></div>`}<div class="c8-ac"><button type="button" class="c8-lk" data-a="rm">Remove all ${N} ${uno?"files":"designs"}</button></div></div>`};
  const meter=s=>{const m=S.set.min,ok=s>=m;return`<div class="c8-mt"><div class="c8-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${m}" aria-valuenow="${Math.min(s,m)}"><i style="width:${Math.min(100,Math.round(s/m*100))}%"></i></div><p>${ok?"✓ You have reached the minimum order of "+money(m):"Add "+money(m-s)+" more to reach the minimum order of "+money(m)}</p></div>`};
  const sum=t=>`<div class="c8-row"><span>Subtotal</span><b>${money(t.s)}</b></div><div class="c8-row"><span>Shipping</span><b class="mut">Added at checkout by PIN code</b></div><div class="c8-row c8-tot"><span>Total</span><b>${money(t.t)}</b></div>`;
  const empty=()=>`<div class="c8-em"><svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff5ec"/><path d="M36 44h48l-4 44H40l-4-44z" fill="#fff" stroke="#17120e" stroke-width="3" stroke-linejoin="round"/><path d="M48 44c0-9 5-15 12-15s12 6 12 15" stroke="#ff6a00" stroke-width="4" stroke-linecap="round"/><circle cx="52" cy="62" r="2.5" fill="#17120e"/><circle cx="68" cy="62" r="2.5" fill="#17120e"/><path d="M53 73c4 4 10 4 14 0" stroke="#17120e" stroke-width="3" stroke-linecap="round"/></svg><h3>Your cart is empty</h3><p class="mut">Add a poster, sticker or polaroid and it will show up here.</p><button type="button" class="pri big" data-go="shop">Continue shopping</button></div>`;
@@ -75,8 +82,12 @@
  function refresh(sel){if(isOpen)paintDr();if(sel){const n=document.querySelector(sel);if(n&&!n.disabled)n.focus()}}
  function itemAct(e){const b=e.target.closest("[data-a]");if(!b)return false;const it=b.closest("[data-k]");if(!it)return false;
   const k=+it.dataset.k,i=C[k];if(!i)return true;const p=prod(i.pid),v=p&&p.v[i.vi],a=b.dataset.a;let sel="";
-  if(a=="inc"){if(!v||i.q+1>v.s){say("Only "+(v?v.s:0)+" in stock");return true}i.q++;sel=`[data-k="${k}"] [data-a="inc"]`}
-  else if(a=="dec"){const mn=(v&&v.m)||1;if(i.q<=mn){if(mn>1)say("Minimum "+mn+" pieces for this item");return true}i.q--;sel=`[data-k="${k}"] [data-a="dec"]`}
+  const fi=b.dataset.f!=null?+b.dataset.f:-1,per=fi>=0&&hasFq(i,p);
+  if(a=="inc"){if(!v||i.q+1>v.s){say("Only "+(v?v.s:0)+" in stock");return true}if(per){i.fq[fi]++;window.toaSyncFq(i)}else i.q++;sel=`[data-k="${k}"] ${per?`[data-f="${fi}"] `:""}[data-a="inc"]`}
+  else if(a=="dec"){const mn=(v&&v.m)||1;if(per){if(i.fq[fi]<=1)return true;if(i.q-1<mn){say("Minimum "+mn+" pieces for this item");return true}i.fq[fi]--;window.toaSyncFq(i)}else{if(i.q<=mn){if(mn>1)say("Minimum "+mn+" pieces for this item");return true}i.q--}sel=`[data-k="${k}"] ${per?`[data-f="${fi}"] `:""}[data-a="dec"]`}
+  else if(a=="rmf"&&per){const need_=i.fq.length-1,min_=p.t=="polaroid"?5:p.t=="sticker"?10:1;if(need_<min_){say(p.name+" needs at least "+min_+" design"+(min_>1?"s":"")+". Remove all designs instead, or add a replacement first.");return true}
+   if(!window.confirm("Remove this design from your cart?"))return true;const f=i.raw[fi];if(f){const u=urls.get(f);if(u){URL.revokeObjectURL(u);urls.delete(f)}}
+   i.raw.splice(fi,1);i.files.splice(fi,1);i.fq.splice(fi,1);if(Array.isArray(i.fileKeys))i.fileKeys.splice(fi,1);window.toaSyncFq(i)}
   else if(a=="rm"){if(!window.confirm("Remove this item from your cart?"))return true;(i.raw||[]).forEach(f=>{const u=urls.get(f);if(u){URL.revokeObjectURL(u);urls.delete(f)}});C.splice(k,1)}
   else if(a=="sv"&&p&&!p.cu){SL=SL.filter(s=>!(s.pid==i.pid&&s.vi==i.vi));SL.push({pid:i.pid,vi:i.vi,q:i.q});keep();C.splice(k,1)}
   quiet();refresh(sel);return true}

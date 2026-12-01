@@ -1,9 +1,9 @@
 // Admin only. Tells the customer when an order changes. Called by the admin as:
 //   { number: "TOA-1005", event: "status" | "tracking" | "refund" | "cancelled" }
-// Always answers 200 with { whatsapp, email, whatsapp_error?, email_error?, skipped?, reason?, error? }
+// Always answers 200 with { whatsapp, whatsapp_error?, skipped?, reason?, error? }
 // so the admin can show exactly what happened.
 //
-// Email goes out through Resend (RESEND_API_KEY + MAIL_FROM, the same secrets as the receipt email).
+// Customers are contacted on WhatsApp only (no customer email).
 // WhatsApp is only sent when the matching approved template is named in a Supabase secret:
 //   WA_TPL_SHIPPED   variables: customer_name, order_number, courier, tracking, tracking_url   (also used when tracking is added later)
 //   WA_TPL_REFUND    variables: customer_name, order_number
@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
       confirmed: { subject: `Order ${o.number} is confirmed`, text: "Good news: your order is confirmed and we are getting it ready." },
       shipped: { subject: `Order ${o.number} has shipped`, text: `Your order is on its way. ${trackLine || "We will share the tracking number soon."}` },
       tracking: { subject: `Tracking for order ${o.number}`, text: `Here is the tracking for your order. ${trackLine}` },
-      delivered: { subject: `Order ${o.number} was delivered`, text: "Your order has been delivered. We hope you love it! If anything is not right, just reply to this email or message us on WhatsApp." },
+      delivered: { subject: `Order ${o.number} was delivered`, text: "Your order has been delivered. We hope you love it! If anything is not right, just message us on WhatsApp." },
       cancelled: { subject: `Order ${o.number} was cancelled`, text: "Your order has been cancelled. If you already paid, we will refund it and let you know. Questions? Reply to this email or message us on WhatsApp." },
       refund: { subject: `Refund for order ${o.number}`, text: "We have sent your refund. It usually shows in your account within a few working days depending on your bank." },
     };
@@ -104,19 +104,7 @@ Deno.serve(async (req) => {
       if (r.ok && kind === "confirmed") await d.from("orders").update({ wa_confirm_sent_at: new Date().toISOString() }).eq("id", o.id);
     }
 
-    // ---- Email ----
-    if (!env("RESEND_API_KEY") || !env("MAIL_FROM")) why.push("email is not set up");
-    else if (!validEmail(o.email)) why.push("the customer gave no email address");
-    else {
-      const c = copy[kind];
-      const html = `<div style="font-family:Arial,sans-serif;max-width:520px"><h2>Hi ${esc(name)},</h2><p>${esc(c.text)}</p>
-<p><b>Order:</b> ${esc(o.number)}</p><p>- theoneanother</p></div>`;
-      const r = await sendMail(String(o.email), c.subject, html);
-      out.email = r.ok;
-      if (!r.ok) out.email_error = r.error;
-    }
-
-    if (!out.whatsapp && !out.email && !out.whatsapp_error && !out.email_error) {
+    if (!out.whatsapp && !out.whatsapp_error) {
       out.skipped = true;
       out.reason = why.join("; ");
     }

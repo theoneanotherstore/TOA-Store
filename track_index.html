@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Track your order – theoneanother</title>
+<link rel="icon" type="image/png" href="/favicon-32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<style>
+body{margin:0;font-family:Roboto,Arial,sans-serif;color:#111;background:#fff}
+header{padding:16px 20px;border-bottom:1px solid #eee}header a{color:#111;font-weight:700;text-decoration:none;font-size:18px}
+main{max-width:520px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:22px;margin:0 0 4px}.mut{color:#666;font-size:14px}
+.steps{list-style:none;padding:0;margin:26px 0}.steps li{position:relative;padding:0 0 22px 34px;color:#999}
+.steps li:before{content:"";position:absolute;left:0;top:2px;width:18px;height:18px;border-radius:50%;border:2px solid #ccc;background:#fff}
+.steps li:after{content:"";position:absolute;left:8px;top:22px;bottom:-2px;width:2px;background:#ddd}.steps li:last-child:after{display:none}
+.steps li.on{color:#111;font-weight:500}.steps li.on:before{background:#111;border-color:#111}
+.box{border:1px solid #e5e5e5;border-radius:12px;padding:16px;margin:18px 0}
+.num{font-size:20px;font-weight:700;letter-spacing:.5px;word-break:break-all}
+button,a.btn{display:inline-block;margin:10px 8px 0 0;padding:11px 16px;border-radius:8px;border:1px solid #111;background:#fff;color:#111;font:500 14px Roboto,Arial,sans-serif;text-decoration:none;cursor:pointer}
+a.btn.pri{background:#111;color:#fff}.err{color:#b00020}
+</style>
+</head>
+<body>
+<header><a href="/index.html">theoneanother</a></header>
+<main id="m"><p class="mut">Loading…</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+ "use strict";
+ const sb=supabase.createClient("https://eymxrutbkbtglynynokb.supabase.co","sb_publishable_wyqPB_t2uyQjEN_JFDdQLA_vAPUV79U");
+ const POST="https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx";
+ const m=document.getElementById("m");
+ const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const tok=(new URLSearchParams(location.search).get("t")||"").trim();
+ const fail=t=>{m.innerHTML='<h1>Track your order</h1><p class="err">'+t+'</p><p class="mut">Need help? Message us on WhatsApp and we will check it for you.</p>'};
+ if(!/^[a-f0-9]{32}$/.test(tok))return fail("This tracking link is not valid.");
+ sb.rpc("track_order",{tok}).then(r=>{
+  const o=r.data;if(r.error||!o)return fail("We could not find this order. Please check the link in your message.");
+  if(o.status==="cancelled"){m.innerHTML='<h1>Order '+esc(o.number)+'</h1><p class="err">This order was cancelled.</p>';return}
+  const flow=["confirmed","shipped","delivered"],i=flow.indexOf(o.status);
+  const label={confirmed:"Order confirmed",shipped:"Shipped",delivered:"Delivered"};
+  let h='<h1>Hi '+esc(o.first_name||"there")+', here is your order</h1><p class="mut">Order '+esc(o.number)+'</p><ul class="steps">'
+   +(o.status==="pending"?'<li class="on">Order received, awaiting confirmation</li>':'')+flow.map((k,n)=>'<li class="'+(n<=i?"on":"")+'">'+label[k]+'</li>').join("")+'</ul>';
+  if(o.tracking){
+   h+='<div class="box"><div class="mut">'+esc(o.courier||"India Post")+' tracking number</div><div class="num" id="tn">'+esc(o.tracking)+'</div>'
+    +'<button id="cp" type="button">Copy number</button><a class="btn pri" target="_blank" rel="noopener" href="'+POST+'">Track on India Post</a>'
+    +'<p class="mut" style="margin:12px 0 0">Paste the number on the India Post page to see live parcel movement.</p></div>';
+  }else if(o.status==="shipped"||o.status==="delivered")h+='<div class="box"><p class="mut" style="margin:0">Your parcel is on its way. The tracking number will appear here soon.</p></div>';
+  else h+='<div class="box"><p class="mut" style="margin:0">We are getting your order ready. Tracking will appear here once it ships.</p></div>';
+  m.innerHTML=h;
+  const cp=document.getElementById("cp");if(cp)cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(o.tracking).then(()=>{cp.textContent="Copied"},()=>{})};
+ },()=>fail("Could not load tracking. Please try again."));
+})();
+</script>
+</body>
+</html>

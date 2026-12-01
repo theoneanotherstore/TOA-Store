@@ -1,52 +1,126 @@
-// Automatic cart-recovery WhatsApp. Called by pg_cron every 10 minutes (see sql/6-cart-recovery-cron.sql).
-// Sends the approved template (WA_TPL_FOLLOWUP, default toa_cart_followup) ONCE per checkout when:
-//   - the customer has been idle for CART_RECOVERY_MINUTES (default 390 = 6 hours 30 minutes)
-//   - they ticked "Send me order reminders on WhatsApp" (whatsapp_opt_in)
-//   - the checkout is still open and unpaid, and they have not placed an order since
-//   - they have not opted out of cart reminders
-// Protected by the CRON_SECRET header, not by a user login.
-import { db, digits10, env, firstName, preflight, reply, safeEq, SHOP, sendTemplate, sleep, validPhone } from "../_shared/common.ts";
+// Admin only. Tells the customer when an order changes. Called by the admin as:
+//   { number: "TOA-1005", event: "status" | "tracking" | "refund" | "cancelled" }
+// Always answers 200 with { whatsapp, email, whatsapp_error?, email_error?, skipped?, reason?, error? }
+// so the admin can show exactly what happened.
+//
+// Email goes out through Resend (RESEND_API_KEY + MAIL_FROM, the same secrets as the receipt email).
+// WhatsApp is only sent when the matching approved template is named in a Supabase secret:
+//   WA_TPL_SHIPPED   variables: customer_name, order_number, courier, tracking, tracking_url   (also used when tracking is added later)
+//   WA_TPL_REFUND    variables: customer_name, order_number
+//   (a manually confirmed order reuses WA_TPL_ORDER = toa_order_confirmed, once per order)
+//   WA_TPL_DELIVERED variables: customer_name, order_number
+//   WA_TPL_CANCELLED variables: customer_name, order_number
+// A template secret that is not set is NOT an error: that update simply goes by email only.
+import { db, env, firstName, preflight, reply, SHOP, sendTemplate, validEmail, validPhone } from "../_shared/common.ts";
 
-const MINUTES = Number(env("CART_RECOVERY_MINUTES")) || 390;
-const MAX_AGE_H = Number(env("CART_RECOVERY_MAX_AGE_HOURS")) || 48;   // never message about a cart older than this
-const PER_RUN = 50;
+const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+
+async function sendMail(to: string, subject: string, html: string) {
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: env("MAIL_FROM"), to: [to], subject, html }),
+  });
+  if (r.ok) return { ok: true, error: null as string | null };
+  const t = await r.text().catch(() => "");
+  console.error("notify-order email failed", r.status, t);
+  return { ok: false, error: `Email service said HTTP ${r.status}` };
+}
+
+type Kind = "confirmed" | "shipped" | "tracking" | "delivered" | "cancelled" | "refund";
 
 Deno.serve(async (req) => {
   const pf = preflight(req); if (pf) return pf;
-  const secret = env("CRON_SECRET");
-  if (!secret || !safeEq(req.headers.get("x-cron-secret") ?? "", secret)) return reply(req, { error: "Not allowed." }, 401);
   try {
     const d = db();
-    const idleBefore = new Date(Date.now() - MINUTES * 60_000).toISOString();
-    const notOlder = new Date(Date.now() - MAX_AGE_H * 3600_000).toISOString();
-    const { data: rows, error } = await d.from("rec_checkouts").select("*")
-      .in("status", ["active", "abandoned"]).neq("payment_status", "paid").eq("whatsapp_opt_in", true)
-      .lte("last_activity_at", idleBefore).gte("last_activity_at", notOlder).limit(200);
-    if (error) { console.error("cart-recovery query", error.message); return reply(req, { error: error.message }, 500); }
 
-    let sent = 0, skipped = 0, failed = 0;
-    for (const c of rows ?? []) {
-      if (sent + failed >= PER_RUN) break;
-      const phone = digits10(c.phone);
-      if (!validPhone(phone) || !(c.items ?? []).length) { skipped++; continue; }
+    // staff only (same check as wa-send)
+    const tok = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const { data: u } = tok ? await d.auth.getUser(tok) : { data: null as any };
+    if (!u?.user) return reply(req, { error: "Please log in to the admin again." }, 401);
+    const { data: staff } = await d.from("profiles").select("id").eq("id", u.user.id).maybeSingle();
+    if (!staff) return reply(req, { error: "Not allowed." }, 403);
 
-      // already followed up on WhatsApp for this checkout (manual or automatic)? failed sends do not count, so they are retried
-      const { data: prev } = await d.from("rec_messages").select("id").eq("checkout_id", c.id).eq("channel", "whatsapp").neq("status", "failed").limit(1);
-      if (prev?.length) { skipped++; continue; }
+    const b = await req.json().catch(() => ({}));
+    const number = String(b.number ?? "").trim().slice(0, 40);
+    const event = String(b.event ?? "");
+    if (!number || !["status", "tracking", "refund", "cancelled"].includes(event)) return reply(req, { error: "Unknown request" }, 400);
 
-      const { data: oo } = await d.rpc("wa_is_opted_out", { p: phone });
-      if (oo) { skipped++; continue; }
+    const { data: o } = await d.from("orders")
+      .select("*")
+      .eq("number", number).maybeSingle();
+    if (!o) return reply(req, { error: "Order not found." }, 404);
 
-      // placed an order after leaving this cart (e.g. paid from a different checkout)? then do not nag
-      const { data: placed } = await d.from("orders").select("id").ilike("phone", `%${phone}`).gt("ts", c.last_activity_at).limit(1);
-      if (placed?.length) { skipped++; continue; }
+    // what, if anything, should the customer hear about this change?
+    let kind: Kind | null = null;
+    if (event === "cancelled") kind = "cancelled";
+    else if (event === "refund") kind = o.refunded ? "refund" : null;                              // un-marking a refund sends nothing
+    else if (event === "tracking") kind = o.tracking && ["shipped", "delivered"].includes(o.status) ? "tracking" : null;
+    else if (["confirmed", "shipped", "delivered"].includes(o.status)) kind = o.status as Kind;  // reversing to "pending" sends nothing
+    if (!kind) return reply(req, { skipped: true, reason: "no message is needed for this change" });
 
-      const items = (c.items ?? []).map((i: any) => `${i.name}${i.qty > 1 ? " x" + i.qty : ""}`).join(", ") || "your items";
-      const r = await sendTemplate({ to: phone, template: env("WA_TPL_FOLLOWUP") || "toa_cart_followup", params: [firstName(c.name), items, `${SHOP()}/#r=${c.token}`], names: ["customer_name", "items", "link"], ref: "followup:" + c.id });
-      await d.from("rec_messages").insert({ checkout_id: c.id, channel: "whatsapp", status: r.ok ? "sent" : "failed", detail: r.ok ? "Automatic reminder" : String(r.error ?? "failed").slice(0, 200), provider_id: r.id });
-      r.ok ? sent++ : failed++;
-      await sleep(150);
+    const name = firstName(o.customer_name);
+    const courier = String(o.courier ?? "").trim();
+    const tracking = String(o.tracking ?? "").trim();
+    // India Post's page needs the number typed in (no public deep link), so the message carries both the number and the page.
+    // every order has its own link (shop.theoneanother.in/track/?t=<token>): it shows status + the India Post number with a Track button
+    const isPost = !courier || /india\s*post|speed\s*post|indiapost/i.test(courier);
+    const indiaPostUrl = env("INDIAPOST_TRACK_URL") || "https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx";
+    const trackUrl = o.track_token ? `${SHOP()}/track/?t=${o.track_token}` : (isPost ? indiaPostUrl : SHOP());
+    const trackLine = tracking ? `Courier: ${courier || "India Post"}. Tracking number: ${tracking}. Track it here: ${trackUrl}` : "";
+
+    const copy: Record<Kind, { subject: string; text: string }> = {
+      confirmed: { subject: `Order ${o.number} is confirmed`, text: "Good news: your order is confirmed and we are getting it ready." },
+      shipped: { subject: `Order ${o.number} has shipped`, text: `Your order is on its way. ${trackLine || "We will share the tracking number soon."}` },
+      tracking: { subject: `Tracking for order ${o.number}`, text: `Here is the tracking for your order. ${trackLine}` },
+      delivered: { subject: `Order ${o.number} was delivered`, text: "Your order has been delivered. We hope you love it! If anything is not right, just reply to this email or message us on WhatsApp." },
+      cancelled: { subject: `Order ${o.number} was cancelled`, text: "Your order has been cancelled. If you already paid, we will refund it and let you know. Questions? Reply to this email or message us on WhatsApp." },
+      refund: { subject: `Refund for order ${o.number}`, text: "We have sent your refund. It usually shows in your account within a few working days depending on your bank." },
+    };
+
+    const out: Record<string, unknown> = { whatsapp: false, email: false };
+    const why: string[] = [];
+
+    // ---- WhatsApp (needs an approved template named in a secret) ----
+    // These are transactional order updates, so they are NOT blocked by a STOP-to-offers or cart-reminder opt-out.
+    const tplKey = ({ confirmed: "WA_TPL_ORDER", shipped: "WA_TPL_SHIPPED", tracking: "WA_TPL_SHIPPED", delivered: "WA_TPL_DELIVERED", cancelled: "WA_TPL_CANCELLED", refund: "WA_TPL_REFUND" } as Record<string, string>)[kind];
+    const tpl = kind === "confirmed" ? (env("WA_TPL_ORDER") || "toa_order_confirmed") : (tplKey ? env(tplKey) : "");
+    if (kind === "confirmed" && o.wa_confirm_sent_at) why.push("the order-confirmed WhatsApp was already sent when payment was received");
+    else if (!tpl) why.push("no WhatsApp template is set up for this update");
+    else if (!validPhone(o.phone)) why.push("the customer's phone number is not valid for WhatsApp");
+    else {
+      const withTrack = kind === "shipped" || kind === "tracking";
+      const r = kind === "confirmed"
+        ? await sendTemplate({ to: o.phone, template: tpl, ref: o.number, params: [name, o.number, Number(o.total ?? 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })], names: ["customer_name", "order_number", "amount"] })
+        : await sendTemplate({
+            to: o.phone, template: tpl, ref: o.number,
+            params: withTrack ? [name, o.number, courier || "India Post", tracking || "will be shared soon", trackUrl] : [name, o.number],
+            names: withTrack ? ["customer_name", "order_number", "courier", "tracking", "tracking_url"] : ["customer_name", "order_number"],
+          });
+      out.whatsapp = r.ok;
+      if (!r.ok) out.whatsapp_error = r.error;
+      if (r.ok && kind === "confirmed") await d.from("orders").update({ wa_confirm_sent_at: new Date().toISOString() }).eq("id", o.id);
     }
-    return reply(req, { ok: true, due: rows?.length ?? 0, sent, skipped, failed });
-  } catch (e) { console.error("cart-recovery", e); return reply(req, { error: "Something went wrong." }, 500); }
+
+    // ---- Email ----
+    if (!env("RESEND_API_KEY") || !env("MAIL_FROM")) why.push("email is not set up");
+    else if (!validEmail(o.email)) why.push("the customer gave no email address");
+    else {
+      const c = copy[kind];
+      const html = `<div style="font-family:Arial,sans-serif;max-width:520px"><h2>Hi ${esc(name)},</h2><p>${esc(c.text)}</p>
+<p><b>Order:</b> ${esc(o.number)}</p><p>- theoneanother</p></div>`;
+      const r = await sendMail(String(o.email), c.subject, html);
+      out.email = r.ok;
+      if (!r.ok) out.email_error = r.error;
+    }
+
+    if (!out.whatsapp && !out.email && !out.whatsapp_error && !out.email_error) {
+      out.skipped = true;
+      out.reason = why.join("; ");
+    }
+    return reply(req, out);
+  } catch (e) {
+    console.error("notify-order", e);
+    return reply(req, { error: "Could not send the update. Please try again." });
+  }
 });

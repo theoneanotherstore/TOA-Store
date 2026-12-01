@@ -23,7 +23,7 @@
   paint();
   return true;
  }
- b.onclick=function(){render();if(!dlg.open)dlg.showModal()};
+ b.onclick=function(){if(/[?&]wishlist(=|&|$)/.test(location.search))return;location.href="index.html?wishlist=1"};
  var close=document.getElementById("wl-close");if(close)close.onclick=function(){dlg.close()};
  dlg.addEventListener("click",function(e){
   var remove=e.target.closest("[data-wl-remove]");

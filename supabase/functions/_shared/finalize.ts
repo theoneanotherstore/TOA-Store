@@ -1,6 +1,6 @@
 // Turns a paid Razorpay order into a real shop order. Used by BOTH the browser verify call and the webhook,
 // so an order is created exactly once even if both arrive together.
-import { db, env, firstName, sendTemplate, sleep } from "./common.ts";
+import { confirmVars, db, env, firstName, orderItemCount, sendTemplate, sleep } from "./common.ts";
 import { sendReceiptEmail } from "./mail.ts";
 
 export type Result = { order_number?: string; error?: string };
@@ -83,6 +83,8 @@ async function confirmOnWhatsApp(orderNumber: string, c: any, amountPaise: numbe
   const claim = await d.from("orders").update({ wa_confirm_sent_at: now() }).eq("id", o.id).is("wa_confirm_sent_at", null).select("id");
   if (!claim.data?.length) return;
   const amount = (amountPaise / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
-  const r = await sendTemplate({ to: c.phone, template: env("WA_TPL_ORDER") || "toa_order_confirmed", params: [firstName(c.name), orderNumber, amount], names: ["customer_name", "order_number", "amount"], ref: orderNumber });
+  const itemCount = await orderItemCount(o.id);
+  const v = confirmVars(firstName(c.name), orderNumber, amount, itemCount);
+  const r = await sendTemplate({ to: c.phone, template: env("WA_TPL_ORDER") || "toa_order_confirmed", params: v.params, names: v.names, ref: orderNumber });
   if (!r.ok) await d.from("orders").update({ wa_confirm_sent_at: null }).eq("id", o.id);   // allow a retry later
 }

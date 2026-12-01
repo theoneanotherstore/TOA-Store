@@ -77,3 +77,19 @@ export async function sendText(to: string, text: string) {
   await log(to, "(text)", res);
   return res;
 }
+
+// ---------------- Order-confirmed message variables ----------------
+// The approved template has customer_name, order_number, amount. To also send the item count, create the new template with a
+// 4th variable named item_count (after amount), then set the Supabase secret WA_ORDER_WITH_ITEMS=true. Until then the 3-variable version is sent.
+export const ORDER_ITEMS_ON = () => /^(1|true|yes)$/i.test(env("WA_ORDER_WITH_ITEMS"));
+export async function orderItemCount(orderId: unknown): Promise<number> {
+  try {
+    const { data } = await db().from("order_items").select("qty").eq("order_id", orderId as never);
+    return (data ?? []).reduce((n: number, r: any) => n + (Number(r.qty) || 0), 0);
+  } catch (_) { return 0; }
+}
+export function confirmVars(name: string, orderNumber: string, amount: string, itemCount: number) {
+  const params = [name, orderNumber, amount], names = ["customer_name", "order_number", "amount"];
+  if (ORDER_ITEMS_ON() && itemCount > 0) { params.push(String(itemCount)); names.push("item_count"); }
+  return { params, names };
+}

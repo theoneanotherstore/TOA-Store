@@ -12,24 +12,35 @@ h1 em,h2 em,h3 em,.sf,h1 .sf,h2 .sf,h3 .sf,
 }
 h1,h2,.catsec-hd h3,.shop-custom__head h3{letter-spacing:.01em!important}
 
-/* Headings on dark backgrounds stay white, otherwise they would disappear */
-.brand h1,.brand h2,.brand h3,.brand h2 .sf,
-.shop-custom h1,.shop-custom h2,.shop-custom h3,.shop-custom h2 .sf,.shop-custom h3 .sf{color:#fff!important}
+/* The two dark panels ("How it works", "Thank you") become light so black headings stay readable */
+.shop-custom,.brand{
+  background:radial-gradient(700px 360px at 84% 18%,rgba(237,106,24,.14),transparent 68%),#fff4ea!important;
+  border:1px solid #f1d9c4!important;
+  box-shadow:0 12px 32px rgba(33,27,23,.06)!important;
+  color:#000!important;
+}
+.shop-custom .eyebrow,.brand .eyebrow,.shop-custom__head .eyebrow{color:#000!important}
+.brand p,.shop-custom p,.shop-custom .steps p{color:#4a423b!important}
+.shop-custom .steps>div{background:#fff!important;border-color:#f1d9c4!important}
+.brand::before{background:radial-gradient(circle,#ff6a0026,transparent 65%)!important}
+
+/* Small labels above headings (JUST DROPPED, REVIEWS, POLICIES...) match the headings */
+.eyebrow{color:#000!important;font-weight:700!important;text-transform:uppercase!important;font-size:10px!important;letter-spacing:.14em!important}
 
 /* 2. Sizes (all smaller than before) -------------------------------------------------------------------- */
-h1{font-size:clamp(20px,3vw,40px)!important}
-h2{font-size:clamp(21px,2.7vw,32px)!important;line-height:1.15!important}
-h3{font-size:16px!important}
+h1{font-size:clamp(18px,2.6vw,34px)!important}
+h2{font-size:clamp(17px,2vw,24px)!important;line-height:1.15!important}
+h3{font-size:14px!important}
 h4{font-size:13px!important}
 
 /* Home page */
-#intro h1,.intro h1,.hero h1{font-size:clamp(20px,3.4vw,46px)!important;line-height:1.1!important}
-.catsec-hd h3{font-size:clamp(18px,2.2vw,26px)!important}          /* NEW LAUNCHES, POSTERS ... section titles */
-.shop-custom__head h3{font-size:clamp(17px,2vw,22px)!important}
+#intro h1,.intro h1,.hero h1{font-size:clamp(18px,3vw,38px)!important;line-height:1.1!important}
+.catsec-hd h3{font-size:clamp(13px,1.4vw,17px)!important;letter-spacing:.04em!important}          /* NEW LAUNCHES, POSTERS ... section titles */
+.shop-custom__head h3{font-size:clamp(15px,1.6vw,19px)!important}
 .shop-custom .cb h3{font-size:14px!important}
-.cb h3{font-size:16px!important}
+.cb h3{font-size:14px!important}
 .br h3{font-size:22px!important}
-.steps h3{font-size:13.5px!important}
+.steps h3{font-size:12.5px!important}
 .rel h4{font-size:16px!important}
 .pc h3{font-size:12.5px!important}                                   /* product names on the cards */
 .mc h4{font-size:11px!important}                                     /* menu labels */
@@ -41,7 +52,7 @@ h4{font-size:13px!important}
 #acct .ac-h{font-size:13px!important;font-weight:700!important;color:#000!important;text-transform:uppercase!important}
 
 /* Cart and checkout */
-.c8-h h3{font-size:16px!important}
+.c8-h h3{font-size:14px!important}
 .c8-em h3{font-size:19px!important}
 .c8-sv h4{font-size:15px!important}
 .k9-wrap h3{font-size:17px!important}
@@ -57,10 +68,10 @@ main.pol h3{font-size:14px!important}
 
 /* Phones: slightly smaller again, and let the long home title wrap instead of overflowing */
 @media(max-width:700px){
-  h1{font-size:clamp(18px,5.4vw,26px)!important}
-  h2{font-size:clamp(19px,5.6vw,24px)!important}
-  #intro h1,.intro h1,.hero h1{font-size:clamp(16px,4.9vw,24px)!important;white-space:normal!important;text-wrap:balance}
-  .catsec-hd h3{font-size:clamp(16px,4.8vw,20px)!important}
+  h1{font-size:clamp(17px,4.8vw,22px)!important}
+  h2{font-size:clamp(16px,4.6vw,20px)!important}
+  #intro h1,.intro h1,.hero h1{font-size:clamp(15px,4.4vw,21px)!important;white-space:normal!important;text-wrap:balance}
+  .catsec-hd h3{font-size:clamp(12px,3.6vw,15px)!important}
   .pc h3{font-size:12px!important}
   .shop-custom .cb h3{font-size:13.5px!important}
   main.pol h1{font-size:20px!important}

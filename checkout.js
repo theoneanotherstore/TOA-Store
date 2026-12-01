@@ -37,7 +37,7 @@ const RZP={enabled:true,keyId:"rzp_live_U5zCKoqBh9Cwob",createFn:"create-razorpa
  const FIELDS=["cn","cp","k-h","k-s","k-c","k-st","k-pin","k-lm","k-ba"];
  try{localStorage.removeItem("toa-co")}catch(e){}
  /* Checkout state lives here so closing and reopening the window does not lose what was typed */
- const K={step:0,method:"rzp",cp:null,amt:"",base:-1,busy:false,upSig:"",up:null,uploaded:Object.create(null),d:{}};
+ const K={step:0,method:"rzp",cp:null,amt:"",base:-1,busy:false,upSig:"",up:null,d:{}};
 
  const prod=id=>S.P.find(p=>p.id==id);
  const lines=()=>C.map(i=>{const p=prod(i.pid);return p&&p.v[i.vi]?{i,p,v:p.v[i.vi]}:null}).filter(Boolean);
@@ -118,6 +118,7 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
 <div class="k9-box" id="k9-rz" hidden></div>
 <div class="k9-cp" id="k9-cp">${cpHtml()}</div>
 <div><label class="k9-chk"><input type="checkbox" id="k-tc"> <span>I understand and agree that all purchases are non-refundable.</span></label><small class="k9-er" id="k-tc-er" role="alert"></small></div>
+<p class="k9-upn" id="k9-upn" role="status" aria-live="polite" hidden></p>
 <div class="k9-st" id="k9-st" role="status" aria-live="polite" hidden></div>
 <div class="k9-act"><button type="button" data-goto="1">← Back</button><button class="pri big" type="submit" id="k9-pay"></button></div>
 <p class="k9-secure">🔒 Your details are used only for this order. Card details are never collected on this site.</p></section>
@@ -149,7 +150,9 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
    if(!r.data.valid){er.textContent=r.data.message||"This coupon code is not valid.";b.disabled=false;b.textContent="Apply";return}
    K.cp={code:r.data.code,discount:+r.data.discount,sig:cartSig()};totals();say("Coupon "+K.cp.code+" applied")
   }catch(e){er.textContent=e.message||"Could not check the coupon.";b.disabled=false;b.textContent="Apply"}}
- function show(n){K.step=n;$("k9-sp").innerHTML=stepper();dg.querySelectorAll("[data-p]").forEach(p=>p.hidden=+p.dataset.p!=n);dg.scrollTop=0;const h=dg.querySelector(`[data-p="${n}"] h3`);if(h)h.focus({preventScroll:true})}
+ function show(n){K.step=n;$("k9-sp").innerHTML=stepper();dg.querySelectorAll("[data-p]").forEach(p=>p.hidden=+p.dataset.p!=n);dg.scrollTop=0;upNote();const h=dg.querySelector(`[data-p="${n}"] h3`);if(h)h.focus({preventScroll:true})}
+ function upNote(){const n=$("k9-upn");if(!n||!window.toaUp)return;const all=C.flatMap(i=>i.raw||[]);if(!all.length){n.hidden=true;return}const r=toaUp.summary(all);n.hidden=false;n.dataset.s=r.state;n.textContent=r.state=="done"?"✓ Your photos are uploaded and ready":r.state=="error"?"Some photos did not upload. Tap Pay to retry them.":"Uploading your photos in the background · "+r.pct+"%. You can pay as soon as you are ready."}
+ addEventListener("toa:up",upNote);
  function status(kind,html){const b=$("k9-st");if(!b)return;b.hidden=!kind;b.className="k9-st "+(kind||"");b.innerHTML=html||""}
 
  /* ---------- events ---------- */
@@ -174,34 +177,24 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
   $("k-pin").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6);K.d["k-pin"]=e.target.value;totals()})}
 
  /* ---------- placing the order ---------- */
- async function uploadFile(path,file,onProgress){
-  const session=await sb.auth.getSession(),token=session.data&&session.data.session?session.data.session.access_token:CFG.key;
-  const url=CFG.url+"/storage/v1/object/order-photos/"+path.split("/").map(encodeURIComponent).join("/");
-  return new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open("POST",url);xhr.setRequestHeader("apikey",CFG.key);xhr.setRequestHeader("Authorization","Bearer "+token);xhr.setRequestHeader("Content-Type",file.type||"application/octet-stream");xhr.setRequestHeader("x-upsert","false");
-   xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(e.loaded,e.total)};
-   xhr.onload=()=>{if(xhr.status>=200&&xhr.status<300){resolve(path);return}let message="The connection failed while uploading. Check your connection and try again.";try{const d=JSON.parse(xhr.responseText);if(d.message)message=d.message}catch(e){}reject(new Error("Could not upload "+file.name+": "+message))};
-   xhr.onerror=()=>reject(new Error("Connection lost while uploading "+file.name+". Your cart is safe; try again when your connection is back."));
-   xhr.onabort=()=>reject(new Error("Upload was interrupted for "+file.name+". Try again to resume."));
-   xhr.send(file)});
- }
+ /* Photos are uploaded in the background from the product page (upload.js). Here we only wait for any that are still
+    in flight, or retry any that failed; nothing is uploaded twice. */
  async function uploadItems(){
   const sig=JSON.stringify(C.map(i=>[i.pid,i.vi,i.q,i.fq,i.note,(i.raw||[]).map(f=>[f.name,f.size,f.lastModified])]));
   if(K.up&&K.upSig==sig)return K.up;
-  const uploads=C.flatMap(i=>i.raw||[]),totalBytes=uploads.reduce((n,f)=>n+f.size,0);let completedBytes=0,fileNo=0;
-  const items=[];for(const i of C){const p=prod(i.pid),v=p&&p.v[i.vi],files=i.raw||[];
-   if(p&&p.cu&&(!files.length||files.length!==(i.files||[]).length||files.length<(p.t=="uno"?2:p.t=="polaroid"?5:p.t=="sticker"?10:1)))throw new Error("The photo files for "+p.name+" are missing. Remove this cart item, add it again, and select the photos before checkout.");
-   const paths=[];for(let n=0;n<files.length;n++){const f=files[n],key=(i.fileKeys||[])[n]||[i.pid,i.vi,n,f.name,f.size,f.lastModified].join(":");fileNo++;
-    if(K.uploaded[key]){paths.push(K.uploaded[key]);completedBytes+=f.size;continue}
-    const before=totalBytes?Math.round(completedBytes/totalBytes*100):0;
-    status("work",`<b>Uploading customer photos</b><span>Photo ${fileNo} of ${uploads.length} · ${before}% uploaded</span><progress value="${before}" max="100" aria-label="Upload progress"></progress><span class="mut">Keep this window open. If the connection drops, choose Try again.</span>`);
-    const path="uploads/"+crypto.randomUUID()+"/"+f.name.replace(/[^\w.\-]/g,"_");
-    const uploaded=await uploadFile(path,f,loaded=>{const pct=totalBytes?Math.floor((completedBytes+loaded)/totalBytes*100):100;status("work",`<b>Uploading customer photos</b><span>Photo ${fileNo} of ${uploads.length} · ${pct}% uploaded</span><progress value="${pct}" max="100" aria-label="Upload progress"></progress><span class="mut">Keep this window open. If the connection drops, choose Try again.</span>`)});
-    K.uploaded[key]=uploaded;paths.push(uploaded);completedBytes+=f.size;
-   }
-   const fqNote=Array.isArray(i.fq)&&i.fq.length==paths.length&&i.fq.some(x=>x>1)?"Quantity per design: "+i.fq.map((x,n)=>"Design "+(n+1)+" x"+x).join(", "):"";
-   items.push({variant_id:v.id,qty:i.q,note:[i.note,fqNote].filter(Boolean).join(" | ").slice(0,500)||null,photos:paths});
-  }
-  K.up=items;K.upSig=sig;return items
+  if(!window.toaUp)throw new Error("Photo upload is unavailable. Please refresh the page and try again.");
+  const all=C.flatMap(i=>i.raw||[]);
+  for(const i of C){const p=prod(i.pid),files=i.raw||[];
+   if(p&&p.cu&&(!files.length||files.length!==(i.files||[]).length||files.length<(p.t=="uno"?2:p.t=="polaroid"?5:p.t=="sticker"?10:1)))throw new Error("The photo files for "+p.name+" are missing. Remove this cart item, add it again, and select the photos before checkout.")}
+  const paint=()=>{const r=toaUp.summary(all);if(r.state=="done"||!r.n)return;status("work",`<b>Finishing your photo upload</b><span>${r.done} of ${r.n} uploaded · ${r.pct}%</span><progress value="${r.pct}" max="100" aria-label="Upload progress"></progress><span class="mut">Keep this window open. If the connection drops, choose Try again.</span>`)};
+  addEventListener("toa:up",paint);paint();
+  try{
+   const items=[];for(const i of C){const p=prod(i.pid),v=p&&p.v[i.vi],files=i.raw||[];
+    const paths=await Promise.all(files.map(f=>toaUp.ensure(f)));
+    const fqNote=Array.isArray(i.fq)&&i.fq.length==paths.length&&i.fq.some(x=>x>1)?"Quantity per design: "+i.fq.map((x,n)=>"Design "+(n+1)+" x"+x).join(", "):"";
+    items.push({variant_id:v.id,qty:i.q,note:[i.note,fqNote].filter(Boolean).join(" | ").slice(0,500)||null,photos:paths})}
+   K.up=items;K.upSig=sig;return items}
+  finally{removeEventListener("toa:up",paint)}
  }
  const loadRzp=()=>window.Razorpay?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://checkout.razorpay.com/v1/checkout.js";s.onload=ok;s.onerror=()=>no(new Error("Could not load the payment window. Check your connection."));document.head.appendChild(s)});
  /* RAZORPAY PLACEHOLDER: needs the two Edge Functions described at the top of this file */
@@ -248,7 +241,8 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
  function done(id,c,total,cpn,shp){
   const snap=lines().map(l=>({n:l.p.name,v:l.v.n,q:l.i.q,t:l.v.p*l.i.q,cu:l.p.cu,u:l.p.t=="uno",f:l.i.files.length})),method=K.method,amt=K.amt,utr=g("k-cu"),when=eta();
   sb.rpc("complete_checkout",{tok:ckTok()}).then(()=>{},()=>{});clearTimeout(ckT);ckReset();
-  K.cp=null;K.d={};K.step=0;K.busy=false;K.up=null;K.upSig="";K.uploaded=Object.create(null);K.base=-1;
+  K.cp=null;K.d={};K.step=0;K.busy=false;K.up=null;K.upSig="";K.base=-1;
+  if(window.toaUp)toaUp.consumed(C.flatMap(i=>i.raw||[]));
   C=[];cartBtn();
   const msg=`Hi theoneanother, I placed order ${id} on the website and paid online.`;
   dg.dataset.co=1;

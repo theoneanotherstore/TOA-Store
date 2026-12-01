@@ -2,6 +2,10 @@
 // The price is always worked out HERE from the variants table. Nothing the browser says about money is trusted.
 import { db, env, preflight, reply, validEmail, validPhone } from "../_shared/common.ts";
 
+// Shipping by PIN code: Chennai (600001-600130) Rs 40, every other PIN Rs 70. Keep in step with checkout.js (SHIP).
+const SHIP_CHENNAI = 40, SHIP_OTHER = 70, CHENNAI_LO = 600001, CHENNAI_HI = 600130;
+const shippingFor = (pin: string) => (Number(pin) >= CHENNAI_LO && Number(pin) <= CHENNAI_HI ? SHIP_CHENNAI : SHIP_OTHER);
+
 Deno.serve(async (req) => {
   const pf = preflight(req); if (pf) return pf;
   try {
@@ -11,6 +15,10 @@ Deno.serve(async (req) => {
     if (customer.name.length < 2 || !validPhone(customer.phone) || (customer.email && !validEmail(customer.email))) return reply(req, { error: "Please check your name, phone and email." }, 400);
 
     if (!/\d/.test(customer.address.split(/[,\n]/)[0] ?? "")) return reply(req, { error: "Please enter your door / flat number in the address." }, 400);
+
+    const pincode = String(body?.pincode ?? "").trim();
+    if (!/^[1-9]\d{5}$/.test(pincode) || !customer.address.includes(" - " + pincode)) return reply(req, { error: "Please enter a valid 6-digit PIN code." }, 400);
+    const shipping = shippingFor(pincode);
 
     const raw = Array.isArray(body?.items) ? body.items : [];
     if (!raw.length || raw.length > 50) return reply(req, { error: "Your cart is empty." }, 400);
@@ -43,14 +51,14 @@ Deno.serve(async (req) => {
       if (qe || !q?.valid) return reply(req, { error: q?.message ?? "This coupon could not be applied." }, 400);
       discount = Number(q.discount) || 0; couponCode = String(q.code);
     }
-    const amount = Math.round((total - discount) * 100);   // paise
+    const amount = Math.round((total - discount + shipping) * 100);   // paise
     const auth = "Basic " + btoa(`${env("RAZORPAY_KEY_ID")}:${env("RAZORPAY_KEY_SECRET")}`);
     const r = await fetch("https://api.razorpay.com/v1/orders", { method: "POST", headers: { Authorization: auth, "Content-Type": "application/json" },
-      body: JSON.stringify({ amount, currency: "INR", receipt: "toa_" + Date.now().toString(36), notes: { customer: customer.name, phone: customer.phone, coupon: couponCode ?? "", discount: String(discount) } }) });
+      body: JSON.stringify({ amount, currency: "INR", receipt: "toa_" + Date.now().toString(36), notes: { customer: customer.name, phone: customer.phone, coupon: couponCode ?? "", discount: String(discount), pincode, shipping: String(shipping) } }) });
     const o = await r.json().catch(() => ({}));
     if (!r.ok || !o?.id) { console.error("razorpay order failed", JSON.stringify(o)); return reply(req, { error: "Could not start the payment. Please try again." }, 502); }
 
-    const ins = await d.from("razorpay_pending").insert({ rzp_order_id: o.id, status: "created", amount, customer, items, coupon_code: couponCode, discount });
+    const ins = await d.from("razorpay_pending").insert({ rzp_order_id: o.id, status: "created", amount, customer: { ...customer, pincode, shipping }, items, coupon_code: couponCode, discount });
     if (ins.error) { console.error("pending insert failed", ins.error.message); return reply(req, { error: "Could not start the payment. Please try again." }, 500); }
     return reply(req, { order_id: o.id, amount });
   } catch (e) { console.error(e); return reply(req, { error: "Something went wrong." }, 500); }

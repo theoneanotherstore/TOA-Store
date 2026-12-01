@@ -33,6 +33,23 @@ Deno.serve(async (req) => {
     const ids = [...new Set(items.map((i: any) => i.variant_id))];
     const { data: vs, error } = await d.from("variants").select("id,price,stock").in("id", ids);
     if (error || !vs || vs.length !== ids.length) return reply(req, { error: "Some items are no longer available." }, 409);
+    // Minimum design files for customised products (same rules as the shop page): UNO 2, polaroid 5, sticker 10, poster / other custom 1.
+    // Checked here too, so a changed browser cannot skip it. If the product lookup itself fails, the order is not blocked.
+    try {
+      const { data: prods } = await d.from("products").select("id,name,type,category_id,customizable,variants(id)");
+      const { data: cats } = await d.from("categories").select("id,name");
+      for (const i of items) {
+        const p: any = (prods ?? []).find((x: any) => (x.variants ?? []).some((v: any) => v.id === i.variant_id));
+        if (!p) continue;
+        const cat = String((cats ?? []).find((c: any) => c.id == p.category_id)?.name ?? "").toLowerCase();
+        const custom = !!p.customizable || /customi[sz]/.test(cat);
+        if (!custom) continue;
+        const kind = ["poster", "sticker", "polaroid", "uno"].includes(p.type) ? p.type : cat.includes("sticker") ? "sticker" : cat.includes("polaroid") ? "polaroid" : cat.includes("uno") ? "uno" : "poster";
+        const min = kind === "uno" ? 2 : kind === "polaroid" ? 5 : kind === "sticker" ? 10 : 1;
+        if (i.photos.length < min) return reply(req, { error: `${p.name} needs at least ${min} design${min > 1 ? "s" : ""}. Please add them and try again.` }, 400);
+      }
+    } catch (e) { console.error("photo minimum check skipped", e); }
+
     let total = 0;
     for (const i of items) {
       const v: any = vs.find((x: any) => x.id === i.variant_id);

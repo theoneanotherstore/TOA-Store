@@ -15,5 +15,5 @@
   '<a class="ft-help" id="waF2" href="https://wa.me/'+WA+'" target="_blank" rel="noopener">Need help with an order? <b>Help &amp; Support &rarr;</b></a>'+
   '<p class="ft-collab">Make reels or room tours? <a id="igF2" href="/collab/">Collab with us &rarr;</a></p>'+
   '</div></footer>'+
-  '<div class="fband" id="band-bottom">Fan art, not official merchandise unless stated. Artwork concerns: <a href="mailto:'+MAIL+'">'+MAIL+'</a> &middot; Order help: <a href="'+wa+'" target="_blank" rel="noopener">WhatsApp us via shop.theoneanother.in</a> &middot; &copy; 2026 <a href="https://theoneanother.in/">theoneanother</a></div>');
+  '<div class="fband" id="band-bottom"><span>Fan art, not official merchandise unless stated.</span> <span>Artwork concerns: <a href="mailto:'+MAIL+'">'+MAIL+'</a></span> <span>Order help: <a href="'+wa+'" target="_blank" rel="noopener">WhatsApp us</a></span> <span>&copy; 2026 <a href="https://theoneanother.in/">theoneanother</a></span></div>');
 })();

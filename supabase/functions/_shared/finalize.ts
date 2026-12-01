@@ -57,6 +57,18 @@ export async function finalizeOrder(rzpOrderId: string, paymentId: string, paidA
     } catch (e) { console.error("coupon bookkeeping failed", num, e); }
   }
 
+  // shipping: saved on the order and added to its total (never blocks the order)
+  const shipping = Number(c.shipping) || 0;
+  if (shipping > 0) {
+    try {
+      const { data: o } = await d.from("orders").select("total").eq("number", num).maybeSingle();
+      const newTotal = Number(o?.total ?? 0) + shipping;
+      let r = await d.from("orders").update({ shipping_amount: shipping, ...(o ? { total: newTotal } : {}) }).eq("number", num);
+      if (r.error && o) r = await d.from("orders").update({ total: newTotal }).eq("number", num);   // column not added yet
+      if (r.error) console.error("could not save shipping", num, r.error.message);
+    } catch (e) { console.error("shipping bookkeeping failed", num, e); }
+  }
+
   await d.from("razorpay_pending").update({ status: "done", order_number: num, updated_at: now() }).eq("rzp_order_id", rzpOrderId);
   await confirmOnWhatsApp(num, c, row.amount).catch((e) => console.error("whatsapp confirmation failed", e));
   await sendReceiptEmail({ name: c.name, email: c.email, orderNumber: num, amountRupees: row.amount / 100, paymentId, couponCode: row.coupon_code, discount: Number(row.discount) || 0 }).catch((e) => console.error("receipt email failed", e));

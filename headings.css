@@ -13,16 +13,26 @@ h1 em,h2 em,h3 em,.sf,h1 .sf,h2 .sf,h3 .sf,
 h1,h2,.catsec-hd h3,.shop-custom__head h3{letter-spacing:.01em!important}
 
 /* The two dark panels ("How it works", "Thank you") become light so black headings stay readable */
-.shop-custom,.brand{
+.shop-custom{
   background:radial-gradient(700px 360px at 84% 18%,rgba(237,106,24,.14),transparent 68%),#fff4ea!important;
   border:1px solid #f1d9c4!important;
   box-shadow:0 12px 32px rgba(33,27,23,.06)!important;
   color:#000!important;
 }
-.shop-custom .eyebrow,.brand .eyebrow,.shop-custom__head .eyebrow{color:#000!important}
-.brand p,.shop-custom p,.shop-custom .steps p{color:#4a423b!important}
+.shop-custom .eyebrow,.shop-custom__head .eyebrow{color:#000!important}
+.shop-custom p,.shop-custom .steps p{color:#4a423b!important}
 .shop-custom .steps>div{background:#fff!important;border-color:#f1d9c4!important}
-.brand::before{background:radial-gradient(circle,#ff6a0026,transparent 65%)!important}
+
+/* "A little note from us": back to the dark panel with the orange glow; its heading stays white so it is readable */
+.brand{background:radial-gradient(700px 360px at 84% 18%,rgba(237,106,24,.32),transparent 68%),#211b17!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 24px 56px rgba(33,27,23,.14)!important;color:#fff!important}
+.brand h2,.brand h2 .sf{color:#fff!important}
+.brand .eyebrow{color:#ffb27a!important}
+.brand p{color:#d9cfc6!important}
+
+/* FAQ intro */
+.faq-sub{margin:4px 0 8px!important}
+.faq-intro{color:#4a423b;line-height:1.7;max-width:75ch;margin-bottom:18px}
+#faq details ul{margin:0 0 10px;padding-left:1.25em;line-height:1.7;color:var(--mut)}
 
 /* Small labels above headings (JUST DROPPED, REVIEWS, POLICIES...) match the headings */
 .eyebrow{color:#000!important;font-weight:700!important;text-transform:uppercase!important;font-size:10px!important;letter-spacing:.14em!important}

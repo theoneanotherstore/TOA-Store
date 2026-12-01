@@ -1,0 +1,67 @@
+/* Headings: smaller, black, bold, ALL CAPS across the whole store.
+   Linked LAST on every page (home, collab, policy pages), so it wins over the other stylesheets.
+   To change a size later, edit the number next to that heading below. */
+
+/* 1. Colour, weight and case for every heading ------------------------------------------------------ */
+h1,h2,h3,h4,h5,h6,
+h1 em,h2 em,h3 em,.sf,h1 .sf,h2 .sf,h3 .sf,
+.intro h1 em,.hero h1 em{
+  color:#000!important;
+  font-weight:700!important;
+  text-transform:uppercase!important;
+}
+h1,h2,.catsec-hd h3,.shop-custom__head h3{letter-spacing:.01em!important}
+
+/* Headings on dark backgrounds stay white, otherwise they would disappear */
+.brand h1,.brand h2,.brand h3,.brand h2 .sf,
+.shop-custom h1,.shop-custom h2,.shop-custom h3,.shop-custom h2 .sf,.shop-custom h3 .sf{color:#fff!important}
+
+/* 2. Sizes (all smaller than before) -------------------------------------------------------------------- */
+h1{font-size:clamp(20px,3vw,40px)!important}
+h2{font-size:clamp(21px,2.7vw,32px)!important;line-height:1.15!important}
+h3{font-size:16px!important}
+h4{font-size:13px!important}
+
+/* Home page */
+#intro h1,.intro h1,.hero h1{font-size:clamp(20px,3.4vw,46px)!important;line-height:1.1!important}
+.catsec-hd h3{font-size:clamp(18px,2.2vw,26px)!important}          /* NEW LAUNCHES, POSTERS ... section titles */
+.shop-custom__head h3{font-size:clamp(17px,2vw,22px)!important}
+.shop-custom .cb h3{font-size:14px!important}
+.cb h3{font-size:16px!important}
+.br h3{font-size:22px!important}
+.steps h3{font-size:13.5px!important}
+.rel h4{font-size:16px!important}
+.pc h3{font-size:12.5px!important}                                   /* product names on the cards */
+.mc h4{font-size:11px!important}                                     /* menu labels */
+
+/* Product page, wishlist, dialogs */
+.pd-title h1{font-size:clamp(19px,2.1vw,24px)!important}
+.wl-item__info h3{font-size:13px!important}
+.wl-dialog h2,dialog h2,dialog h3{font-size:18px!important}
+#acct .ac-h{font-size:13px!important;font-weight:700!important;color:#000!important;text-transform:uppercase!important}
+
+/* Cart and checkout */
+.c8-h h3{font-size:16px!important}
+.c8-em h3{font-size:19px!important}
+.c8-sv h4{font-size:15px!important}
+.k9-wrap h3{font-size:17px!important}
+.k9-ok h2{font-size:22px!important}
+.k9-aside h4,.k9-ms h4,.k9-card h4{font-size:11px!important}
+h3[style*="23.5px"],h3[style*="21.5px"]{font-size:19px!important}  /* headings that carry an inline size */
+h4[style*="15.5px"]{font-size:14px!important}
+
+/* Collab page and policy pages */
+.thx h2{font-size:20px!important}
+main.pol h1{font-size:clamp(21px,2.6vw,26px)!important}
+main.pol h3{font-size:14px!important}
+
+/* Phones: slightly smaller again, and let the long home title wrap instead of overflowing */
+@media(max-width:700px){
+  h1{font-size:clamp(18px,5.4vw,26px)!important}
+  h2{font-size:clamp(19px,5.6vw,24px)!important}
+  #intro h1,.intro h1,.hero h1{font-size:clamp(16px,4.9vw,24px)!important;white-space:normal!important;text-wrap:balance}
+  .catsec-hd h3{font-size:clamp(16px,4.8vw,20px)!important}
+  .pc h3{font-size:12px!important}
+  .shop-custom .cb h3{font-size:13.5px!important}
+  main.pol h1{font-size:20px!important}
+}

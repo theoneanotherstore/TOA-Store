@@ -11,7 +11,7 @@
 //   WA_TPL_DELIVERED variables: customer_name, order_number
 //   WA_TPL_CANCELLED variables: customer_name, order_number
 // A template secret that is not set is NOT an error: that update simply goes by email only.
-import { db, env, firstName, preflight, reply, SHOP, sendTemplate, validEmail, validPhone } from "../_shared/common.ts";
+import { confirmVars, db, env, firstName, orderItemCount, preflight, reply, SHOP, sendTemplate, validEmail, validPhone } from "../_shared/common.ts";
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 
@@ -83,15 +83,17 @@ Deno.serve(async (req) => {
 
     // ---- WhatsApp (needs an approved template named in a secret) ----
     // These are transactional order updates, so they are NOT blocked by a STOP-to-offers or cart-reminder opt-out.
-    const tplKey = ({ confirmed: "WA_TPL_ORDER", shipped: "WA_TPL_SHIPPED", tracking: "WA_TPL_SHIPPED", delivered: "WA_TPL_DELIVERED", cancelled: "WA_TPL_CANCELLED", refund: "WA_TPL_REFUND" } as Record<string, string>)[kind];
-    const tpl = kind === "confirmed" ? (env("WA_TPL_ORDER") || "toa_order_confirmed") : (tplKey ? env(tplKey) : "");
+    const tplDefaults: Record<string, [string, string]> = { confirmed: ["WA_TPL_ORDER", "toa_order_confirmed"], shipped: ["WA_TPL_SHIPPED", "toa_order_shipped"], tracking: ["WA_TPL_SHIPPED", "toa_order_shipped"], delivered: ["WA_TPL_DELIVERED", "toa_order_delivered"], cancelled: ["WA_TPL_CANCELLED", "toa_order_cancelled"], refund: ["WA_TPL_REFUND", ""] };
+    const [tplSecret, tplDefault] = tplDefaults[kind];
+    const tpl = env(tplSecret) || tplDefault;
     if (kind === "confirmed" && o.wa_confirm_sent_at) why.push("the order-confirmed WhatsApp was already sent when payment was received");
     else if (!tpl) why.push("no WhatsApp template is set up for this update");
     else if (!validPhone(o.phone)) why.push("the customer's phone number is not valid for WhatsApp");
     else {
       const withTrack = kind === "shipped" || kind === "tracking";
-      const r = kind === "confirmed"
-        ? await sendTemplate({ to: o.phone, template: tpl, ref: o.number, params: [name, o.number, Number(o.total ?? 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })], names: ["customer_name", "order_number", "amount"] })
+      const cv = kind === "confirmed" ? confirmVars(name, o.number, Number(o.total ?? 0).toLocaleString("en-IN", { maximumFractionDigits: 2 }), await orderItemCount(o.id)) : null;
+      const r = cv
+        ? await sendTemplate({ to: o.phone, template: tpl, ref: o.number, params: cv.params, names: cv.names })
         : await sendTemplate({
             to: o.phone, template: tpl, ref: o.number,
             params: withTrack ? [name, o.number, courier || "India Post", tracking || "will be shared soon", trackUrl] : [name, o.number],

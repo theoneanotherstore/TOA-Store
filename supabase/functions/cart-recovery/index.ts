@@ -2,7 +2,7 @@
 // Job 1: cart recovery. ONE approved WhatsApp template per checkout, CART_RECOVERY_MINUTES (default 390 = 6h 30m) after the last
 //        activity, only if the customer ticked the WhatsApp box, has not paid / ordered since, and has not opted out.
 // Job 2: retry "order confirmed" WhatsApp for paid orders whose first send failed (for example the template was still in review).
-import { db, digits10, env, firstName, preflight, reply, safeEq, SHOP, sendTemplate, sleep, validPhone } from "../_shared/common.ts";
+import { confirmVars, db, digits10, env, firstName, orderItemCount, preflight, reply, safeEq, SHOP, sendTemplate, sleep, validPhone } from "../_shared/common.ts";
 
 const MINUTES = Number(env("CART_RECOVERY_MINUTES")) || 390;
 const MAX_AGE_H = Number(env("CART_RECOVERY_MAX_AGE_HOURS")) || 48;   // never message about a cart older than this
@@ -52,7 +52,7 @@ async function retryConfirmations() {
   if (error) { console.error("confirm retry query", error.message); return { error: error.message }; }
   let retried = 0, failed = 0, skipped = 0;
   for (const o of (data ?? []) as any[]) {
-    const t = ms(o.created_at);
+    const t = ms(o.created_at ?? o.ts);
     if (!t || t < since || Date.now() - t < 10 * 60_000 || o.status === "cancelled" || !validPhone(o.phone)) { skipped++; continue; }
     // give up after 3 failed attempts so a broken template does not spam the log
     const { count } = await d.from("wa_messages").select("id", { count: "exact", head: true }).eq("ref", o.number).eq("status", "failed");
@@ -60,7 +60,8 @@ async function retryConfirmations() {
     const claim = await d.from("orders").update({ wa_confirm_sent_at: new Date().toISOString() }).eq("id", o.id).is("wa_confirm_sent_at", null).select("id");
     if (!claim.data?.length) continue;
     const amount = Number(o.pay_amount ?? o.total ?? 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
-    const r = await sendTemplate({ to: o.phone, template: env("WA_TPL_ORDER") || "toa_order_confirmed", params: [firstName(o.customer_name), o.number, amount], names: ["customer_name", "order_number", "amount"], ref: o.number });
+    const v = confirmVars(firstName(o.customer_name), o.number, amount, await orderItemCount(o.id));
+    const r = await sendTemplate({ to: o.phone, template: env("WA_TPL_ORDER") || "toa_order_confirmed", params: v.params, names: v.names, ref: o.number });
     if (r.ok) retried++; else { failed++; await d.from("orders").update({ wa_confirm_sent_at: null }).eq("id", o.id); }
     await sleep(150);
   }

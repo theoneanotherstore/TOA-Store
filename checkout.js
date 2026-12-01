@@ -44,7 +44,12 @@ const RZP={enabled:true,keyId:"rzp_live_U5zCKoqBh9Cwob",createFn:"create-razorpa
  const sub=()=>lines().reduce((a,l)=>a+l.v.p*l.i.q,0);
  /* coupon: the shop only previews the discount. The server works out the real amount from the code. */
  const off=()=>K.cp?Math.min(K.cp.discount,Math.max(sub()-1,0)):0;
- const due=()=>sub()-off();
+ /* Shipping by PIN code: Chennai 600001-600130 = Rs 40, every other PIN = Rs 70. The server works it out again; this is only the preview. */
+ const SHIP={chennai:40,other:70,cLo:600001,cHi:600130};
+ const shipFee=pin=>{pin=String(pin||"").trim();if(!/^[1-9]\d{5}$/.test(pin))return null;const n=+pin;return n>=SHIP.cLo&&n<=SHIP.cHi?SHIP.chennai:SHIP.other};
+ const ship=()=>shipFee(($("k-pin")?$("k-pin").value:"")||K.d["k-pin"]);
+ const shipTxt=()=>{const f=ship();return f==null?"Shipping: enter your PIN code":"Shipping: "+money(f)+(f==SHIP.chennai?" (Chennai)":"")};
+ const due=()=>sub()-off()+(ship()||0);
  const cartSig=()=>JSON.stringify(lines().map(l=>[l.v.id,l.i.q]));
  const addWD=(d,n)=>{const x=new Date(d);while(n>0){x.setDate(x.getDate()+1);if(x.getDay()!=0)n--}return x};
  const fmt=d=>d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
@@ -81,7 +86,7 @@ const RZP={enabled:true,keyId:"rzp_live_U5zCKoqBh9Cwob",createFn:"create-razorpa
  /* ---------- markup ---------- */
  const fld=(id,label,tag,attrs,val,opt)=>{const v=E(val||"");const inner=tag=="textarea"?`<textarea id="${id}" ${attrs} aria-describedby="${id}-er">${v}</textarea>`:tag=="select"?`<select id="${id}" ${attrs} aria-describedby="${id}-er">${val}</select>`:`<input id="${id}" ${attrs} aria-describedby="${id}-er" value="${v}">`;
   return`<div class="k9-fd"><label for="${id}">${label}${opt?' <span class="mut">(optional)</span>':""}</label>${inner}<small class="k9-er" id="${id}-er" role="alert"></small></div>`};
- const summary=()=>{const L=lines(),s=sub();return`<h4>Order summary</h4>${L.map(l=>`<div class="k9-li"><div class="c8-th k9-th">${art(l.p)}<em>${l.i.q}</em></div><div><b>${E(l.p.name)}</b><span class="mut">${E(l.v.n)}</span></div><b>${money(l.v.p*l.i.q)}</b></div>`).join("")}<div class="c8-row"><span>Subtotal</span><b>${money(s)}</b></div>${K.cp?`<div class="c8-row k9-disc"><span>Coupon ${E(K.cp.code)}</span><b>-${money(off())}</b></div>`:""}<div class="c8-row"><span>Shipping</span><b class="c8-free">Free</b></div><div class="c8-row c8-tot"><span>Total</span><b>${money(s-off())}</b></div><p class="mut" style="font-size:13px">Estimated delivery: ${eta()}</p>`};
+ const summary=()=>{const L=lines(),s=sub();return`<h4>Order summary</h4>${L.map(l=>`<div class="k9-li"><div class="c8-th k9-th">${art(l.p)}<em>${l.i.q}</em></div><div><b>${E(l.p.name)}</b><span class="mut">${E(l.v.n)}</span></div><b>${money(l.v.p*l.i.q)}</b></div>`).join("")}<div class="c8-row"><span>Subtotal</span><b>${money(s)}</b></div>${K.cp?`<div class="c8-row k9-disc"><span>Coupon ${E(K.cp.code)}</span><b>-${money(off())}</b></div>`:""}<div class="c8-row"><span>Shipping</span>${ship()==null?'<b class="mut">Enter PIN code</b>':`<b>${money(ship())}</b>`}</div><div class="c8-row c8-tot"><span>Total</span><b>${money(due())}</b></div><p class="mut" style="font-size:13px">Estimated delivery: ${eta()}</p>`};
  const stepper=()=>STEPS.map((n,i)=>`<li class="${i<K.step?"done":i==K.step?"on":""}"><button type="button" data-goto="${i}" ${i<K.step?"":"disabled"} ${i==K.step?'aria-current="step"':""}><i>${i<K.step?"✓":i+1}</i><span>${n}</span></button></li>`).join("");
  const cu=()=>lines().some(l=>l.p.cu);
 
@@ -107,9 +112,9 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
 <div class="k9-2">${fld("k-st","State","select",'name="state" autocomplete="shipping address-level1" required','<option value="">Choose state</option>'+STATES.map(x=>`<option ${d["k-st"]==x?"selected":""}>${x}</option>`).join(""))}${fld("k-lm","Landmark","input",'type="text" name="landmark" maxlength="80"',d["k-lm"],1)}</div>
 <label class="k9-chk"><input type="checkbox" id="k-bill" checked> Billing address is the same as the delivery address</label>
 <div id="k9-bill" hidden>${fld("k-ba","Billing address","textarea",'rows="3" maxlength="200"',d["k-ba"])}</div>
-<div class="k9-info">🚚 <span><b>Shipping: Free</b> · Estimated delivery <b>${eta()}</b><br><span class="mut">Counted from when we confirm your photos and payment.</span></span></div>
+<div class="k9-info">🚚 <span><b id="k9-shipi">${shipTxt()}</b> · Estimated delivery <b>${eta()}</b><br><span class="mut">Counted from when we confirm your photos and payment.</span></span></div>
 <div class="k9-act"><button type="button" data-goto="0">← Back</button><button class="pri big" type="submit">Continue to payment</button></div></section>
-<section data-p="2" hidden><h3 tabindex="-1">Payment</h3><p class="mut" id="k9-due">Total to pay <b>${money(due())}</b>. Shipping is free.</p>
+<section data-p="2" hidden><h3 tabindex="-1">Payment</h3><p class="mut" id="k9-due">Total to pay <b>${money(due())}</b>${ship()==null?"":" (includes shipping "+money(ship())+")"}.</p>
 <div class="k9-pm" role="radiogroup" aria-label="Payment method">
 <label class="k9-opt"><input type="radio" name="k-pm" value="rzp" checked><span><b>UPI, cards, net banking, wallets</b><small>Secure payment window by Razorpay. Your payment is confirmed automatically. We never see or store your card details.</small></span></label></div>
 <div class="k9-box" id="k9-rz" hidden></div>
@@ -131,7 +136,8 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
  function totals(){const s=due(),a=dg.querySelector(".k9-aside"),m=dg.querySelector(".k9-ms"),du=$("k9-due"),cb=$("k9-cp");
   if(a)a.innerHTML=summary();
   if(m)m.innerHTML=`<summary><span>Show order summary</span><b>${money(s)}</b></summary><div>${summary()}</div>`;
-  if(du)du.innerHTML=`Total to pay <b>${money(s)}</b>. Shipping is free.`;
+  if(du)du.innerHTML=`Total to pay <b>${money(s)}</b>${ship()==null?"":" (includes shipping "+money(ship())+")"}.`;
+  const si=$("k9-shipi");if(si)si.textContent=shipTxt();
   if(cb)cb.innerHTML=cpHtml();
   pay()}
  async function applyCp(){const el=$("k-cp"),er=$("k9-cpe"),b=$("k9-cpa");if(!el||!er)return;
@@ -167,7 +173,7 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
    if(t.name=="k-pm"){K.method=t.value;status();pay()}
    if(t.id=="k-st"){sync();mark("k-st",RULES["k-st"](t.value))}});
   /* pin: digits only */
-  $("k-pin").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6)})}
+  $("k-pin").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6);K.d["k-pin"]=e.target.value;totals()})}
 
  /* ---------- placing the order ---------- */
  async function uploadFile(path,file,onProgress){
@@ -204,7 +210,7 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
  async function placeRzp(items,c){
   if(!RZP.enabled||/REPLACE_ME/.test(RZP.keyId))throw new Error("Online payment is not set up yet. Please message us on WhatsApp to order.");
   await loadRzp();
-  const cr=await sb.functions.invoke(RZP.createFn,{body:{customer:c,items,coupon_code:K.cp?K.cp.code:null}});
+  const cr=await sb.functions.invoke(RZP.createFn,{body:{customer:c,items,coupon_code:K.cp?K.cp.code:null,pincode:g("k-pin")}});
   if(cr.error||!cr.data||!cr.data.order_id){let m="Could not start the payment. Please try again.";try{const j=await cr.error.context.json();if(j&&j.error)m=j.error}catch(e){}throw new Error(m)}
   emit("initiated",cr.data.order_id);
   if(dg.open)dg.close();
@@ -227,19 +233,20 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
    if(!sb)throw new Error("Store is not connected yet");
    const total=sub();if(total<S.set.min)throw new Error("Minimum order is "+money(S.set.min));
    for(const i of C){const p=prod(i.pid);if(!p||i.q>p.v[i.vi].s)throw new Error("Stock changed, please review your cart")}
-   const cpn=K.cp?{code:K.cp.code,off:off()}:null,paid=due();
+   const cpn=K.cp?{code:K.cp.code,off:off()}:null,paid=due(),shp=ship();
+   if(shp==null)throw new Error("Please enter a valid 6-digit PIN code");
    const c=customer(),items=await uploadItems();
    const id=await placeRzp(items,c);
    emit("success");
    if(!dg.open)dg.showModal();
-   done(id,c,paid,cpn)}
+   done(id,c,paid,cpn,shp)}
   catch(err){K.busy=false;b.disabled=false;if(!dg.open)open();fail(err)}}
  function fail(err){const m=E(err&&err.message||"Could not place your order");
   status("fail",`<b>Order not completed</b><span>${m}</span><span>If money was deducted, please do not pay again. Message us on WhatsApp and we will sort it out.</span><span class="row"><button type="button" class="pri" id="k9-retry">Try again</button><a class="btn" target="_blank" rel="noopener" href="${wa("Hi theoneanother, I had a problem placing my order on the website.")}">WhatsApp us</a></span>`);
   loadData().then(shop).catch(()=>{})}
 
  /* ---------- order confirmation ---------- */
- function done(id,c,total,cpn){
+ function done(id,c,total,cpn,shp){
   const snap=lines().map(l=>({n:l.p.name,v:l.v.n,q:l.i.q,t:l.v.p*l.i.q,cu:l.p.cu,u:l.p.t=="uno",f:l.i.files.length})),method=K.method,amt=K.amt,utr=g("k-cu"),when=eta();
   sb.rpc("complete_checkout",{tok:ckTok()}).then(()=>{},()=>{});clearTimeout(ckT);ckReset();
   K.cp=null;K.d={};K.step=0;K.busy=false;K.up=null;K.upSig="";K.uploaded=Object.create(null);K.base=-1;
@@ -247,7 +254,7 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
   const msg=`Hi theoneanother, I placed order ${id} on the website and paid online.`;
   dg.dataset.co=1;
   dg.innerHTML=`<button class="x" id="k9-x" type="button" aria-label="Close">×</button><div class="k9-ok"><div class="k9-tick" aria-hidden="true">✓</div><h2 tabindex="-1" id="k9-h">Order placed</h2><p>Thank you, ${E(c.name.split(" ")[0])}! Your order number is <b style="color:var(--o2)">${E(id)}</b>.</p><p class="mut">Your payment is confirmed. Track your order any time from <b>Orders</b> in the menu, using this order ID and your payment ID or tracking ID. We will also send every update on WhatsApp or email.</p></div>
-<div class="k9-two"><div class="k9-card"><h4>Your items</h4>${snap.map(x=>`<div class="c8-row"><span>${E(x.n)} · ${E(x.v)} × ${x.q}${x.cu?` <span class="mut">(${x.u?"2 PDFs":x.f+" photo"+(x.f==1?"":"s")})</span>`:""}</span><b>${money(x.t)}</b></div>`).join("")}${cpn?`<div class="c8-row"><span>Coupon ${E(cpn.code)}</span><b>-${money(cpn.off)}</b></div>`:""}<div class="c8-row"><span>Shipping</span><b class="c8-free">Free</b></div><div class="c8-row c8-tot"><span>Total</span><b>${money(total)}</b></div><p class="mut">${method=="upi"?`Payment: UPI ₹${amt}, waiting for our verification`:"Payment: Razorpay"}</p></div>
+<div class="k9-two"><div class="k9-card"><h4>Your items</h4>${snap.map(x=>`<div class="c8-row"><span>${E(x.n)} · ${E(x.v)} × ${x.q}${x.cu?` <span class="mut">(${x.u?"2 PDFs":x.f+" photo"+(x.f==1?"":"s")})</span>`:""}</span><b>${money(x.t)}</b></div>`).join("")}${cpn?`<div class="c8-row"><span>Coupon ${E(cpn.code)}</span><b>-${money(cpn.off)}</b></div>`:""}<div class="c8-row"><span>Shipping</span><b>${money(shp||0)}</b></div><div class="c8-row c8-tot"><span>Total</span><b>${money(total)}</b></div><p class="mut">${method=="upi"?`Payment: UPI ₹${amt}, waiting for our verification`:"Payment: Razorpay"}</p></div>
 <div class="k9-card"><h4>Delivery</h4><div style="white-space:pre-line">${E(c.name)}\n${E(c.address)}\nPhone: ${E(c.phone)}</div><p><b>Estimated delivery:</b> ${when}<br><span class="mut">Counted from when we confirm your photos and payment.</span></p></div></div>
 <div class="k9-card"><h4>What happens next</h4><ol class="k9-ol"><li>We verify your payment.</li><li>We check your photos with you on WhatsApp before printing.</li><li>We print, pack and ship. Delivery in 5 to 7 working days.</li></ol></div>
 <div class="k9-btns"><a class="btn pri" target="_blank" rel="noopener" href="${wa(msg)}">Message us on WhatsApp</a><button type="button" id="k9-tr">Track my order</button><button type="button" id="k9-cs">Continue shopping</button></div>`;

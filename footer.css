@@ -23,3 +23,5 @@ footer.ft .ft-collab a:hover{text-decoration:underline;text-underline-offset:4px
  footer.ft .ft-collab{font-size:13.5px}
  .fband{padding-right:max(var(--gx,5vw),68px)}   /* keep text clear of the floating "?" button */
 }
+footer.ft .ft-cats[hidden]{display:none}
+footer.ft .ft-cats{padding-bottom:10px;border-bottom:1px solid #ffffff1f}

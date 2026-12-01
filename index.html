@@ -394,6 +394,7 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 <link rel="stylesheet" href="footer.css?v=20261130b">
 <link rel="stylesheet" href="headings.css?v=20261201f">
 <style id="dark-panels">
+#t5-wr{text-transform:uppercase!important;font-weight:700!important;letter-spacing:.04em}
 /* One size for every section / category title */
 section h2,.hmsec h2,.catsec-hd h3,.shop-custom__head h3,#shopgrid .hd h2,#thanks h2,#how h2,#faq h2,#policies h2{font-size:18px!important;line-height:1.15!important;letter-spacing:.04em!important}
 @media(max-width:700px){section h2,.hmsec h2,.catsec-hd h3,.shop-custom__head h3,#shopgrid .hd h2,#thanks h2,#how h2,#faq h2,#policies h2{font-size:15px!important}}
@@ -417,12 +418,12 @@ section#policies .t5-ico{background:rgba(237,106,24,.22)!important;color:#ffb27a
 <main id="productPage" hidden></main>
 <section class="hmhero" id="hmhero" aria-label="Featured"><div class="hm-stage" id="hmstage"><div class="hm-bg" id="hmbg"></div><div class="hm-dots" id="hmdots"></div></div><div class="hm-actions" id="hmactions"><a class="btn pri big" href="#shopgrid" id="shopNow">Shop now</a><a class="btn big" href="#shopgrid" id="homeCustomise">Customise</a></div></section>
 <section class="intro" id="intro"><span class="eyebrow">Printed from your photos</span><h1><span class="rv"><span style="--w:0">The</span></span> <span class="rv"><span style="--w:1">one</span></span><em class="sf"><span class="rv"><span style="--w:2">you</span></span> <span class="rv"><span style="--w:3">never</span></span> <span class="rv"><span style="--w:4">were.</span></span></em></h1><p>Posters, stickers, polaroids and UNO cards made from your own memories. Choose, upload, and we print.</p></section>
-<section class="hmsec" id="hm-new" aria-labelledby="hm-new-t" hidden><div class="hd"><div><span class="eyebrow"></span><h2 id="hm-new-t">Just in</h2></div><a class="btn vmore" href="index.html?list=new" hidden>View more <span aria-hidden="true">→</span><span class="sr"> new launches</span></a></div><div class="grid one" id="hm-new-g"></div></section>
-<section class="hmsec" id="hm-fav" aria-labelledby="hm-fav-t" hidden><div class="hd"><div><span class="eyebrow"></span><h2 id="hm-fav-t">Loved by customers</h2></div><a class="btn vmore" href="index.html?list=fav" hidden>View more <span aria-hidden="true">→</span><span class="sr">Loved by customers</span></a></div><div class="grid one" id="hm-fav-g"></div></section>
+<section class="hmsec" id="hm-new" aria-labelledby="hm-new-t" hidden><div class="hd"><div><h2 id="hm-new-t">Just dropped</h2></div><a class="btn vmore" href="index.html?list=new" hidden>View more <span aria-hidden="true">→</span><span class="sr"> new launches</span></a></div><div class="grid one" id="hm-new-g"></div></section>
+<section class="hmsec" id="hm-fav" aria-labelledby="hm-fav-t" hidden><div class="hd"><div><h2 id="hm-fav-t">Most loved</h2></div><a class="btn vmore" href="index.html?list=fav" hidden>View more <span aria-hidden="true">→</span><span class="sr">Loved by customers</span></a></div><div class="grid one" id="hm-fav-g"></div></section>
 <section class="hmsec hmvid" id="hm-vid" aria-label="Video" hidden><div class="hm-stage hm-vstage" id="hm-vid-b"></div></section>
 <section id="shopgrid"><div id="grid"></div></section>
 <section class="shop-custom" id="how" aria-labelledby="how-title"><div class="hd"><div><span class="eyebrow">How it works</span><h2 id="how-title">Simple, from photo to doorstep</h2></div></div><div class="steps"><div><b>01</b><h3>Pick</h3><p class="mut">Choose a product and a size.</p></div><div><b>02</b><h3>Upload</h3><p class="mut">On Customization products, add up to 10 photos and a note.</p></div><div><b>03</b><h3>Pay securely</h3><p class="mut">UPI, cards or net banking through Razorpay.</p></div><div><b>04</b><h3>We confirm</h3><p class="mut">We check your photos on WhatsApp, then print in 5–7 working days.</p></div></div></section>
-<section id="faq"><div class="hd"><div><span class="eyebrow">Good to know</span><h2>Questions</h2></div></div>
+<section id="faq"><div class="hd"><div><h2>Got questions?</h2></div></div>
 <details><summary>How it all works?</summary><p>Browse our collection, choose your favourite product and size, and add it to your cart. For customised products, upload your photos and include a note if needed. Complete your payment securely using UPI, cards or net banking. Our team will connect with you on WhatsApp to confirm your photos and order details before printing.</p></details>
  <details><summary>Which photos can I upload for customisation?</summary><p>We accept JPG, JPEG, PNG, WebP and PDF files. You can upload up to 10 files per product, with a maximum size of 50 MB per file.</p><ul><li>Customised Polaroids: Minimum 5 different designs required.</li><li>Customised Stickers: Minimum 10 different designs required.</li><li>Customised UNO Cards: Upload two PDF files — one containing all card designs (front and back) and another containing the packaging design.</li></ul><p>Please ensure your images are clear and high-resolution for the best print quality. If any file needs correction or replacement, our team will contact you before printing.</p></details>
 <details><summary>How long does delivery take?</summary><p>We deliver across India within 5–7 working days after your order has been confirmed. Delivery timelines may vary depending on your location and courier service.</p></details>
@@ -734,7 +735,7 @@ async function init(){band();$("cartBtn").innerHTML=ic("bag")+" "+C.reduce((a,i)
 document.addEventListener("DOMContentLoaded",init,{once:true});
 </script>
 <script src="animations.js?v=20261130b" defer></script>
-<script src="trust.js?v=20261130b" defer></script>
+<script src="trust.js?v=20261201b" defer></script>
 <script src="cart.js?v=20261130c" defer></script>
 <script src="checkout.js?v=20261130c" defer></script>
 <script src="recovery.js?v=20261130b" defer></script>

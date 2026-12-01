@@ -1,7 +1,6 @@
 // Turns a paid Razorpay order into a real shop order. Used by BOTH the browser verify call and the webhook,
 // so an order is created exactly once even if both arrive together.
 import { confirmVars, db, env, firstName, orderItemCount, sendTemplate, sleep } from "./common.ts";
-import { sendReceiptEmail } from "./mail.ts";
 
 export type Result = { order_number?: string; error?: string };
 const now = () => new Date().toISOString();
@@ -34,7 +33,7 @@ export async function finalizeOrder(rzpOrderId: string, paymentId: string, paidA
   }
 
   const c = row.customer ?? {};
-  const { data, error } = await d.rpc("place_order", { p: { name: c.name, phone: c.phone, email: c.email ?? "", address: c.address ?? "", pay_amount: row.amount / 100, utr: paymentId, items: row.items } });
+  const { data, error } = await d.rpc("place_order", { p: { name: c.name, phone: c.phone, email: "", address: c.address ?? "", pay_amount: row.amount / 100, utr: paymentId, items: row.items } });
   if (error) {
     await d.from("razorpay_pending").update({ status: "error", error: String(error.message).slice(0, 300), updated_at: now() }).eq("rzp_order_id", rzpOrderId);
     return { error: error.message };          // shows up in the admin "Paid online, no order created" list for a refund
@@ -71,7 +70,6 @@ export async function finalizeOrder(rzpOrderId: string, paymentId: string, paidA
 
   await d.from("razorpay_pending").update({ status: "done", order_number: num, updated_at: now() }).eq("rzp_order_id", rzpOrderId);
   await confirmOnWhatsApp(num, c, row.amount).catch((e) => console.error("whatsapp confirmation failed", e));
-  await sendReceiptEmail({ name: c.name, email: c.email, orderNumber: num, amountRupees: row.amount / 100, paymentId, couponCode: row.coupon_code, discount: Number(row.discount) || 0 }).catch((e) => console.error("receipt email failed", e));
   return { order_number: num };
 }
 

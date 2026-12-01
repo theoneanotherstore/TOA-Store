@@ -12,17 +12,6 @@ h1 em,h2 em,h3 em,.sf,h1 .sf,h2 .sf,h3 .sf,
 }
 h1,h2,.catsec-hd h3,.shop-custom__head h3{letter-spacing:.01em!important}
 
-/* The two dark panels ("How it works", "Thank you") become light so black headings stay readable */
-.shop-custom{
-  background:radial-gradient(700px 360px at 84% 18%,rgba(237,106,24,.14),transparent 68%),#fff4ea!important;
-  border:1px solid #f1d9c4!important;
-  box-shadow:0 12px 32px rgba(33,27,23,.06)!important;
-  color:#000!important;
-}
-.shop-custom .eyebrow,.shop-custom__head .eyebrow{color:#000!important}
-.shop-custom p,.shop-custom .steps p{color:#4a423b!important}
-.shop-custom .steps>div{background:#fff!important;border-color:#f1d9c4!important}
-
 /* "A little note from us": back to the dark panel with the orange glow; its heading stays white so it is readable */
 .brand{background:radial-gradient(700px 360px at 84% 18%,rgba(237,106,24,.32),transparent 68%),#211b17!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 24px 56px rgba(33,27,23,.14)!important;color:#fff!important}
 .brand h2,.brand h2 .sf{color:#fff!important}
@@ -101,3 +90,11 @@ section#policies{
 #policies .t5-pol div{background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.13)!important;border-radius:18px!important}
 #policies .t5-pol p{color:#d9cfc6!important}
 #policies .t5-ico{background:rgba(237,106,24,.22)!important;color:#ffb27a!important}
+
+/* "How it works" panel: dark + orange glow like the other panels; white heading, white step cards with black titles */
+.shop-custom{background:radial-gradient(700px 360px at 84% 18%,rgba(237,106,24,.32),transparent 68%),#211b17!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 24px 56px rgba(33,27,23,.14)!important}
+.shop-custom .eyebrow{color:#ffb27a!important}
+.shop-custom>.hd h2,.shop-custom>.hd h2 .sf{color:#fff!important}
+.shop-custom .steps>div{background:#fff!important}
+.shop-custom .steps h3{color:#000!important}
+.shop-custom .steps p{color:var(--mut)!important}

@@ -40,3 +40,41 @@ body.wa-hide #waFloat{opacity:0;pointer-events:none;transform:translateY(16px)}
  section#how .steps::-webkit-scrollbar{display:none}
  section#how .steps>div{flex:0 0 80%;scroll-snap-align:start;padding:20px}
 }
+
+/* ===== 5. "All about your order": same swipeable row as "How it works" on phones (cards peek so people know to swipe) ===== */
+.swipe-dots{display:none}
+@media(max-width:700px){
+ section#policies .t5-pol{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:2px 16px 10px;scrollbar-width:none}
+ section#policies .t5-pol::-webkit-scrollbar{display:none}
+ section#policies .t5-pol>div{flex:0 0 78%;scroll-snap-align:start;padding:20px}
+ /* little progress dots under both swipe rows */
+ .swipe-dots{display:flex;justify-content:center;gap:6px;margin:6px 0 0}
+ .swipe-dots span{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.28);transition:width .25s ease,background .25s ease}
+ .swipe-dots span.on{width:18px;background:#ff6a00}
+}
+
+/* ===== 6. "A little note from us": on phones it becomes a pinned paper note instead of a block of small light text on a dark panel ===== */
+.note-lead{font-weight:inherit}
+.note-sign{display:none}
+@media(max-width:700px){
+ html body section#thanks.brand{padding:38px 18px 30px!important;display:block}
+ html body section#thanks.brand>div{position:relative;background:#fff8ee;border-radius:16px;padding:30px 22px 22px;transform:rotate(-1.4deg);box-shadow:0 16px 34px rgba(0,0,0,.35),inset 0 0 0 1px rgba(237,106,24,.12)}
+ /* orange tape holding the note */
+ html body section#thanks.brand>div::before{content:"";position:absolute;top:-11px;left:50%;width:84px;height:22px;margin-left:-42px;transform:rotate(2.5deg);background:rgba(255,106,0,.82);border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+ html body section#thanks.brand .eyebrow{display:inline-block;color:#ed6a18!important;margin-bottom:8px}
+ html body section#thanks.brand h2{color:#211b17!important;font-size:22px!important;line-height:1.2!important;letter-spacing:0!important;text-transform:none!important;margin:0 0 16px}
+ html body section#thanks.brand h2 .sf{color:#ed6a18!important;text-transform:none!important;font-style:italic}
+ html body section#thanks.brand p{color:#6b5f55!important;font-size:13.5px;line-height:1.7;margin:0;font-weight:400}
+ html body section#thanks.brand .note-lead{display:block;font-size:16px;line-height:1.45;font-weight:500;color:#211b17;border-left:3px solid #ff6a00;padding-left:12px;margin-bottom:14px}
+ html body section#thanks.brand .note-sign{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:18px;padding-top:14px;border-top:1px dashed rgba(33,27,23,.2);font-size:13px;color:#6b5f55;font-style:italic}
+ html body section#thanks.brand .note-sign b{color:#211b17;font-style:normal;font-weight:700}
+ html body section#thanks.brand .note-sign svg{width:16px;height:16px;fill:#ff6a00;flex:none;animation:noteBeat 2.4s ease-in-out infinite}
+}
+@keyframes noteBeat{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.25)}90%{transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){.note-sign svg{animation:none!important}}
+
+/* ===== 7. Top running band: orange on phones (solid, no faded edges) ===== */
+@media(max-width:700px){
+ .band{background:#ff6a00;color:#17120e;-webkit-mask-image:none;mask-image:none}
+ .band a{color:inherit}
+}

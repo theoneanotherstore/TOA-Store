@@ -86,3 +86,18 @@ main.pol h3{font-size:14px!important}
   .shop-custom .cb h3{font-size:13.5px!important}
   main.pol h1{font-size:20px!important}
 }
+
+/* Shipping / Returns / Payment panel: same dark + orange-glow look as "A little note from us" */
+section#policies{
+  margin:0 var(--gx) 30px!important;
+  padding:clamp(30px,5vw,58px)!important;
+  border-radius:28px!important;
+  border:1px solid rgba(255,255,255,.08)!important;
+  background:radial-gradient(700px 360px at 84% 18%,rgba(237,106,24,.32),transparent 68%),#211b17!important;
+  box-shadow:0 24px 56px rgba(33,27,23,.14)!important;
+}
+#policies .eyebrow{color:#ffb27a!important}
+#policies h2,#policies h2 .sf,#policies h3{color:#fff!important}
+#policies .t5-pol div{background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.13)!important;border-radius:18px!important}
+#policies .t5-pol p{color:#d9cfc6!important}
+#policies .t5-ico{background:rgba(237,106,24,.22)!important;color:#ffb27a!important}

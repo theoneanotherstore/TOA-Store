@@ -13,8 +13,8 @@
  let queue=Promise.resolve(),inCheckout=false;
  function track(event,extra){
   const p=Object.assign({cart_id:cart(),event},extra);
-  if(inCheckout){p.name=val("cn")||undefined;p.email=val("ce")||undefined;p.phone=val("cp")||undefined;
-   if(typeof consent.e=="boolean")p.email_opt_in=consent.e;if(typeof consent.w=="boolean")p.whatsapp_opt_in=consent.w}
+  if(inCheckout){p.name=val("cn")||undefined;p.phone=val("cp")||undefined;
+   if(typeof consent.w=="boolean")p.whatsapp_opt_in=consent.w}
   /* one at a time, so events arrive in order */
   queue=queue.then(()=>sb.rpc("rec_track",{p})).then(()=>{},()=>{});
  }
@@ -36,18 +36,18 @@
  const box=(id,key,text)=>`<label class="k9-chk"><input type="checkbox" id="${id}" ${consent[key]?"checked":""}> <span>${text}</span></label>`;
  const oco=window.openCheckout;
  if(typeof oco=="function")window.openCheckout=function(){const r=oco.apply(this,arguments);
-  const ph=$("cp");if(ph&&!$("rec-e")){ph.closest(".k9-fd").insertAdjacentHTML("afterend",
-    box("rec-e","e","Email me a reminder if I don't finish my order")+box("rec-w","w","Send me order reminders on WhatsApp")+
+  const ph=$("cp");if(ph&&!$("rec-w")){ph.closest(".k9-fd").insertAdjacentHTML("afterend",
+    box("rec-w","w","Send me order reminders on WhatsApp")+
     '<p class="mut" style="font-size:12.5px">Optional. We save your cart and contact details while you check out. You can unsubscribe or reply STOP any time.</p>');
    inCheckout=true;track("checkout_started",{items:items()})}
   return r};
- const EV={cn:"name_entered",ce:"email_entered",cp:"phone_entered"},sent={};
- const valid={cn:v=>v.length>1,ce:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v),cp:v=>/^(\+?91|0)?[6-9]\d{9}$/.test(v.replace(/[\s-]/g,""))};
+ const EV={cn:"name_entered",cp:"phone_entered"},sent={};
+ const valid={cn:v=>v.length>1,cp:v=>/^(\+?91|0)?[6-9]\d{9}$/.test(v.replace(/[\s-]/g,""))};
  function field(id){const v=val(id);if(EV[id]&&valid[id](v)&&sent[id]!==v){sent[id]=v;track(EV[id])}}
  const timers={};
  dg.addEventListener("input",e=>{const id=e.target.id;if(!dg.dataset.co||!EV[id])return;clearTimeout(timers[id]);timers[id]=setTimeout(()=>field(id),1200)});
  dg.addEventListener("focusout",e=>{if(dg.dataset.co&&EV[e.target.id])field(e.target.id)});
- dg.addEventListener("change",e=>{const t=e.target;if(t.id!="rec-e"&&t.id!="rec-w")return;consent[t.id=="rec-e"?"e":"w"]=t.checked;put(CON,JSON.stringify(consent));track("consent_changed")});
+ dg.addEventListener("change",e=>{const t=e.target;if(t.id!="rec-w")return;consent.w=t.checked;put(CON,JSON.stringify(consent));track("consent_changed")});
  /* address completed = the delivery step passed validation and the payment step is showing */
  let addrSent=false;
  new MutationObserver(()=>{const p=dg.querySelector('[data-p="2"]');if(p&&!p.hidden&&!addrSent){addrSent=true;track("address_completed",{items:items()})}}).observe(dg,{subtree:true,attributes:true,attributeFilter:["hidden"]});
@@ -64,7 +64,7 @@
  const m=location.hash.match(/^#(r|unsub)=([\w.]+)$/);
  if(!m)return;
  history.replaceState(null,"",location.pathname+location.search);
- if(m[1]=="unsub"){dg.className="";dg.innerHTML='<h3>Stop order reminders?</h3><p class="mut" style="margin:10px 0 16px">We will stop sending cart reminders by email and WhatsApp. Order updates are not affected.</p><button type="button" class="pri" id="un-y">Unsubscribe</button> <button type="button" id="un-n">Cancel</button>';
+ if(m[1]=="unsub"){dg.className="";dg.innerHTML='<h3>Stop order reminders?</h3><p class="mut" style="margin:10px 0 16px">We will stop sending cart reminders on WhatsApp. Order updates are not affected.</p><button type="button" class="pri" id="un-y">Unsubscribe</button> <button type="button" id="un-n">Cancel</button>';
   $("un-n").onclick=()=>dg.close();
   $("un-y").onclick=()=>sb.rpc("rec_unsubscribe",{tok:m[2]}).then(r=>{dg.close();toast(!r.error&&r.data?"You are unsubscribed":"That link is not valid any more")},()=>toast("Could not unsubscribe. Please try again."));
   dg.showModal();return}

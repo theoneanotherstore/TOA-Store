@@ -93,8 +93,8 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     const c = body?.customer ?? {};
-    const customer = { name: String(c.name ?? "").trim().slice(0, 100), email: String(c.email ?? "").trim().slice(0, 200), phone: String(c.phone ?? "").trim().slice(0, 30), address: String(c.address ?? "").slice(0, 600) };
-    if (customer.name.length < 2 || !validPhone(customer.phone) || (customer.email && !validEmail(customer.email))) return reply(req, { error: "Please check your name, phone and email." }, 400);
+    const customer = { name: String(c.name ?? "").trim().slice(0, 100), email: "", phone: String(c.phone ?? "").trim().slice(0, 30), address: String(c.address ?? "").slice(0, 600) };
+    if (customer.name.length < 2 || !validPhone(customer.phone)) return reply(req, { error: "Please check your name and phone number." }, 400);
 
     if (!/\d/.test(customer.address.split(/[,\n]/)[0] ?? "")) return reply(req, { error: "Please enter your door / flat number in the address." }, 400);
 

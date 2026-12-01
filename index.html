@@ -393,6 +393,19 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 <link rel="stylesheet" href="alignment.css?v=20261130b">
 <link rel="stylesheet" href="footer.css?v=20261130b">
 <link rel="stylesheet" href="headings.css?v=20261201e">
+<style id="dark-panels">
+/* Dark + orange-glow panels (How it works, Shipping/Returns/Payment, A little note). Inline so a stale cached headings.css cannot override them. */
+section#how.shop-custom,section#policies,section#thanks.brand{background:radial-gradient(700px 360px at 84% 18%,rgba(237,106,24,.32),transparent 68%),#211b17!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 24px 56px rgba(33,27,23,.14)!important;color:#fff!important}
+section#how .eyebrow,section#policies .eyebrow,section#thanks .eyebrow{color:#ffb27a!important}
+section#how>.hd h2,section#how>.hd h2 .sf,section#policies h2,section#policies h2 .sf,section#policies h3,section#thanks h2,section#thanks h2 .sf{color:#fff!important}
+section#how .steps>div{background:#fff!important}
+section#how .steps h3{color:#000!important}
+section#how .steps p{color:var(--mut)!important}
+section#policies .t5-pol div{background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.13)!important}
+section#policies .t5-pol p,section#thanks p{color:#d9cfc6!important}
+section#policies .t5-ico{background:rgba(237,106,24,.22)!important;color:#ffb27a!important}
+</style>
+
 </head>
 <body>
 <div class="band"><div id="band"></div></div>

@@ -78,3 +78,10 @@ body.wa-hide #waFloat{opacity:0;pointer-events:none;transform:translateY(16px)}
  .band{background:#ff6a00;color:#17120e;-webkit-mask-image:none;mask-image:none}
  .band a{color:inherit}
 }
+
+/* ===== Top running band: black bar whose faded ends blend into the site's orange gradient (desktop and mobile) ===== */
+html .band{
+ background:linear-gradient(90deg,rgba(33,27,23,0) 0,#211b17 7%,#211b17 93%,rgba(33,27,23,0) 100%),linear-gradient(135deg,#ff8a1f,#ff5a00);
+ color:#f3e9df;-webkit-mask-image:none;mask-image:none}
+html .band a{color:#ffb27a}
+@media(max-width:700px){html .band{background:linear-gradient(90deg,rgba(33,27,23,0) 0,#211b17 10%,#211b17 90%,rgba(33,27,23,0) 100%),linear-gradient(135deg,#ff8a1f,#ff5a00);color:#f3e9df}html .band a{color:#ffb27a}}

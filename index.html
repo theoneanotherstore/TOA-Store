@@ -204,6 +204,10 @@ dialog::backdrop{background:#17120e8c;backdrop-filter:blur(4px)}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin-top:10px}
 .th{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#f6efe8;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--mut)}
 .th img{width:100%;height:100%;object-fit:cover}
+.th .ub{position:absolute;left:0;right:0;bottom:0;height:4px;background:#17120e33}.th .ub b{display:block;height:100%;width:0;background:var(--o);transition:width .2s}
+.th[data-s=done] .ub{display:none}.th .us{position:absolute;left:4px;bottom:6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#17120ecc;color:#fff;font-size:11px;line-height:20px;text-align:center}
+.th .us:empty{display:none}.th[data-s=done] .us{background:#1f8a4c}.th[data-s=error] .us{background:#c23a1e;cursor:pointer}
+.upl{margin:8px 0 0;font-size:13.5px;line-height:1.4;color:var(--mut)}.upl[data-s=done]{color:#1f8a4c;font-weight:600}.upl[data-s=error]{color:#c23a1e}
 .th button{position:absolute;right:3px;top:3px;width:22px;height:22px;padding:0;border-radius:50%;background:#17120ecc;color:#fff;border:0;font-size:13.5px;line-height:1}
 .buy{display:flex;gap:10px;margin-top:12px}.buy input{width:84px}.buy .pri{flex:1}
 .sm2{margin-top:8px;font-size:12.5px}
@@ -403,8 +407,8 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 </style>
 <link rel="stylesheet" href="animations.css?v=20261130b">
 <link rel="stylesheet" href="trust.css?v=20261130b">
-<link rel="stylesheet" href="cart.css?v=20261202c">
-<link rel="stylesheet" href="checkout.css?v=20261130b">
+<link rel="stylesheet" href="cart.css?v=20261202d">
+<link rel="stylesheet" href="checkout.css?v=20261202a">
 <link rel="stylesheet" href="ui.css?v=20261130b">
 <link rel="stylesheet" href="alignment.css?v=20261130b">
 <link rel="stylesheet" href="footer.css?v=20261201j">
@@ -679,17 +683,25 @@ function openB(id,asPage){cur=S.P.find(p=>p.id==id);seo(cur);cleanup();F=[];/* p
  const related=asPage?relatedProducts(cur):[],box=asPage?$("productPage"):dg;if(asPage)box.hidden=false;else dg.className="wide";box.innerHTML=(asPage?`<a class="pd-back" href="index.html#shopgrid">← Back to shop</a>`:`<button class="x" id="px" aria-label="Close">×</button>`)+`<div class="bld"><div class="bl">${gv()}<ul class="how2"><li><b>1</b>Choose your size</li><li><b>2</b>Add your photos</li><li><b>3</b>We confirm on WhatsApp, then print</li></ul></div><div class="br"><span class="eyebrow">Customization</span><h3>${esc(cur.name)}</h3>${(cur.desc||"").split(/\n+/).filter(Boolean).map(l=>`<p class="mut">${esc(l)}</p>`).join("")||'<p class="mut">Printed from your own photos and delivered in 5–7 working days.</p>'}
 <span class="lb">Size and pack</span><div class="opts" id="opts">${cur.v.map((v,i)=>`<button type="button" class="opt ${i==vi?"on":""}" data-vi="${i}" ${v.s<=0?"disabled":""}>${esc(v.n)}<small>${inr(v.p)}${v.s<=0?" · sold out":""}</small></button>`).join("")}</div>
 ${uno?`<span class="lb">1. Card designs PDF</span><label class="drop" for="u1">${ic("up")}<span id="u1n">Tap to add your designs PDF</span><small>One PDF with all your card designs, front and back · PDF only · 50 MB</small></label><input id="u1" type="file" accept=".pdf,application/pdf" hidden><span class="lb">2. Packaging PDF</span><label class="drop" for="u2">${ic("up")}<span id="u2n">Tap to add your packaging PDF</span><small>A separate PDF for the packaging · PDF only · 50 MB</small></label><input id="u2" type="file" accept=".pdf,application/pdf" hidden>`:`<span class="lb">Your photos</span><label class="drop" for="pf">${ic("up")}<span>Tap to add your photos</span><small>JPG, JPEG, PNG, WebP or PDF · up to ${MAX} files · ${need()>1?need()+" photos required · ":""}select many at once · 50 MB each</small></label><input id="pf" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" hidden><div class="thumbs" id="th"></div><p class="mut" id="fl">No photos added yet</p>`}
+<p class="upl" id="upl" role="status" aria-live="polite" hidden></p>
 <span class="lb">Note (optional)</span><textarea id="pn" rows="2" maxlength="500" placeholder="A name, a message, or how you would like it"></textarea>
 <div class="buy"><input id="pq" type="number" min="${cur.v[vi]?cur.v[vi].m:1}" value="${cur.v[vi]?cur.v[vi].m:1}" aria-label="Quantity"><button class="pri" id="pa"></button></div><p class="mut sm2">We review every photo with you on WhatsApp before anything is printed.</p></div></div>${asPage?relatedMarkup(related):""}`;
- const price=()=>{const v=cur.v[vi];if(v){$("pq").min=v.m;if(+$("pq").value<v.m)$("pq").value=v.m}const q=qty();const short=!uno&&F.length<need()?need()-F.length:0,miss=uno&&(!U1||!U2);$("pa").textContent=!v?"Sold out":short?"Add "+short+" more photo"+(short>1?"s":"")+" to continue":miss?"Add both PDFs to continue":"Add to cart";$("pa").disabled=!v||v.s<=0||!!short||!!miss};
- const thumbs=()=>{$("th").innerHTML=F.map((f,i)=>{const im=/^image\//.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name);if(im&&!f.u){f.u=URL.createObjectURL(f);urls.push(f.u)}return`<div class="th">${im?`<img src="${f.u}" alt="">`:"PDF"}<button type="button" data-rm="${i}" aria-label="Remove photo">×</button></div>`}).join("");$("fl").textContent=F.length?F.length+" photo"+(F.length>1?"s":"")+" added · minimum "+need()+", up to "+MAX:"No photos added yet · minimum "+need()+", up to "+MAX;price()};
+ const price=()=>{const v=cur.v[vi];if(v){$("pq").min=v.m;if(+$("pq").value<v.m)$("pq").value=v.m}const q=qty();const short=!uno&&F.length<need()?need()-F.length:0,miss=uno&&(!U1||!U2);$("pa").textContent=!v?"Sold out":short?"Add "+short+" more photo"+(short>1?"s":"")+" to continue":miss?"Add both PDFs to continue":"Add to cart";$("pa").disabled=!v||v.s<=0||!!short||!!miss;paintUp()};
+ const thumbs=()=>{$("th").innerHTML=F.map((f,i)=>{const im=/^image\//.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name);if(im&&!f.u){f.u=URL.createObjectURL(f);urls.push(f.u)}return`<div class="th" data-i="${i}">${im?`<img src="${f.u}" alt="">`:"PDF"}<button type="button" data-rm="${i}" aria-label="Remove photo">×</button><i class="ub"><b></b></i><span class="us" data-rt="${i}"></span></div>`}).join("");$("fl").textContent=F.length?F.length+" photo"+(F.length>1?"s":"")+" added · minimum "+need()+", up to "+MAX:"No photos added yet · minimum "+need()+", up to "+MAX;price()};
+ /* upload progress: photos start uploading as soon as they are picked, so checkout has nothing left to wait for */
+ const paintUp=()=>{const L=$("upl"),th=$("th");if(!L||!window.toaUp)return;
+  if(th)th.querySelectorAll(".th").forEach(d=>{const f=F[+d.dataset.i];if(!f)return;const st=toaUp.get(f)||toaUp.start(f),pc=st.status=="done"?100:f.size?Math.min(99,Math.round(st.loaded/f.size*100)):0,u=d.querySelector(".us");d.dataset.s=st.status;d.querySelector(".ub b").style.width=pc+"%";u.textContent=st.status=="done"?"✓":st.status=="error"?"Retry":"";u.title=st.status=="error"?st.error:""});
+  const fs=uno?[U1,U2].filter(Boolean):F;if(!fs.length){L.hidden=true;return}
+  const r=toaUp.summary(fs);L.hidden=false;L.dataset.s=r.state;
+  L.textContent=r.state=="done"?"✓ "+(r.n==1?"Photo":"All "+r.n+" photos")+" uploaded and ready":r.state=="error"?"Some files did not upload. Tap Retry on the file, or add to cart and we will try again at checkout.":"Uploading "+r.n+" file"+(r.n>1?"s":"")+" in the background · "+r.pct+"%. You can add to cart and keep shopping."};
+ window.__bPaint=paintUp;if(!window.__bUpL){window.__bUpL=1;addEventListener("toa:up",()=>window.__bPaint&&window.__bPaint())}
  if($("bth"))$("bth").onclick=e=>{const b=e.target.closest("button[data-g]");if(!b)return;const m=$("bmain"),u=imgsAll[+b.dataset.g];m.removeAttribute("srcset");delete m.dataset.f;m.dataset.o=u;m.src=tu(u,600);$("bth").querySelectorAll("button").forEach(x=>x.style.borderColor=x==b?"#ff6a00":"transparent")};
  if($("px"))$("px").onclick=()=>dg.close();
- if(uno){const pick=(id,nm,tag,set)=>{$(id).onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(!/\.pdf$/i.test(f.name)||(f.type&&f.type!="application/pdf"))return toast("Unsupported file. Choose a PDF document.");if(f.size>52428800)return toast("That PDF is over 50 MB. Choose a smaller file.");set(new File([f],tag+"_"+f.name.replace(/[^\w.\-]/g,"_"),{type:"application/pdf"}));$(nm).textContent=f.name;price()}};pick("u1","u1n","DESIGNS_FRONT_BACK",f=>U1=f);pick("u2","u2n","PACKAGING",f=>U2=f)}
+ if(uno){const pick=(id,nm,tag,set)=>{$(id).onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(!/\.pdf$/i.test(f.name)||(f.type&&f.type!="application/pdf"))return toast("Unsupported file. Choose a PDF document.");if(f.size>52428800)return toast("That PDF is over 50 MB. Choose a smaller file.");const nf=new File([f],tag+"_"+f.name.replace(/[^\w.\-]/g,"_"),{type:"application/pdf"});set(nf);if(window.toaUp)toaUp.start(nf);$(nm).textContent=f.name;price()}};pick("u1","u1n","DESIGNS_FRONT_BACK",f=>{const o=U1;U1=f;if(o&&window.toaUp)toaUp.drop(o)});pick("u2","u2n","PACKAGING",f=>{const o=U2;U2=f;if(o&&window.toaUp)toaUp.drop(o)})}
  $("opts").onclick=e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;vi=+b.dataset.vi;box.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x==b));price()};
  $("pq").oninput=price;
- if(!uno)$("pf").onchange=e=>{const a=[...e.target.files];let skipped=0,tooLarge=0;for(const f of a){if(F.length>=MAX){toast("Maximum "+MAX+" photos. Remove a photo before adding another.");break}const ext=f.name.split(".").pop().toLowerCase(),mime={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",pdf:"application/pdf"}[ext];if(!mime||(f.type&&f.type!==mime)){skipped++;continue}if(f.size>52428800){tooLarge++;continue}if(F.some(x=>x.name==f.name&&x.size==f.size))continue;F.push(f)}if(skipped)toast(skipped+" unsupported file(s) skipped. Accepted formats: JPG, JPEG, PNG, WebP and PDF.");if(tooLarge)toast(tooLarge+" file(s) exceeded the 50 MB limit and were skipped.");e.target.value="";thumbs()};
- if(!uno)$("th").onclick=e=>{const r=e.target.dataset.rm;if(r!=null){const f=F.splice(+r,1)[0];if(f&&f.u)URL.revokeObjectURL(f.u);thumbs()}};
+ if(!uno)$("pf").onchange=e=>{const a=[...e.target.files];let skipped=0,tooLarge=0;for(const f of a){if(F.length>=MAX){toast("Maximum "+MAX+" photos. Remove a photo before adding another.");break}const ext=f.name.split(".").pop().toLowerCase(),mime={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",pdf:"application/pdf"}[ext];if(!mime||(f.type&&f.type!==mime)){skipped++;continue}if(f.size>52428800){tooLarge++;continue}if(F.some(x=>x.name==f.name&&x.size==f.size))continue;F.push(f);if(window.toaUp)toaUp.start(f)}if(skipped)toast(skipped+" unsupported file(s) skipped. Accepted formats: JPG, JPEG, PNG, WebP and PDF.");if(tooLarge)toast(tooLarge+" file(s) exceeded the 50 MB limit and were skipped.");e.target.value="";thumbs()};
+ if(!uno)$("th").onclick=e=>{const r=e.target.dataset.rm,t=e.target.dataset.rt;if(t!=null&&window.toaUp){const f=F[+t];if(f)toaUp.retry(f);return}if(r!=null){const f=F.splice(+r,1)[0];if(f&&f.u)URL.revokeObjectURL(f.u);if(f&&window.toaUp)toaUp.drop(f);thumbs()}};
  $("pa").onclick=()=>{const v=cur.v[vi],q=qty();if(!v||q>v.s)return toast("Only "+(v?v.s:0)+" in stock");if(uno){if(!U1||!U2)return toast("Please add both PDFs: your card designs and the packaging");F=[U1,U2]}else if(F.length<need())return toast("Please upload at least "+need()+" design"+(need()>1?"s":"")+" for this product");let fq=null,qt=q;if(!uno){fq=F.map(()=>1);qt=Math.max(q,F.length);for(let n=0;n<qt-F.length;n++)fq[n%F.length]++;if(qt>v.s)return toast("Only "+v.s+" in stock")}C.push({pid:cur.id,vi,q:qt,fq,files:F.map(f=>f.name),raw:[...F],fileKeys:[],note:$("pn").value.trim()});cartBtn();if(asPage){toast("Added to cart");openCart()}else{dg.close();toast("Added to cart")}};
  price();if(!asPage)dg.showModal()}
 const sub=()=>C.reduce((a,i)=>{const p=S.P.find(x=>x.id==i.pid);return a+(p?p.v[i.vi].p*i.q:0)},0);
@@ -778,8 +790,9 @@ document.addEventListener("DOMContentLoaded",init,{once:true});
 <script src="animations.js?v=20261130b" defer></script>
 <script src="polish.js?v=20261201b" defer></script>
 <script src="trust.js?v=20261201b" defer></script>
-<script src="cart.js?v=20261202c" defer></script>
-<script src="checkout.js?v=20261201j" defer></script>
+<script src="upload.js?v=20261202a" defer></script>
+<script src="cart.js?v=20261202d" defer></script>
+<script src="checkout.js?v=20261202a" defer></script>
 <script src="recovery.js?v=20261130b" defer></script>
 <script src="Header.js?v=20261130b" defer></script>
 <script src="search.js?v=20261201g" defer></script>

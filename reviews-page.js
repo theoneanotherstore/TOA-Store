@@ -6,11 +6,13 @@
  var E=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
  var stars=function(n){n=Math.max(0,Math.min(5,+n||0));return"★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n)};
  var H={apikey:KEY,Authorization:"Bearer "+KEY};
- var ALL=[],filter="all",from=0,ended=false,busy=false,withPhotoCol=true;
+ var ALL=[],filter="all",from=0,ended=false,busy=false,photoMode=0,photoFields=["photo_urls,photo_url","photo_urls","photo_url",""];
 
  function ago(d){if(!d)return"";var n=Math.floor((Date.now()-new Date(d))/864e5);return n<1?"Today":n<2?"Yesterday":n<30?n+" days ago":n<365?Math.floor(n/30)+" mo ago":Math.floor(n/365)+" yr ago"}
- function photosOf(x){var a=x.photo_urls;if(typeof a=="string"){try{a=JSON.parse(a)}catch(e){a=[a]}}return Array.isArray(a)?a.filter(Boolean):[]}
- function api(q){return fetch(URL_+"/rest/v1/"+q,{headers:H}).then(function(r){if(!r.ok)return Promise.reject(r.status);return r.json()})}
+ function photoSrc(value,bucket){var p=String(value||"").trim();if(!p)return"";if(/^https?:\/\//i.test(p))return p;if(/^[a-z][a-z0-9+.-]*:/i.test(p))return"";return URL_+"/storage/v1/object/public/"+bucket+"/"+p.split("/").map(encodeURIComponent).join("/")}
+ function photosOf(x){var a=x.photo_urls;if(typeof a=="string"){try{a=JSON.parse(a)}catch(e){a=[a]}}var out=Array.isArray(a)?a.map(function(p){return photoSrc(p,"review-photos")}).filter(Boolean):[],p=photoSrc(x.photo_url,"product-images");if(p&&out.indexOf(p)<0)out.unshift(p);return out}
+ function api(q){return fetch(URL_+"/rest/v1/"+q,{headers:H}).then(function(r){return r.json().then(function(data){if(!r.ok){var e=new Error(data.message||("Request failed ("+r.status+")"));e.code=data.code;e.status=r.status;throw e}return data})})}
+ function missingPhotoColumn(e){var m=e&&e.message||"";return/photo_urls?/i.test(m)&&(/column|schema cache|does not exist|not found/i.test(m)||e.code=="42703"||e.code=="PGRST204")}
 
  function card(x,i){
   var ph=photosOf(x),nm=E(x.name||"Customer"),ini=E((x.name||"C").trim().charAt(0).toUpperCase());
@@ -27,9 +29,9 @@
   $("rvp-more").hidden=ended}
 
  function fetchPage(){
-  var sel=withPhotoCol?"name,rating,body,photo_urls,created_at":"name,rating,body,created_at";
+  var cols=photoFields[photoMode],sel="name,rating,body,"+(cols?cols+",":"")+"created_at";
   return api("reviews?select="+sel+"&approved=eq.true&order=id.desc&limit="+PAGE+"&offset="+from).catch(function(e){
-   if(withPhotoCol&&from==0){withPhotoCol=false;return fetchPage()}throw e})}
+   if(photoMode<photoFields.length-1&&missingPhotoColumn(e)){photoMode++;return fetchPage()}throw e})}
 
  function load(){
   if(busy||ended)return;busy=true;var b=$("rvp-more");b.disabled=true;

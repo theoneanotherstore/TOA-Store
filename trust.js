@@ -59,7 +59,8 @@
  /* ---- Review feed: continuously sliding cards, with a photo viewer ---- */
  var RV=[];
  function ago(d){if(!d)return"";var n=Math.floor((Date.now()-new Date(d))/864e5);return n<1?"Today":n<2?"Yesterday":n<30?n+" days ago":n<365?Math.floor(n/30)+" mo ago":Math.floor(n/365)+" yr ago"}
- function photosOf(x){var a=x.photo_urls;if(typeof a=="string"){try{a=JSON.parse(a)}catch(e){a=[a]}}return Array.isArray(a)?a.filter(Boolean):[]}
+ function reviewPhotoSrc(value,bucket){var p=String(value||"").trim();if(!p)return"";if(/^https?:\/\//i.test(p))return p;if(/^[a-z][a-z0-9+.-]*:/i.test(p))return"";var s=db();return s?s.storage.from(bucket).getPublicUrl(p).data.publicUrl:""}
+ function photosOf(x){var a=x.photo_urls;if(typeof a=="string"){try{a=JSON.parse(a)}catch(e){a=[a]}}var out=Array.isArray(a)?a.map(function(p){return reviewPhotoSrc(p,"review-photos")}).filter(Boolean):[],p=reviewPhotoSrc(x.photo_url,"product-images");if(p&&out.indexOf(p)<0)out.unshift(p);return out}
  function card(x,i,clone){var ph=photosOf(x),nm=E(x.name||"Customer"),ini=E((x.name||"C").trim().charAt(0).toUpperCase());
   return'<article class="rv-card'+(ph.length?" rv-has-photo":"")+'" '+(clone?'aria-hidden="true"':"")+'>'+(ph.length?'<button type="button" class="rv-ph" data-i="'+i+'" data-k="0" '+(clone?'tabindex="-1"':"")+' aria-label="View customer photos"><img src="'+E(ph[0])+'" alt="" loading="lazy" decoding="async" draggable="false">'+(ph.length>1?'<span class="rv-more">+'+(ph.length-1)+'</span>':"")+'</button>':"")+
   '<div class="rv-bd"><span class="t5-st" aria-label="'+x.rating+' out of 5">'+stars(x.rating)+'</span><p>'+E(x.body)+'</p></div><footer><span class="rv-av">'+ini+'</span><span><b>'+nm+'</b><small>'+(ago(x.created_at)||"Customer")+'</small></span></footer></article>'}
@@ -75,12 +76,14 @@
   lb._p=ph;lb._k=k||0;lb._n=RV[i].name||"";lb.hidden=false;show()}
  if($("t5-rg")){$("t5-rg").addEventListener("click",function(e){var b=e.target.closest(".rv-ph");if(b)lightbox(+b.dataset.i,+b.dataset.k)});$("t5-rg").addEventListener("error",function(e){var b=e.target.closest&&e.target.closest(".rv-ph");if(b)b.remove()},true)}
  function loadReviews(){var s=db();if(!s)return;
-  var done=function(r){var L=r.error?[]:(r.data||[]);RV=L;$("t5-none").hidden=L.length>0;
+  var done=function(r){if(r.error){var m=$("t5-none");m.hidden=false;m.textContent="We could not load reviews right now. Please refresh in a moment.";return}var L=r.data||[];RV=L;$("t5-none").hidden=L.length>0;
    if(L.length){var avg=L.reduce(function(a,x){return a+x.rating},0)/L.length;
     $("t5-avg").innerHTML='<b>'+avg.toFixed(1)+'</b><span class="t5-st">'+stars(Math.round(avg))+'</span><span class="mut">'+L.length+(L.length==1?" review":" reviews")+'</span>'}
    drawFeed(L)};
-  s.from("reviews").select("name,rating,body,photo_urls,created_at").eq("approved",true).order("id",{ascending:false}).limit(24).then(function(r){
-   if(r.error)return s.from("reviews").select("name,rating,body,created_at").eq("approved",true).order("id",{ascending:false}).limit(24).then(done);done(r)},function(){})}
+  var photoCols=["photo_urls,photo_url","photo_urls","photo_url",""];
+  function missingPhotoColumn(e){var m=e&&e.message||"";return/photo_urls?/i.test(m)&&(/column|schema cache|does not exist|not found/i.test(m)||e.code=="42703"||e.code=="PGRST204")}
+  function request(i){var cols=photoCols[i],sel="name,rating,body,"+(cols?cols+",":"")+"created_at";s.from("reviews").select(sel).eq("approved",true).order("id",{ascending:false}).limit(24).then(function(r){if(r.error&&i<photoCols.length-1&&missingPhotoColumn(r.error))return request(i+1);done(r)},function(e){done({error:e})})}
+  request(0)}
 
  /* ---- Instagram gallery (rows in the gallery table) ---- */
  function shuffle(list){var a=list.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}

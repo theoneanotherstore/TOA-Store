@@ -1,5 +1,5 @@
 /* Reviews: sliding feed, photo upload form, photo viewer. Load AFTER polish.css. */
-#reviews{overflow:hidden;background:linear-gradient(90deg,var(--peach) 0%,#fff 18%,#fff 82%,var(--peach) 100%)}
+#reviews{overflow:hidden;border:0;outline:0;box-shadow:none;background:linear-gradient(90deg,var(--peach) 0%,#fff 18%,#fff 82%,var(--peach) 100%)}
 #reviews .hd{margin-bottom:6px}
 .t5-avg{background:#fff;border:1px solid var(--ln);border-radius:999px;padding:8px 16px;box-shadow:0 8px 24px rgba(48,34,22,.05)}
 

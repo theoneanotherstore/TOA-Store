@@ -140,3 +140,17 @@ main.acc{flex:1 0 auto;width:100%;padding:clamp(24px,5vw,56px) var(--gx) 40px;ba
  .ord-f .acts{width:100%}
  .ord-f .acts .ghost{flex:1;justify-content:center}
 }
+
+/* ---------- smooth, curved edges ---------- */
+.acct,.auth{border-radius:24px;overflow:hidden;box-shadow:0 10px 36px rgba(23,18,14,.10)}
+.side .who:first-child{border-top-left-radius:24px}
+.acc .pri{border-radius:14px}
+.acc .ghost{border-radius:12px}
+.fl input,.fl select,.fl.ph{border-radius:14px}
+.fl input:focus,.fl select:focus{outline-offset:0}
+.side .mi,.side .who{border-radius:0}
+.side .mi.on{border-radius:0}
+.ord,.ord-sk{border-radius:18px}
+.flash{border-radius:14px}
+.acc table{border-collapse:separate;border-spacing:0;border-radius:16px;overflow:hidden}
+.acc input[type=text],.acc input[type=tel],.acc input[type=email],.acc textarea{border-radius:14px}

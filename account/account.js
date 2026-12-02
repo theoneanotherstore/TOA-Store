@@ -189,13 +189,14 @@
       '<form id="f" novalidate><label class="fl"><span class="lb">Name*</span><input id="n" autocomplete="name" maxlength="100" value="' + E(nameOf()) + '" required></label>' +
       '<label class="fl"><span class="lb">Mobile no.</span><input type="tel" value="+91 ' + E(phoneOf()) + '" readonly aria-label="Mobile number (verified on WhatsApp)"></label>' +
       '<h2 class="sec-h">Delivery address</h2>' + addrFields(addrOf()) +
-      '<label class="ck"><input type="checkbox" id="mk"><span>Send me offers on WhatsApp (optional). Reply STOP any time to stop.</span></label>' +
+      '<label class="ck"><input type="checkbox" id="mk" required><span>I agree to receive offers on WhatsApp. Reply STOP any time to stop.</span></label>' +
       '<div id="m" class="er" role="alert"></div><button class="pri" id="go" type="submit">Save and continue</button></form></div></section>';
     $("n").focus();
     $("f").onsubmit = function (ev) {
       ev.preventDefault();
       var nn = $("n").value.trim();
       if (nn.length < 2) return msg("m", "Enter your name.");
+      if (!$("mk").checked) { $("mk").focus(); return msg("m", "Please agree to receive offers on WhatsApp to continue."); }
       var a = readAddr(true); if (a.error) return msg("m", a.error);
       var mk = $("mk").checked, go = $("go"); go.disabled = true; msg("m", "");
       saveAll(nn, a.addr).then(function (er) {

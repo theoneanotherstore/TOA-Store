@@ -81,7 +81,7 @@ header nav{margin-left:auto;display:flex;gap:6px;align-items:center}
 #shopgrid{padding-top:24px}
 .pc[hidden]{display:none}.vmore{white-space:nowrap;flex:none}.vmore[hidden]{display:none}.hmsec{padding:44px 5vw 8px}.hmsec[hidden]{display:none}.hmsec .hd{margin-bottom:22px}
 .hmsec.hmvid{padding:0;margin:56px 0 0}@media(min-width:701px){.hm-stage.ar{height:auto;min-height:340px;aspect-ratio:var(--ar);max-height:min(78svh,760px)}.hm-stage.ar .hm-s img,.hm-stage.ar .hm-s video{object-fit:cover}}
-.hm-stage.hm-vstage{height:auto!important;min-height:0!important;max-height:calc(100svh - 120px)!important;aspect-ratio:var(--vr,16/9);background:#000}.hm-vstage .hm-s,.hm-vstage .hm-s video,.hm-vstage .hm-s img{max-height:calc(100svh - 120px)}@media(max-width:700px){.hm-stage.hm-vstage{max-height:70svh!important}.hm-vstage .hm-s,.hm-vstage .hm-s video,.hm-vstage .hm-s img{max-height:70svh}}.hm-vstage::after{display:none}.hm-vstage .hm-s video,.hm-vstage .hm-s img{object-fit:contain;image-rendering:auto}.hm-snd{position:absolute;z-index:2;left:max(16px,2.5vw);bottom:16px;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:#17120e8c;color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px)}.hm-snd:hover{background:#17120eb3;transform:none}.hm-snd svg{width:22px;height:22px}
+/* Video section is exactly the banner size: full width, same height as #hmstage (kept in sync by JS via --bh), media fills it like the banner does */.hm-stage.hm-vstage{width:100%;height:var(--bh,clamp(340px,62svh,600px))!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;background:#000}.hm-vstage .hm-s,.hm-vstage .hm-s video,.hm-vstage .hm-s img{max-height:none}.hm-vstage::after{display:none}.hm-vstage .hm-s::before{display:none}.hm-vstage .hm-s video,.hm-vstage .hm-s img{object-fit:cover;image-rendering:auto}.hm-snd{position:absolute;z-index:2;left:max(16px,2.5vw);bottom:16px;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:#17120e8c;color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px)}.hm-snd:hover{background:#17120eb3;transform:none}.hm-snd svg{width:22px;height:22px}
 @media(max-width:700px){.hmsec{padding:32px 5vw 4px}.hmsec.hmvid{padding:0;margin-top:40px}}   /* products start straight away, no "The shop" heading */
 /* Header: every category is a link (wraps to a second row when there are many) */
 #nav{flex:1 1 auto;min-width:0}
@@ -208,7 +208,7 @@ dialog::backdrop{background:#17120e8c;backdrop-filter:blur(4px)}
 .th[data-s=done] .ub{display:none}.th .us{position:absolute;left:4px;bottom:6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#17120ecc;color:#fff;font-size:11px;line-height:20px;text-align:center}
 .th .us:empty{display:none}.th[data-s=done] .us{background:#1f8a4c}.th[data-s=error] .us{background:#c23a1e;cursor:pointer}
 .upl{margin:8px 0 0;font-size:13.5px;line-height:1.4;color:var(--mut)}.upl[data-s=done]{color:#1f8a4c;font-weight:600}.upl[data-s=error]{color:#c23a1e}
-.th button{position:absolute;right:3px;top:3px;width:22px;height:22px;padding:0;border-radius:50%;background:#17120ecc;color:#fff;border:0;font-size:13.5px;line-height:1}
+.th button{position:absolute;right:6px;top:6px;left:auto;bottom:auto;width:28px;height:28px;min-width:28px;min-height:28px;max-width:28px;max-height:28px;aspect-ratio:1/1;flex:none;box-sizing:border-box;padding:0;margin:0;border-radius:50%;background:#17120ecc;color:#fff;border:0;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .buy{display:flex;gap:10px;margin-top:12px}.buy input{width:84px}.buy .pri{flex:1}
 .sm2{margin-top:8px;font-size:12.5px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
@@ -341,9 +341,9 @@ button,.btn,select,input:not([type=checkbox]){min-height:44px}
 summary{min-height:44px;align-items:center}
 .chip{min-height:40px}
 .pc .wl,.th button,.gt button,.dwx{min-height:0}
-.th button{width:30px;height:30px;font-size:15.5px}
+.th button{width:28px;height:28px;min-width:28px;min-height:28px;font-size:16px}
 .qs button{min-width:46px}
-.ci button[data-r]{min-width:44px;min-height:44px}
+.ci button[data-r]{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border-radius:50%;aspect-ratio:1/1;flex:none;display:inline-flex;align-items:center;justify-content:center;line-height:1}
 .x{width:44px;height:44px}
 }
 @keyframes sheet{from{transform:translateY(60px);opacity:0}}
@@ -416,6 +416,9 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 <link rel="stylesheet" href="search.css?v=20261201g">
 <link rel="stylesheet" href="polish.css?v=20261202a">
 <style id="dark-panels">
+/* Photo remove buttons: always a true circle */
+.thumbs .th>button[data-rm]{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;max-width:28px!important;max-height:28px!important;aspect-ratio:1/1!important;padding:0!important;border-radius:50%!important;display:flex!important;align-items:center;justify-content:center;line-height:1;transform:none}
+.thumbs .th>button[data-rm]:active{transform:scale(.92)}
 #t5-wr{text-transform:uppercase!important;font-weight:700!important;letter-spacing:.04em}
 /* One size for every section / category title */
 section h2,.hmsec h2,.catsec-hd h3,.shop-custom__head h3,#shopgrid .hd h2,#thanks h2,#how h2,#faq h2,#policies h2{font-size:18px!important;line-height:1.15!important;letter-spacing:.04em!important}
@@ -580,6 +583,7 @@ function homeSecs(){
    const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,al=esc(v.caption||"theoneanother");
    $("hm-vid-b").innerHTML=isV?`<div class="hm-s on"><video src="${esc(u)}" muted loop playsinline ${calm?"controls":"autoplay"} preload="auto" aria-label="${al}"></video></div>${calm?"":`<button type="button" class="hm-snd" id="hm-snd" aria-label="Turn sound on" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6" id="hm-snd-x"/></svg></button>`}`:`<div class="hm-s on" style="--bgi:url(&quot;${esc(u)}&quot;)"><img src="${esc(u)}" alt="${al}" loading="lazy"></div>`;
    const vd=$("hm-vid-b").querySelector("video"),sb_=$("hm-snd"),st=$("hm-vid-b"),fitAR=(w,h)=>{if(w>0&&h>0){st.style.setProperty("--vr",(w/h).toFixed(4));st.classList.toggle("port",w/h<1)}},im=st.querySelector("img");
+   {const hs=$("hmstage"),sync=()=>{const h=hs?Math.round(hs.getBoundingClientRect().height):0;if(h>0)st.style.setProperty("--bh",h+"px")};sync();if(hs&&window.ResizeObserver)new ResizeObserver(sync).observe(hs);addEventListener("resize",sync)}
    if(vd){vd.readyState>=1?fitAR(vd.videoWidth,vd.videoHeight):vd.addEventListener("loadedmetadata",()=>fitAR(vd.videoWidth,vd.videoHeight),{once:true})}
    else if(im){im.complete&&im.naturalWidth?fitAR(im.naturalWidth,im.naturalHeight):im.addEventListener("load",()=>fitAR(im.naturalWidth,im.naturalHeight),{once:true})}
    if(vd&&sb_){sb_.onclick=()=>{vd.muted=!vd.muted;sb_.setAttribute("aria-pressed",String(!vd.muted));sb_.setAttribute("aria-label",vd.muted?"Turn sound on":"Turn sound off");$("hm-snd-x").style.display=vd.muted?"":"none";if(!vd.muted)vd.play().catch(()=>{})}}
@@ -707,7 +711,7 @@ ${uno?`<span class="lb">1. Card designs PDF</span><label class="drop" for="u1">$
 const sub=()=>C.reduce((a,i)=>{const p=S.P.find(x=>x.id==i.pid);return a+(p?p.v[i.vi].p*i.q:0)},0);
 function openCart(){cleanup();dg.className="";if(!C.length){dg.innerHTML='<h3 style="font:700 21.5px Roboto,sans-serif">Your cart</h3><p class="mut" style="margin:10px 0 16px">Your cart is empty.</p><button id="px">Close</button>';$("px").onclick=()=>dg.close();return dg.showModal()}
 const t=sub(),amt=(t+(1+Math.floor(Math.random()*99))/100).toFixed(2);
-dg.innerHTML=`<h3 style="font:700 23.5px Roboto,sans-serif;margin-bottom:6px">Your cart</h3>${C.map((i,k)=>{const p=S.P.find(x=>x.id==i.pid);return`<div class="ci"><span>${esc(p.name)} · ${esc(p.v[i.vi].n)} × ${i.q}${p.cu?`<br><span class="mut">${i.files.length} photo(s)${i.note?" · "+esc(i.note):""}</span>`:""}</span><span>${inr(p.v[i.vi].p*i.q)} <button data-r="${k}" style="padding:2px 10px" aria-label="Remove">×</button></span></div>`}).join("")}<p style="margin:12px 0"><b>Total ${inr(t)}</b> <span class="mut">(minimum order ${inr(S.set.min)})</span></p>
+dg.innerHTML=`<h3 style="font:700 23.5px Roboto,sans-serif;margin-bottom:6px">Your cart</h3>${C.map((i,k)=>{const p=S.P.find(x=>x.id==i.pid);return`<div class="ci"><span>${esc(p.name)} · ${esc(p.v[i.vi].n)} × ${i.q}${p.cu?`<br><span class="mut">${i.files.length} photo(s)${i.note?" · "+esc(i.note):""}</span>`:""}</span><span>${inr(p.v[i.vi].p*i.q)} <button data-r="${k}" aria-label="Remove">×</button></span></div>`}).join("")}<p style="margin:12px 0"><b>Total ${inr(t)}</b> <span class="mut">(minimum order ${inr(S.set.min)})</span></p>
 <form class="f" id="co"><input id="cn" placeholder="Full name" required><input id="cp" type="tel" placeholder="10-digit Indian mobile number" required pattern="(\+91|91|0)?[6-9][0-9]{9}" maxlength="16"><textarea id="ca" rows="3" placeholder="Full delivery address with pincode" required></textarea>
 <div class="ci" style="flex-direction:column;background:var(--peach);border:0;border-radius:16px;padding:14px"><b>Pay by UPI (direct to us)</b><span class="mut">Pay exactly <b style="color:var(--o2)">₹${amt}</b> to <b>${esc(S.set.upi)}</b>. The extra paise help us match your payment.</span><span class="cta"><a class="btn" href="upi://pay?pa=${encodeURIComponent(S.set.upi)}&pn=theoneanother&am=${amt}&cu=INR">Open UPI app</a></span></div>
 <input id="cu" placeholder="UPI transaction ID (UTR)" required pattern="[A-Za-z0-9]{8,30}"><label class="mut"><input type="checkbox" id="cg" required style="width:auto"> I understand custom products are non-refundable and non-returnable.</label><p class="mut">We save your name, phone and address while you check out so we can help if something goes wrong.</p><button class="pri" style="font-size:15px">Place order</button><button type="button" id="px">Keep shopping</button></form>`;

@@ -11,7 +11,8 @@
  .hm-dots{bottom:8px}
  .hm-actions{position:static;flex-wrap:nowrap;gap:10px;padding:16px 5vw 4px}
  .hmhero .hm-actions a.btn{flex:1 1 0;min-width:0;min-height:48px;padding:0 12px;font-size:14px;white-space:nowrap}
- .hmhero .hm-actions a.btn:first-child{background:#ff6a00;color:#fff;box-shadow:none}
+ .hmhero .hm-actions a.btn:first-child{background:linear-gradient(135deg,#ffa35c 0%,#ff6a00 55%,#e85a00 100%);color:#fff;box-shadow:0 6px 16px rgba(255,106,0,.3)}
+ .hmhero .hm-actions a.btn:first-child:active{background:linear-gradient(135deg,#ff6a00,#c2500a);transform:scale(.97)}
  .hmhero .hm-actions a.btn:last-child{background:transparent;color:#211b17;border:1.5px solid #211b17;box-shadow:none}
 }
 

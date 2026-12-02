@@ -335,7 +335,7 @@ dialog{width:calc(100vw - 20px);padding:16px;border-radius:20px}
 .fg{grid-template-columns:1fr}
 footer{padding:44px 5vw 28px}}
 /* Section 7: skip rendering work for below-the-fold sections */
-#how,#faq,#policies,footer{content-visibility:auto;contain-intrinsic-size:auto 560px}
+#how,#faq,#policies,footer.ft{content-visibility:auto;contain-intrinsic-size:auto 560px}
 /* Section 6: mobile responsiveness */
 html{-webkit-text-size-adjust:100%;overflow-x:clip}
 html.lock,html:has(dialog[open]){overflow:hidden}
@@ -507,7 +507,7 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 <link rel="stylesheet" href="footer.css?v=20261201j">
 <link rel="stylesheet" href="headings.css?v=20261201f">
 <link rel="stylesheet" href="search.css?v=20261201g">
-<link rel="stylesheet" href="polish.css?v=20261203a">
+<link rel="stylesheet" href="polish.css?v=20261203b">
 <link rel="stylesheet" href="Reviews.css?v=20261203b">
 <style id="dark-panels">
 /* Top running band: identical on laptop and phone (black bar, faded ends blending into the orange gradient). Inline + !important so a cached older polish.css can never turn it orange on phones. */

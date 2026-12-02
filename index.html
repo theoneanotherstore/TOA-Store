@@ -492,7 +492,7 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 <link rel="stylesheet" href="footer.css?v=20261201j">
 <link rel="stylesheet" href="headings.css?v=20261201f">
 <link rel="stylesheet" href="search.css?v=20261201g">
-<link rel="stylesheet" href="polish.css?v=20261202b">
+<link rel="stylesheet" href="polish.css?v=20261202c">
 <style id="dark-panels">
 /* Top running band: identical on laptop and phone (black bar, faded ends blending into the orange gradient). Inline + !important so a cached older polish.css can never turn it orange on phones. */
 html body .band{background:linear-gradient(90deg,rgba(33,27,23,0) 0,#211b17 7%,#211b17 93%,rgba(33,27,23,0) 100%),linear-gradient(135deg,#ff8a1f,#ff5a00)!important;color:#f3e9df!important;-webkit-mask-image:none!important;mask-image:none!important}
@@ -602,7 +602,8 @@ function band(){
 }
 function cartBtn(){$("cartBtn").innerHTML=ic("bag")+" "+C.reduce((a,i)=>a+i.q,0)}
 /* Every customizable product (UNO included) uses the photo/PDF upload builder, so none can reach checkout without files. */const isSeparateUno=()=>false,customProducts=()=>S.P.filter(p=>p.cu&&!isSeparateUno(p));
-const secs=()=>{const cu=customProducts();return[...S.C,{id:null,name:"More"}].map(c=>({id:c.id,name:c.name,l:S.P.filter(p=>((p.cat||null)===c.id&&(!p.cu||isSeparateUno(p)))||(c.name.toLowerCase()=="customizations"&&cu.includes(p)))})).filter(x=>x.l.length)};
+const tagLine=t=>t?`<p class="cat-tag">${esc(t)}</p>`:"";
+const secs=()=>{const cu=customProducts();return[...S.C,{id:null,name:"More"}].map(c=>({id:c.id,name:c.name,tag:c.tagline||"",l:S.P.filter(p=>((p.cat||null)===c.id&&(!p.cu||isSeparateUno(p)))||(c.name.toLowerCase()=="customizations"&&cu.includes(p)))})).filter(x=>x.l.length)};
 function hero(){const box=$("hmbg");if(CQ!=null||PQ!=null||WQ!=null||!box||box.dataset.ready||!sb)return;box.dataset.ready="1";
  sb.from("home_content").select("media_path,media_type,caption").eq("active",true).order("position").order("id").limit(12).then(r=>{
   const L=r.error?[]:(r.data||[]);if(!L.length)return;
@@ -637,7 +638,7 @@ function searchSuggestions(found,q){const ids=new Set(found.map(p=>p.id)),r=[],a
  [...S.P].sort((a,b)=>b.id-a.id).forEach(add);
  const l=r.slice(0,8);return l.length?`<section class="catsec" aria-label="Suggested posters" style="margin-top:36px"><div class="catsec-hd"><h3>You may also like</h3></div><div class="grid">${l.map(card).join("")}</div></section>`:""}
 function cards(keepAll){const f={new:(a,b)=>b.id-a.id,low:(a,b)=>minP(a)-minP(b),high:(a,b)=>minP(b)-minP(a),name:(a,b)=>a.name.localeCompare(b.name)}[($("sort")||{}).value]||((a,b)=>b.id-a.id),
- G=secs().map(x=>({k:catKey(x.id),name:x.name,l:[...x.l].sort(f)}));
+ G=secs().map(x=>({k:catKey(x.id),name:x.name,tag:x.tag,l:[...x.l].sort(f)}));
  const LIM=matchMedia("(max-width:700px)").matches?4:8;
  if(SQ!=null){const found=productsForQuery(SQ);document.title="Search: "+SQ+" | theoneanother";
   $("grid").innerHTML=`<a class="backlink" href="index.html#shopgrid">← All products</a><section class="catsec" aria-label="Search results"><div class="catsec-hd"><h3>Results for “${esc(SQ)}”</h3><span class="mut">${found.length} product${found.length==1?"":"s"}</span></div><div class="grid">${found.map(card).join("")||'<p class="mut">No products match this search. Try a product name, category, or hashtag.</p>'}</div></section>${searchSuggestions(found,SQ)}`;
@@ -645,9 +646,9 @@ function cards(keepAll){const f={new:(a,b)=>b.id-a.id,low:(a,b)=>minP(a)-minP(b)
  else if(CQ!=null&&CQ[0]=="~")listPage(CQ.slice(1));
  else if(CQ!=null){const g=G.find(x=>x.k==CQ);
   if(g)document.title=g.name.replace("✦ ","")+" | theoneanother";
-  $("grid").innerHTML=`<a class="backlink" href="index.html#shopgrid">← All categories</a>`+(g?`<section class="catsec" id="${catId(g.k)}" aria-label="${esc(g.name)}"><div class="catsec-hd"><h3>${esc(g.name)}</h3></div><div class="grid">${g.l.map(card).join("")}</div></section>`:`<p class="mut" style="margin-top:20px">This category was not found.</p>`)}
+  $("grid").innerHTML=`<a class="backlink" href="index.html#shopgrid">← All categories</a>`+(g?`<section class="catsec" id="${catId(g.k)}" aria-label="${esc(g.name)}"><div class="catsec-hd"><div class="hd-t"><h3>${esc(g.name)}</h3>${tagLine(g.tag)}</div></div><div class="grid">${g.l.map(card).join("")}</div></section>`:`<p class="mut" style="margin-top:20px">This category was not found.</p>`)}
  else{
-  $("grid").innerHTML=G.length?G.map(x=>`<section class="catsec" id="${catId(x.k)}" aria-label="${esc(x.name)}"><div class="catsec-hd"><h3>${esc(x.name)}</h3><a class="btn vmore" href="index.html?cat=${encodeURIComponent(x.k)}" hidden>View more <span aria-hidden="true">→</span><span class="sr"> ${esc(x.name)} products</span></a></div><div class="grid one">${x.l.map(card).join("")}</div></section>`).join(""):`<p class="mut">Ready-made products are coming soon.</p>`}
+  $("grid").innerHTML=G.length?G.map(x=>`<section class="catsec" id="${catId(x.k)}" aria-label="${esc(x.name)}"><div class="catsec-hd"><div class="hd-t"><h3>${esc(x.name)}</h3>${tagLine(x.tag)}</div><a class="btn vmore" href="index.html?cat=${encodeURIComponent(x.k)}" hidden>View more <span aria-hidden="true">→</span><span class="sr"> ${esc(x.name)} products</span></a></div><div class="grid one">${x.l.map(card).join("")}</div></section>`).join(""):`<p class="mut">Ready-made products are coming soon.</p>`}
  fitRows();if(keepAll)document.querySelectorAll("#grid .pc").forEach(c=>c.classList.add("in"));reveal()}
 function setCat(k,scroll){k=String(k);if(k!="all"){location.href="index.html?cat="+encodeURIComponent(catKey(k));return}if(CQ!=null){location.href=k=="all"?"index.html#shopgrid":"index.html?cat="+encodeURIComponent(catKey(k));return}const el=$(k=="all"?"shopgrid":catId(k));if(!el)return;if(scroll)el.scrollIntoView({behavior:"smooth"})}
 /* Home sections between the banner and the product list: New launches, Fan favourites, video.

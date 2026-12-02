@@ -80,7 +80,7 @@ async function sendText(to: string, text: string) {
   return res;
 }
 
-// Browser -> { customer:{name,email,phone,address}, items:[{variant_id,qty,note,photos}], coupon_code? }  ->  { order_id, amount }
+// Browser -> { customer:{name,email?,phone,address}, items:[{variant_id,qty,note,photos}], coupon_code? }  ->  { order_id, amount }
 // The price is always worked out HERE from the variants table. Nothing the browser says about money is trusted.
 
 
@@ -93,7 +93,7 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     const c = body?.customer ?? {};
-    const customer = { name: String(c.name ?? "").trim().slice(0, 100), email: "", phone: String(c.phone ?? "").trim().slice(0, 30), address: String(c.address ?? "").slice(0, 600) };
+    const customer = { name: String(c.name ?? "").trim().slice(0, 100), email: validEmail(c.email) ? String(c.email).trim() : "", phone: String(c.phone ?? "").trim().slice(0, 30), address: String(c.address ?? "").slice(0, 600) };
     if (customer.name.length < 2 || !validPhone(customer.phone)) return reply(req, { error: "Please check your name and phone number." }, 400);
 
     if (!/\d/.test(customer.address.split(/[,\n]/)[0] ?? "")) return reply(req, { error: "Please enter your door / flat number in the address." }, 400);

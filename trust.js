@@ -16,8 +16,8 @@
 
  /* 3. Reviews and Instagram gallery (before the FAQ) */
  if(faq)faq.insertAdjacentHTML("beforebegin",
-  '<section class="t5s" id="reviews"><div class="hd"><div><h2>Straight from our customers</h2></div><div class="t5-avg" id="t5-avg"></div></div><div class="t5-rg" id="t5-rg"></div><p class="t5-empty" id="t5-none" hidden>No reviews yet. Bought something from us? Be the first to share how it went.</p><p style="margin-top:22px"><button type="button" id="t5-wr">Drop your review</button></p>'+
-  '<form class="t5-form" id="t5-form" hidden><input id="t5-n" placeholder="Your name" maxlength="60" required><div class="t5-pick" id="t5-pick" role="radiogroup" aria-label="Rating"></div><textarea id="t5-b" rows="3" maxlength="600" placeholder="How was your order?" required minlength="5"></textarea><button class="pri" style="font-size:13.5px">Send review</button><p class="mut">Reviews appear on the site after we approve them.</p></form><p class="t5-ok" id="t5-thx" hidden>Thank you! Your review will show up once we approve it.</p></section>'+
+  '<section class="t5s" id="reviews"><div class="hd"><div><h2>Straight from our customers</h2></div><div class="t5-avg" id="t5-avg"></div></div><div class="rv-feed" id="t5-rg" aria-label="Customer reviews"></div><p class="t5-empty" id="t5-none" hidden>No reviews yet. Bought something from us? Be the first to share how it went.</p><p style="margin-top:22px"><button type="button" id="t5-wr">Drop your review</button></p>'+
+  '<form class="t5-form" id="t5-form" hidden><input id="t5-n" placeholder="Your name" maxlength="60" required><div class="t5-pick" id="t5-pick" role="radiogroup" aria-label="Rating"></div><textarea id="t5-b" rows="3" maxlength="600" placeholder="How was your order?" required minlength="5"></textarea><div class="rv-thumbs" id="rv-thumbs" hidden></div><input type="file" id="rv-file" accept="image/*" multiple hidden><div class="rv-actions"><button type="button" class="rv-btn rv-up" id="rv-up"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.8"/><path d="M4 17l5-4.5 3.5 3 3-2.5L20 17"/></svg><span id="rv-uplbl">Upload photos</span></button><button class="rv-btn rv-send pri" id="rv-send">Send review</button></div><p class="mut">Up to 4 photos. Reviews appear on the site after we approve them.</p></form><p class="t5-ok" id="t5-thx" hidden>Thank you! Your review will show up once we approve it.</p></section>'+
   '<section class="t5s t5-social" id="t5-social"><div class="t5-social__panel t5-social__instagram" id="t5-insta" hidden><a class="t5-social__panel-link" href="'+IG+'" target="_blank" rel="noopener noreferrer" aria-label="Visit our Instagram page"></a><div class="hd"><div><span class="eyebrow">Instagram</span><h2>Straight from the feed</h2></div><a class="t5-social__profile" href="'+IG+'" target="_blank" rel="noopener noreferrer">Follow @theoneanother.in</a></div><div class="t5-carousel" id="t5-ig-carousel" role="region" aria-label="Instagram photo feed" hidden></div></div>'+
   '<div class="t5-social__panel t5-social__facebook"><a class="t5-social__panel-link" href="'+FB+'" target="_blank" rel="noopener noreferrer" aria-label="Visit our Facebook page"></a><div class="hd"><div><span class="eyebrow">Facebook</span><h2>Straight from the feed</h2></div><a class="t5-social__profile" href="'+FB+'" target="_blank" rel="noopener noreferrer">Follow on Facebook</a></div><div class="t5-carousel" id="t5-fb-carousel" role="region" aria-label="Facebook photo feed" hidden></div></div></section>');
 
@@ -38,22 +38,55 @@
  drawPick();
  if(pick)pick.onclick=function(e){var b=e.target.closest("[data-r]");if(b){rate=+b.dataset.r;drawPick()}};
  if($("t5-wr"))$("t5-wr").onclick=function(){var f=$("t5-form");f.hidden=!f.hidden;if(!f.hidden)$("t5-n").focus()};
- if($("t5-form"))$("t5-form").onsubmit=function(e){e.preventDefault();var s=db();if(!s)return say("Store is not connected yet");var btn=e.target.querySelector(".pri");btn.disabled=true;
-  s.from("reviews").insert({name:$("t5-n").value.trim(),rating:rate,body:$("t5-b").value.trim()}).then(function(r){btn.disabled=false;
-   if(r.error)return say("Could not send your review. Please try again.");
-   e.target.reset();e.target.hidden=true;rate=5;drawPick();$("t5-thx").hidden=false},function(){btn.disabled=false;say("Could not send your review. Please try again.")})};
+ /* ---- Review photos: pick, shrink in the browser, upload on send ---- */
+ var RP=[],MAXP=4,rvf=$("rv-file"),rvt=$("rv-thumbs");
+ function drawThumbs(){if(!rvt)return;rvt.hidden=!RP.length;rvt.innerHTML=RP.map(function(x,i){return'<div class="rv-th"><img src="'+x.url+'" alt="Photo '+(i+1)+'"><button type="button" data-rm="'+i+'" aria-label="Remove photo">×</button></div>'}).join("");
+  var l=$("rv-uplbl");if(l)l.textContent=RP.length?"Add more ("+RP.length+"/"+MAXP+")":"Upload photos"}
+ function clearThumbs(){RP.forEach(function(x){URL.revokeObjectURL(x.url)});RP=[];drawThumbs()}
+ if($("rv-up"))$("rv-up").onclick=function(){if(RP.length>=MAXP)return say("You can add up to "+MAXP+" photos");rvf.click()};
+ if(rvf)rvf.onchange=function(){Array.prototype.forEach.call(rvf.files,function(f){if(RP.length>=MAXP)return;if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name))return;RP.push({file:f,url:URL.createObjectURL(f)})});rvf.value="";drawThumbs()};
+ if(rvt)rvt.onclick=function(e){var b=e.target.closest("[data-rm]");if(!b)return;var x=RP.splice(+b.dataset.rm,1)[0];if(x)URL.revokeObjectURL(x.url);drawThumbs()};
+ function shrink(f){return new Promise(function(ok){if(!/^image\/(jpeg|png|webp)$/.test(f.type)){return ok(f)}var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){URL.revokeObjectURL(u);var m=1400,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){ok(b?new File([b],f.name.replace(/\.\w+$/,"")+".jpg",{type:"image/jpeg"}):f)},"image/jpeg",.82)};im.onerror=function(){URL.revokeObjectURL(u);ok(f)};im.src=u})}
+ function uploadPhotos(s){return Promise.all(RP.map(function(x){return shrink(x.file).then(function(f){if(f.size>8*1048576)throw new Error("big");var path="uploads/"+(crypto.randomUUID?crypto.randomUUID():Date.now()+Math.random().toString(36).slice(2))+"/"+f.name.replace(/[^\w.\-]/g,"_");
+   return s.storage.from("review-photos").upload(path,f,{contentType:f.type||"image/jpeg",cacheControl:"31536000"}).then(function(r){if(r.error)throw r.error;return{path:path,url:s.storage.from("review-photos").getPublicUrl(path).data.publicUrl}})})}))}
+ if($("t5-form"))$("t5-form").onsubmit=function(e){e.preventDefault();var s=db();if(!s)return say("Store is not connected yet");var btn=$("rv-send"),up=$("rv-up");btn.disabled=up.disabled=true;btn.textContent=RP.length?"Uploading…":"Sending…";
+  var done=function(){btn.disabled=up.disabled=false;btn.textContent="Send review"};
+  (RP.length?uploadPhotos(s):Promise.resolve([])).then(function(ph){
+   var row={name:$("t5-n").value.trim(),rating:rate,body:$("t5-b").value.trim()};if(ph.length)row.photo_urls=ph.map(function(x){return x.url});
+   return s.from("reviews").insert(row).then(function(r){if(r.error){if(ph.length)s.storage.from("review-photos").remove(ph.map(function(x){return x.path}));throw r.error}})}).then(function(){
+   done();e.target.reset();clearThumbs();e.target.hidden=true;rate=5;drawPick();$("t5-thx").hidden=false},function(){done();say("Could not send your review. Please try again.")})};
+
+ /* ---- Review feed: continuously sliding cards, with a photo viewer ---- */
+ var RV=[];
+ function ago(d){if(!d)return"";var n=Math.floor((Date.now()-new Date(d))/864e5);return n<1?"Today":n<2?"Yesterday":n<30?n+" days ago":n<365?Math.floor(n/30)+" mo ago":Math.floor(n/365)+" yr ago"}
+ function photosOf(x){var a=x.photo_urls;if(typeof a=="string"){try{a=JSON.parse(a)}catch(e){a=[a]}}return Array.isArray(a)?a.filter(Boolean):[]}
+ function card(x,i,clone){var ph=photosOf(x),nm=E(x.name||"Customer"),ini=E((x.name||"C").trim().charAt(0).toUpperCase());
+  return'<article class="rv-card" '+(clone?'aria-hidden="true"':"")+'>'+(ph.length?'<button type="button" class="rv-ph" data-i="'+i+'" data-k="0" '+(clone?'tabindex="-1"':"")+' aria-label="View customer photos"><img src="'+E(ph[0])+'" alt="" loading="lazy" decoding="async" draggable="false">'+(ph.length>1?'<span class="rv-more">+'+(ph.length-1)+'</span>':"")+'</button>':"")+
+  '<div class="rv-bd"><span class="t5-st" aria-label="'+x.rating+' out of 5">'+stars(x.rating)+'</span><p>'+E(x.body)+'</p></div><footer><span class="rv-av">'+ini+'</span><span><b>'+nm+'</b><small>'+(ago(x.created_at)||"Customer")+'</small></span></footer></article>'}
+ function row(list,rev,dur){var base=list.map(function(x,i){return{x:x,i:i}}),rep=base;while(rep.length<6&&base.length)rep=rep.concat(base);
+  var g=function(c){return'<div class="rv-group">'+rep.map(function(o){return card(o.x,o.i,c)}).join("")+'</div>'};
+  return'<div class="rv-row'+(rev?" rv-rev":"")+'" style="--rv-dur:'+Math.max(30,rep.length*7+dur)+'s"><div class="rv-track">'+g(false)+g(true)+'</div></div>'}
+ function drawFeed(L){var el=$("t5-rg");if(!el)return;if(!L.length){el.innerHTML="";return}
+  el.innerHTML=row(L,false,0)+(L.length>=5?row(L.slice().reverse(),true,6):"");keepRunning()}
+ var lb;function lightbox(i,k){var ph=photosOf(RV[i]);if(!ph.length)return;if(!lb){lb=document.createElement("div");lb.className="rv-lb";lb.hidden=true;lb.innerHTML='<button type="button" class="rv-lbx" aria-label="Close">×</button><button type="button" class="rv-lbn rv-lbp" aria-label="Previous">‹</button><img alt="Customer photo"><button type="button" class="rv-lbn rv-lbf" aria-label="Next">›</button><p></p>';document.body.appendChild(lb);
+   lb.onclick=function(e){if(e.target===lb||e.target.classList.contains("rv-lbx"))lb.hidden=true;else if(e.target.closest(".rv-lbn")){lb._k=(lb._k+(e.target.classList.contains("rv-lbf")?1:-1)+lb._p.length)%lb._p.length;show()}};
+   document.addEventListener("keydown",function(e){if(lb.hidden)return;if(e.key=="Escape")lb.hidden=true;if(e.key=="ArrowRight")lb.querySelector(".rv-lbf").click();if(e.key=="ArrowLeft")lb.querySelector(".rv-lbp").click()})}
+  function show(){lb.querySelector("img").src=lb._p[lb._k];lb.querySelector("p").textContent=lb._n+(lb._p.length>1?"  ·  "+(lb._k+1)+"/"+lb._p.length:"");lb.querySelectorAll(".rv-lbn").forEach(function(b){b.hidden=lb._p.length<2})}
+  lb._p=ph;lb._k=k||0;lb._n=RV[i].name||"";lb.hidden=false;show()}
+ if($("t5-rg"))$("t5-rg").addEventListener("click",function(e){var b=e.target.closest(".rv-ph");if(b)lightbox(+b.dataset.i,+b.dataset.k)});
  function loadReviews(){var s=db();if(!s)return;
-  s.from("reviews").select("name,rating,body").eq("approved",true).order("id",{ascending:false}).limit(12).then(function(r){
-   var L=r.error?[]:(r.data||[]);$("t5-none").hidden=L.length>0;
+  var done=function(r){var L=r.error?[]:(r.data||[]);RV=L;$("t5-none").hidden=L.length>0;
    if(L.length){var avg=L.reduce(function(a,x){return a+x.rating},0)/L.length;
     $("t5-avg").innerHTML='<b>'+avg.toFixed(1)+'</b><span class="t5-st">'+stars(Math.round(avg))+'</span><span class="mut">'+L.length+(L.length==1?" review":" reviews")+'</span>'}
-   $("t5-rg").innerHTML=L.map(function(x){return'<article class="t5-rc"><span class="t5-st" aria-label="'+x.rating+' out of 5">'+stars(x.rating)+'</span><p>'+E(x.body)+'</p><small>— '+E(x.name)+'</small></article>'}).join("")},function(){})}
+   drawFeed(L)};
+  s.from("reviews").select("name,rating,body,photo_urls,created_at").eq("approved",true).order("id",{ascending:false}).limit(24).then(function(r){
+   if(r.error)return s.from("reviews").select("name,rating,body,created_at").eq("approved",true).order("id",{ascending:false}).limit(24).then(done);done(r)},function(){})}
 
  /* ---- Instagram gallery (rows in the gallery table) ---- */
  function shuffle(list){var a=list.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
  function galleryTrack(items,url,platform,clone){return items.map(function(x){var alt=E(x.caption||"theoneanother on "+platform);return'<a class="t5-carousel__item" href="'+url+'" target="_blank" rel="noopener noreferrer" aria-label="View '+alt+' on '+platform+'" '+(clone?'tabindex="-1" aria-hidden="true"':"")+'><img src="'+E(x.src)+'" alt="'+(clone?"":alt)+'" decoding="async" draggable="false"></a>'}).join("")}
  /* iOS Safari can freeze a CSS animation after a touch or scroll; nudge the feeds to keep running (never pauses them) */
- var kr=0;function nudge(){document.querySelectorAll(".t5-carousel__track").forEach(function(t){try{(t.getAnimations?t.getAnimations():[]).forEach(function(a){if(a.playState!=="running")a.play()})}catch(e){}})}
+ var kr=0;function nudge(){document.querySelectorAll(".t5-carousel__track,.rv-track").forEach(function(t){try{(t.getAnimations?t.getAnimations():[]).forEach(function(a){if(a.playState!=="running")a.play()})}catch(e){}})}
  function keepRunning(){if(kr)return;kr=1;["touchend","touchcancel","scroll","pageshow","focus","visibilitychange","orientationchange"].forEach(function(ev){addEventListener(ev,function(){nudge();setTimeout(nudge,250)},{passive:true})});setInterval(nudge,4000)}
  function renderFeed(id,items,url,platform){var el=$(id);if(!items.length){el.hidden=true;return}var first=galleryTrack(items,url,platform,false),second=galleryTrack(items,url,platform,true);el.innerHTML='<div class="t5-carousel__track"><div class="t5-carousel__group">'+first+'</div><div class="t5-carousel__group" aria-hidden="true">'+second+'</div></div>';el.hidden=false;keepRunning()}
  function loadGallery(){var s=db();if(!s)return;

@@ -174,7 +174,7 @@ h2{font:700 clamp(29px,4.14vw,48.5px)/1.08 Roboto,sans-serif;letter-spacing:-.01
 .bst span{font-size:13px;color:#d9cfc6}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
 .pc{background:#fff;border:1px solid var(--ln);border-radius:20px;padding:12px;display:grid;gap:10px;align-content:start;transition:transform .3s,box-shadow .3s,opacity .6s;opacity:0;translate:0 20px}
-.pc.in{opacity:1;translate:0 0}
+.pc.in{opacity:1;translate:0 0}.wl-pc{opacity:1;translate:0 0}
 .pc:hover{transform:translateY(-5px);box-shadow:0 22px 44px #17120e14}
 .pc h3{font-size:15px;font-weight:500;padding:0 4px}
 .pc .row{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:13.5px;padding:0 4px}
@@ -507,7 +507,7 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 <link rel="stylesheet" href="footer.css?v=20261201j">
 <link rel="stylesheet" href="headings.css?v=20261201f">
 <link rel="stylesheet" href="search.css?v=20261201g">
-<link rel="stylesheet" href="polish.css?v=20261202c">
+<link rel="stylesheet" href="polish.css?v=20261202d">
 <style id="dark-panels">
 /* Top running band: identical on laptop and phone (black bar, faded ends blending into the orange gradient). Inline + !important so a cached older polish.css can never turn it orange on phones. */
 html body .band{background:linear-gradient(90deg,rgba(33,27,23,0) 0,#211b17 7%,#211b17 93%,rgba(33,27,23,0) 100%),linear-gradient(135deg,#ff8a1f,#ff5a00)!important;color:#f3e9df!important;-webkit-mask-image:none!important;mask-image:none!important}
@@ -884,7 +884,7 @@ function drawNav(){}
 /* ---------- Wishlist page: its own page, with Add to cart and a size picker ---------- */
 const wlSave=ids=>{try{localStorage.setItem("toa-wl",JSON.stringify(ids))}catch(e){toast("Wishlist could not be updated in this browser.");return false}V.wl=ids;return true};
 const wlCard=p=>{const o=out(p),cu=p.cu&&!isSeparateUno(p),href="index.html?product="+encodeURIComponent(p.id),lbl=o?"Out of stock":cu?"Customise":p.v.length>1?"Select size":"Add to cart";
- return`<article class="pc wl-pc"><div class="pw"><a class="pc-link" href="${href}" aria-label="View ${esc(p.name)}">${art(p)}</a><button type="button" class="wl on" data-wr="${p.id}" aria-pressed="true" aria-label="Remove from wishlist: ${esc(p.name)}">✦</button></div><a class="pc-name" href="${href}"><h3>${esc(p.name)}</h3></a><div class="row"><span>From <b>${from(p)}</b></span>${o?'<span class="tag out">Out of stock</span>':'<span class="tag">In stock</span>'}</div><button type="button" class="${o?"":"blk"}" data-wa="${p.id}" ${o?"disabled":""}>${lbl}</button></article>`};
+ return`<article class="pc wl-pc in"><div class="pw"><a class="pc-link" href="${href}" aria-label="View ${esc(p.name)}">${art(p)}</a><button type="button" class="wl on" data-wr="${p.id}" aria-pressed="true" aria-label="Remove from wishlist: ${esc(p.name)}">✦</button></div><a class="pc-name" href="${href}"><h3>${esc(p.name)}</h3></a><div class="row"><span>From <b>${from(p)}</b></span>${o?'<span class="tag out">Out of stock</span>':'<span class="tag">In stock</span>'}</div><button type="button" class="${o?"":"blk"}" data-wa="${p.id}" ${o?"disabled":""}>${lbl}</button></article>`};
 function addVariant(p,vi){const v=p.v[vi];if(!v||v.s<=0)return toast("Sorry, that size is out of stock");const q=Math.max(1,v.m||1),have=C.filter(i=>i.pid==p.id&&i.vi==vi).reduce((a,i)=>a+i.q,0);if(have+q>v.s)return toast("Only "+v.s+" in stock");C.push({pid:p.id,vi,q,files:[],raw:[],fileKeys:[],note:""});cartBtn()}
 let vsEl=null,vsOv=null;
 function closeSheet(){if(!vsEl)return;vsEl.classList.remove("open");vsOv.classList.remove("show");vsEl.inert=true;const o=vsOv;setTimeout(()=>{if(!vsEl.classList.contains("open"))o.hidden=true},300)}

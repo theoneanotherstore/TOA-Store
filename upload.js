@@ -1,3 +1,26 @@
+/* Shared file rules (window.toaFiles): every common image format plus PDF is accepted, by MIME type OR file extension
+   (browsers often report an empty/odd type for WebP, HEIC, TIFF, etc., so the type is never required to match the extension). */
+(function(){
+ const IMG="jpg,jpeg,jpe,jfif,pjpeg,pjp,png,apng,webp,gif,bmp,dib,tif,tiff,heic,heif,hif,avif,svg,ico,cur,jxl,jp2,j2k,jpx,psd,raw,dng,cr2,cr3,nef,arw,orf,rw2,raf,srw,pef".split(","),
+  TYPE={jpg:"image/jpeg",jpeg:"image/jpeg",jpe:"image/jpeg",jfif:"image/jpeg",pjpeg:"image/jpeg",pjp:"image/jpeg",png:"image/png",apng:"image/apng",webp:"image/webp",gif:"image/gif",bmp:"image/bmp",dib:"image/bmp",tif:"image/tiff",tiff:"image/tiff",heic:"image/heic",heif:"image/heif",hif:"image/heif",avif:"image/avif",svg:"image/svg+xml",ico:"image/x-icon",cur:"image/x-icon",jxl:"image/jxl",jp2:"image/jp2",j2k:"image/jp2",jpx:"image/jpx",psd:"image/vnd.adobe.photoshop",pdf:"application/pdf"},
+  ext=f=>{const m=/\.([^.\/\\]+)$/.exec(f.name||"");return m?m[1].toLowerCase():""},
+  isPdf=f=>ext(f)=="pdf"||f.type=="application/pdf",
+  isImg=f=>/^image\//i.test(f.type||"")||IMG.indexOf(ext(f))>-1,
+  ok=f=>isPdf(f)||isImg(f),
+  /* give the file a proper MIME type when the browser left it blank (keeps name, size and date identical) */
+  norm=f=>{if(f.type)return f;const t=TYPE[ext(f)];if(!t)return f;try{return new File([f],f.name,{type:t,lastModified:f.lastModified})}catch(e){return f}};
+ window.toaFiles={ext,isPdf,isImg,ok,norm,
+  accept:"image/*,application/pdf,."+IMG.concat("pdf").join(",."),
+  label:"JPG, PNG, WebP, HEIC, GIF, AVIF, TIFF, BMP and other image formats, or PDF",
+  /* make an element a drop target for files dragged from the computer's file explorer */
+  drop(el,cb){if(!el)return;let n=0;const on=v=>el.classList.toggle("over",v),has=e=>e.dataTransfer&&[].indexOf.call(e.dataTransfer.types||[],"Files")>-1;
+   el.addEventListener("dragenter",e=>{if(!has(e))return;e.preventDefault();n++;on(true)});
+   el.addEventListener("dragover",e=>{if(!has(e))return;e.preventDefault();e.dataTransfer.dropEffect="copy";on(true)});
+   el.addEventListener("dragleave",e=>{if(!has(e))return;n=Math.max(0,n-1);if(!n)on(false)});
+   el.addEventListener("drop",e=>{if(!has(e))return;e.preventDefault();e.stopPropagation();n=0;on(false);const l=[...e.dataTransfer.files];if(l.length)cb(l)})}};
+ /* a file dropped just outside a drop zone must not make the browser open it and leave the page */
+ ["dragover","drop"].forEach(t=>addEventListener(t,e=>{if(e.dataTransfer&&[].indexOf.call(e.dataTransfer.types||[],"Files")>-1)e.preventDefault()}));
+})();
 /* Background photo uploads. Loaded with defer, before cart.js.
    Photos start uploading to the order-photos bucket the moment the customer picks them on the product page,
    so by the time they reach checkout there is nothing left to wait for. Checkout, the cart and the product page

@@ -32,7 +32,7 @@ body.wa-hide #waFloat{opacity:0;pointer-events:none;transform:translateY(16px)}
  .intro{padding:22px 5vw 0}
  .hmsec{padding:24px 5vw 4px}
  section#how.shop-custom,section#thanks.brand,section#policies{padding:26px 16px!important}
- #how,#faq,#policies,#reviews,footer{contain-intrinsic-size:auto 360px}
+ #how,#faq,#policies,footer{contain-intrinsic-size:auto 360px}
 }
 
 /* ===== 4. "How it works": one swipeable row of step cards on phones (instead of cramped 2-up) ===== */

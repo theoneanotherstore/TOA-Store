@@ -14,7 +14,7 @@
 
  function card(x,i,clone){
   var ph=photosOf(x),nm=E(x.name||"Customer"),ini=E((x.name||"C").trim().charAt(0).toUpperCase());
-  return'<article class="rvp-card">'+(ph.length?'<button type="button" class="rvp-ph" data-i="'+i+'" '+(clone?'tabindex="-1"':'')+' aria-label="View photos from '+nm+'"><img src="'+E(ph[0])+'" alt="Photo from '+nm+'" loading="lazy" decoding="async" draggable="false">'+(ph.length>1?'<span class="rvp-n">+'+(ph.length-1)+'</span>':"")+'</button>':"")+
+  return'<article class="rvp-card'+(ph.length?" rvp-has-photo":"")+'">'+(ph.length?'<button type="button" class="rvp-ph" data-i="'+i+'" '+(clone?'tabindex="-1"':'')+' aria-label="View photos from '+nm+'"><img src="'+E(ph[0])+'" alt="Photo from '+nm+'" loading="lazy" decoding="async" draggable="false">'+(ph.length>1?'<span class="rvp-n">+'+(ph.length-1)+'</span>':"")+'</button>':"")+
   '<div class="rvp-bd"><span class="rvp-st" aria-label="'+(+x.rating||0)+' out of 5">'+stars(x.rating)+'</span><p>'+E(x.body)+'</p></div>'+
   '<footer><span class="rvp-av">'+ini+'</span><span><b>'+nm+'</b><small>'+(ago(x.created_at)||"Customer")+'</small></span></footer></article>'}
 

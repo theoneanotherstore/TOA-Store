@@ -335,7 +335,7 @@ dialog{width:calc(100vw - 20px);padding:16px;border-radius:20px}
 .fg{grid-template-columns:1fr}
 footer{padding:44px 5vw 28px}}
 /* Section 7: skip rendering work for below-the-fold sections */
-#how,#faq,#policies,#reviews,footer{content-visibility:auto;contain-intrinsic-size:auto 560px}
+#how,#faq,#policies,footer{content-visibility:auto;contain-intrinsic-size:auto 560px}
 /* Section 6: mobile responsiveness */
 html{-webkit-text-size-adjust:100%;overflow-x:clip}
 html.lock,html:has(dialog[open]){overflow:hidden}
@@ -421,7 +421,7 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 @media(max-width:700px){#intro h1{font-size:clamp(19px,6.1vw,30px)}}
 </style>
 <link rel="stylesheet" href="animations.css?v=20261130b">
-<link rel="stylesheet" href="trust.css?v=20261203a">
+<link rel="stylesheet" href="trust.css?v=20261203b">
 <link rel="stylesheet" href="cart.css?v=20261202e">
 <style id="cart-inline">
 /* Same rules as cart.css, inlined so the cart can never show unstyled if that file is stale or missing */
@@ -507,8 +507,8 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 <link rel="stylesheet" href="footer.css?v=20261201j">
 <link rel="stylesheet" href="headings.css?v=20261201f">
 <link rel="stylesheet" href="search.css?v=20261201g">
-<link rel="stylesheet" href="polish.css?v=20261202d">
-<link rel="stylesheet" href="Reviews.css?v=20261202i">
+<link rel="stylesheet" href="polish.css?v=20261203a">
+<link rel="stylesheet" href="Reviews.css?v=20261203b">
 <style id="dark-panels">
 /* Top running band: identical on laptop and phone (black bar, faded ends blending into the orange gradient). Inline + !important so a cached older polish.css can never turn it orange on phones. */
 html body .band{background:linear-gradient(90deg,rgba(33,27,23,0) 0,#211b17 7%,#211b17 93%,rgba(33,27,23,0) 100%),linear-gradient(135deg,#ff8a1f,#ff5a00)!important;color:#f3e9df!important;-webkit-mask-image:none!important;mask-image:none!important}
@@ -926,7 +926,7 @@ document.addEventListener("DOMContentLoaded",init,{once:true});
 </script>
 <script src="animations.js?v=20261130b" defer></script>
 <script src="polish.js?v=20261201b" defer></script>
-<script src="trust.js?v=20261203a" defer></script>
+<script src="trust.js?v=20261203b" defer></script>
 <script src="upload.js?v=20261202b" defer></script>
 <script src="cart.js?v=20261202g" defer></script>
 <script src="checkout.js?v=20261202c" defer></script>

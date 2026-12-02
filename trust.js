@@ -67,7 +67,7 @@
   var g=function(c){return'<div class="rv-group">'+rep.map(function(o){return card(o.x,o.i,c)}).join("")+'</div>'};
   return'<div class="rv-row'+(rev?" rv-rev":"")+'" style="--rv-dur:'+Math.max(30,rep.length*7+dur)+'s"><div class="rv-track">'+g(false)+g(true)+'</div></div>'}
  function drawFeed(L){var el=$("t5-rg");if(!el)return;if(!L.length){el.innerHTML="";return}
-  el.innerHTML=row(L,false,0)+(L.length>=5?row(L.slice().reverse(),true,6):"");keepRunning()}
+  el.innerHTML=row(L,false,0);keepRunning()}
  var lb;function lightbox(i,k){var ph=photosOf(RV[i]);if(!ph.length)return;if(!lb){lb=document.createElement("div");lb.className="rv-lb";lb.hidden=true;lb.innerHTML='<button type="button" class="rv-lbx" aria-label="Close">×</button><button type="button" class="rv-lbn rv-lbp" aria-label="Previous">‹</button><img alt="Customer photo"><button type="button" class="rv-lbn rv-lbf" aria-label="Next">›</button><p></p>';document.body.appendChild(lb);
    lb.onclick=function(e){if(e.target===lb||e.target.classList.contains("rv-lbx"))lb.hidden=true;else if(e.target.closest(".rv-lbn")){lb._k=(lb._k+(e.target.classList.contains("rv-lbf")?1:-1)+lb._p.length)%lb._p.length;show()}};
    document.addEventListener("keydown",function(e){if(lb.hidden)return;if(e.key=="Escape")lb.hidden=true;if(e.key=="ArrowRight")lb.querySelector(".rv-lbf").click();if(e.key=="ArrowLeft")lb.querySelector(".rv-lbp").click()})}

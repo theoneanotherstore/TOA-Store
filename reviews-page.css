@@ -15,7 +15,7 @@ main.rvp{flex:1 0 auto;width:100%;padding:clamp(28px,5vw,56px) var(--gx) 24px}
 /* Compact horizontal review cards with a continuous photo feed. */
 .rvp-grid{overflow:hidden;position:relative;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .rvp-track{display:flex;width:max-content;will-change:transform;backface-visibility:hidden;animation:rvp-slide var(--rvp-dur,42s) linear infinite}
-.rvp-group{display:flex;flex:none;gap:18px;padding-right:18px;align-items:stretch}
+.rvp-group{display:flex;flex:none;gap:18px;padding-right:18px;align-items:flex-start}
 .rvp-group[aria-hidden="true"]{pointer-events:none}
 .rvp-card{flex:0 0 clamp(256px,28vw,310px);display:flex;flex-direction:column;margin:0;background:#fff;border:1px solid var(--ln);border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(48,34,22,.07);transition:transform .3s,box-shadow .3s}
 .rvp-ph{position:relative;display:block;width:100%;aspect-ratio:4/3;padding:0;border:0;border-radius:0;background:#f6efe8;cursor:zoom-in;overflow:hidden;line-height:0}

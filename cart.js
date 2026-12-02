@@ -24,7 +24,6 @@
    restored.push({pid:p.id,vi:item.vi,q:Math.min(+item.q,v.s),fq:Array.isArray(item.fq)&&item.fq.length==files.length&&item.fq.reduce((a,b)=>a+b,0)==Math.min(+item.q,v.s)?item.fq:null,files,raw,note:item.note||"",fileKeys:Array.isArray(item.fileKeys)?item.fileKeys:[],missingFiles:!!p.cu&&(!files.length||raw.length!==files.length)});
   }
   C.splice(0,C.length,...restored);if(window.toaUp)restored.forEach(i=>(i.raw||[]).forEach(f=>toaUp.start(f)));$("cartBtn").innerHTML=ic("bag")+" "+count();last=count();saveCart();
-  if(restored.some(i=>i.missingFiles))say("Your cart was restored, but some photo files need to be selected again before checkout.");
  }
  window.restoreCart=restoreCart;
  const prod=id=>S.P.find(p=>p.id==id);

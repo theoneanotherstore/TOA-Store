@@ -12,20 +12,24 @@ main.rvp{flex:1 0 auto;width:100%;padding:clamp(28px,5vw,56px) var(--gx) 24px}
 .rvp-tabs button{font:700 13px Roboto,sans-serif;padding:9px 16px;border-radius:999px;border:1.5px solid var(--ln);background:#fff;color:#50473f;cursor:pointer}
 .rvp-tabs button.on{background:#17120e;border-color:#17120e;color:#fff}
 
-/* Masonry: columns keep each photo at its natural shape */
-.rvp-grid{column-count:4;column-gap:18px}
-.rvp-card{break-inside:avoid;display:block;margin:0 0 18px;background:#fff;border:1px solid var(--ln);border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(48,34,22,.07);transition:transform .3s,box-shadow .3s}
-.rvp-ph{position:relative;display:block;width:100%;padding:0;border:0;border-radius:0;background:#f6efe8;cursor:zoom-in;overflow:hidden;line-height:0}
-.rvp-ph img{width:100%;height:auto;display:block;min-height:140px;object-fit:cover;transition:transform .5s}
+/* Compact horizontal review cards with a continuous photo feed. */
+.rvp-grid{overflow:hidden;position:relative;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.rvp-track{display:flex;width:max-content;will-change:transform;backface-visibility:hidden;animation:rvp-slide var(--rvp-dur,42s) linear infinite}
+.rvp-group{display:flex;flex:none;gap:18px;padding-right:18px;align-items:stretch}
+.rvp-group[aria-hidden="true"]{pointer-events:none}
+.rvp-card{flex:0 0 clamp(256px,28vw,310px);display:flex;flex-direction:column;margin:0;background:#fff;border:1px solid var(--ln);border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(48,34,22,.07);transition:transform .3s,box-shadow .3s}
+.rvp-ph{position:relative;display:block;width:100%;aspect-ratio:4/3;padding:0;border:0;border-radius:0;background:#f6efe8;cursor:zoom-in;overflow:hidden;line-height:0}
+.rvp-ph img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .5s}
 .rvp-n{position:absolute;right:10px;bottom:10px;background:rgba(23,18,14,.72);color:#fff;font:700 12px/1 Roboto,sans-serif;padding:6px 10px;border-radius:999px;backdrop-filter:blur(6px)}
-.rvp-bd{display:grid;gap:8px;padding:14px 16px 6px}
+.rvp-bd{display:grid;gap:8px;padding:14px 16px 6px;flex:1;align-content:start}
 .rvp-bd .rvp-st{font-size:14px}
 .rvp-bd p{font-size:13.5px;line-height:1.55;color:var(--ink);overflow-wrap:anywhere}
 .rvp-card footer{display:flex;align-items:center;gap:10px;padding:10px 16px 14px}
 .rvp-card footer b{display:block;font:700 13.5px Roboto,sans-serif}
 .rvp-card footer small{color:var(--mut);font-size:12px}
 .rvp-av{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#ff8a1f,#ff5a00);color:#17120e;font:700 13px Roboto,sans-serif}
-@media(hover:hover) and (pointer:fine){.rvp-card:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(48,34,22,.12)}.rvp-ph:hover img{transform:scale(1.05)}}
+@media(hover:hover) and (pointer:fine){.rvp-card:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(48,34,22,.12)}.rvp-ph:hover img{transform:scale(1.05)}.rvp-grid:hover .rvp-track{animation-play-state:paused}}
+@keyframes rvp-slide{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 .rvp-msg{color:var(--mut);text-align:center;margin:30px 0}
 .rvp-msg[hidden]{display:none}
 .rvp-more{text-align:center;margin:8px 0 0}
@@ -35,9 +39,8 @@ main.rvp{flex:1 0 auto;width:100%;padding:clamp(28px,5vw,56px) var(--gx) 24px}
 .rvp-more button[hidden]{display:none}
 .rvp-back{text-align:center;margin:26px 0 0;font-size:13.5px;color:var(--mut)}
 .rvp-back a{color:var(--o2);text-decoration:underline;text-underline-offset:3px}
-@media(max-width:1100px){.rvp-grid{column-count:3}}
-@media(max-width:760px){.rvp-grid{column-count:2;column-gap:12px}.rvp-card{margin-bottom:12px;border-radius:18px}.rvp-bd{padding:12px 12px 4px}.rvp-card footer{padding:8px 12px 12px}}
-@media(max-width:380px){.rvp-grid{column-count:1}}
+@media(max-width:760px){.rvp-group{gap:12px;padding-right:12px}.rvp-card{flex-basis:clamp(256px,78vw,310px);border-radius:18px}.rvp-bd{padding:12px 12px 4px}.rvp-card footer{padding:8px 12px 12px}}
+@media(prefers-reduced-motion:reduce){.rvp-grid{overflow-x:auto;-webkit-overflow-scrolling:touch;mask-image:none}.rvp-track{animation:none}}
 
 /* Photo viewer */
 .rv-lb{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(23,18,14,.88);padding:24px}

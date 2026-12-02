@@ -12,15 +12,18 @@
  function photosOf(x){var a=x.photo_urls;if(typeof a=="string"){try{a=JSON.parse(a)}catch(e){a=[a]}}return Array.isArray(a)?a.filter(Boolean):[]}
  function api(q){return fetch(URL_+"/rest/v1/"+q,{headers:H}).then(function(r){if(!r.ok)return Promise.reject(r.status);return r.json()})}
 
- function card(x,i){
+ function card(x,i,clone){
   var ph=photosOf(x),nm=E(x.name||"Customer"),ini=E((x.name||"C").trim().charAt(0).toUpperCase());
-  return'<article class="rvp-card">'+(ph.length?'<button type="button" class="rvp-ph" data-i="'+i+'" aria-label="View photos from '+nm+'"><img src="'+E(ph[0])+'" alt="Photo from '+nm+'" loading="lazy" decoding="async" draggable="false">'+(ph.length>1?'<span class="rvp-n">+'+(ph.length-1)+'</span>':"")+'</button>':"")+
+  return'<article class="rvp-card">'+(ph.length?'<button type="button" class="rvp-ph" data-i="'+i+'" '+(clone?'tabindex="-1"':'')+' aria-label="View photos from '+nm+'"><img src="'+E(ph[0])+'" alt="Photo from '+nm+'" loading="lazy" decoding="async" draggable="false">'+(ph.length>1?'<span class="rvp-n">+'+(ph.length-1)+'</span>':"")+'</button>':"")+
   '<div class="rvp-bd"><span class="rvp-st" aria-label="'+(+x.rating||0)+' out of 5">'+stars(x.rating)+'</span><p>'+E(x.body)+'</p></div>'+
   '<footer><span class="rvp-av">'+ini+'</span><span><b>'+nm+'</b><small>'+(ago(x.created_at)||"Customer")+'</small></span></footer></article>'}
 
  function draw(){
   var list=ALL.map(function(x,i){return{x:x,i:i}}).filter(function(o){return filter=="all"||photosOf(o.x).length});
-  $("rvp-grid").innerHTML=list.map(function(o){return card(o.x,o.i)}).join("");
+  var repeated=list.slice();
+  while(repeated.length&&repeated.length<6)repeated=repeated.concat(list);
+  var group=function(clone){return'<div class="rvp-group"'+(clone?' aria-hidden="true"':"")+'>'+repeated.map(function(o){return card(o.x,o.i,clone)}).join("")+'</div>'};
+  $("rvp-grid").innerHTML=repeated.length?'<div class="rvp-track" style="--rvp-dur:'+Math.max(30,repeated.length*7)+'s">'+group(false)+group(true)+'</div>':"";
   var m=$("rvp-msg");
   if(!list.length){m.hidden=false;m.textContent=ALL.length?"No photo reviews yet.":"No reviews yet. Bought something from us? Be the first to share how it went."}else m.hidden=true;
   $("rvp-tabs").hidden=!ALL.length;
@@ -56,7 +59,8 @@
    document.addEventListener("keydown",function(e){if(lb.hidden)return;if(e.key=="Escape")lb.hidden=true;if(e.key=="ArrowRight")lb.querySelector(".rv-lbf").click();if(e.key=="ArrowLeft")lb.querySelector(".rv-lbp").click()})}
   function show(){lb.querySelector("img").src=lb._p[lb._k];lb.querySelector("p").textContent=lb._n+(lb._p.length>1?"  ·  "+(lb._k+1)+"/"+lb._p.length:"");lb.querySelectorAll(".rv-lbn").forEach(function(b){b.hidden=lb._p.length<2})}
   lb._p=ph;lb._k=k||0;lb._n=ALL[i].name||"";lb.hidden=false;show()}
- $("rvp-grid").addEventListener("click",function(e){var b=e.target.closest(".rvp-ph");if(b)open(+b.dataset.i,0)});
+ $("rvp-grid").addEventListener("click",function(e){var b=e.target.closest(".rvp-ph");if(b&&!b.closest('[aria-hidden="true"]'))open(+b.dataset.i,0)});
+ $("rvp-grid").addEventListener("error",function(e){var b=e.target.closest&&e.target.closest(".rvp-ph");if(b)b.remove()},true);
 
  loadAvg();load();
 })();

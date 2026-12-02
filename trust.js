@@ -51,8 +51,11 @@
 
  /* ---- Instagram gallery (rows in the gallery table) ---- */
  function shuffle(list){var a=list.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
- function galleryTrack(items,url,platform,clone){return items.map(function(x){var alt=E(x.caption||"theoneanother on "+platform);return'<a class="t5-carousel__item" href="'+url+'" target="_blank" rel="noopener noreferrer" aria-label="View '+alt+' on '+platform+'" '+(clone?'tabindex="-1" aria-hidden="true"':"")+'><img src="'+E(x.src)+'" alt="'+(clone?"":alt)+'" loading="lazy"></a>'}).join("")}
- function renderFeed(id,items,url,platform){var el=$(id);if(!items.length){el.hidden=true;return}var first=galleryTrack(items,url,platform,false),second=galleryTrack(items,url,platform,true);el.innerHTML='<div class="t5-carousel__track"><div class="t5-carousel__group">'+first+'</div><div class="t5-carousel__group" aria-hidden="true">'+second+'</div></div>';el.hidden=false}
+ function galleryTrack(items,url,platform,clone){return items.map(function(x){var alt=E(x.caption||"theoneanother on "+platform);return'<a class="t5-carousel__item" href="'+url+'" target="_blank" rel="noopener noreferrer" aria-label="View '+alt+' on '+platform+'" '+(clone?'tabindex="-1" aria-hidden="true"':"")+'><img src="'+E(x.src)+'" alt="'+(clone?"":alt)+'" decoding="async" draggable="false"></a>'}).join("")}
+ /* iOS Safari can freeze a CSS animation after a touch or scroll; nudge the feeds to keep running (never pauses them) */
+ var kr=0;function nudge(){document.querySelectorAll(".t5-carousel__track").forEach(function(t){try{(t.getAnimations?t.getAnimations():[]).forEach(function(a){if(a.playState!=="running")a.play()})}catch(e){}})}
+ function keepRunning(){if(kr)return;kr=1;["touchend","touchcancel","scroll","pageshow","focus","visibilitychange","orientationchange"].forEach(function(ev){addEventListener(ev,function(){nudge();setTimeout(nudge,250)},{passive:true})});setInterval(nudge,4000)}
+ function renderFeed(id,items,url,platform){var el=$(id);if(!items.length){el.hidden=true;return}var first=galleryTrack(items,url,platform,false),second=galleryTrack(items,url,platform,true);el.innerHTML='<div class="t5-carousel__track"><div class="t5-carousel__group">'+first+'</div><div class="t5-carousel__group" aria-hidden="true">'+second+'</div></div>';el.hidden=false;keepRunning()}
  function loadGallery(){var s=db();if(!s)return;
   s.from("gallery").select("image,caption").eq("active",true).order("position").order("id").limit(8).then(function(r){
    var L=r.error?[]:(r.data||[]).map(function(x){return{caption:x.caption,src:s.storage.from("product-images").getPublicUrl(x.image).data.publicUrl}});

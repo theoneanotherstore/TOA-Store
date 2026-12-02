@@ -34,7 +34,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://eymxrutbkbtglynynokb.supabase.co" crossorigin>
-<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin>
+<script>
+/* Speed: start the shop data requests right now, in parallel with the Supabase library download, instead of waiting for it. */
+(function(){var U="https://eymxrutbkbtglynynokb.supabase.co",K="sb_publishable_wyqPB_t2uyQjEN_JFDdQLA_vAPUV79U",H={apikey:K,Authorization:"Bearer "+K};
+function g(p){return fetch(U+"/rest/v1/"+p,{headers:H}).then(function(r){return r.ok?r.json():Promise.reject(r.status)})}
+var V="variants(id,name,price,stock",P="products?select=id,name,type,image,category_id,customizable,";
+window.__pre=Promise.all([
+ g(P+V+",min_qty)&order=id").catch(function(){return g(P+V+")&order=id")}),
+ g("categories?select=*&order=position,id"),
+ g("settings?select=*"),
+ g("products?select=id,description,images").catch(function(){return[]}),
+ g("home_sections?select=key,product_ids,media_path,media_type,caption").catch(function(){return null})
+]).then(function(a){return{p:a[0],c:a[1],t:a[2],x:a[3],h:a[4]}});
+window.__pre.catch(function(){})})();
+</script>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,400;1,500;1,700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,400;1,500;1,700&display=swap"></noscript>
 <style>
@@ -553,12 +568,26 @@ const CFG={url:"https://eymxrutbkbtglynynokb.supabase.co",key:"sb_publishable_wy
 const sb=CFG.url.includes("YOUR-")?null:supabase.createClient(CFG.url,CFG.key);
 const CL={poster:["#ffc58f","#ff6a00"],sticker:["#fff0e0","#ff8a1f"],polaroid:["#fde5cf","#f2a65a"],uno:["#ff7a18","#17120e"]};
 let S={set:{band:"",upi:"",min:249},P:[],C:[],tags:{}};
-async function loadData(){if(!sb)throw new Error("Store is not connected yet");const[p,c,t,x]=await Promise.all([sb.from("products").select("id,name,type,image,category_id,customizable,variants(id,name,price,stock,min_qty)").order("id").then(r=>r.error?sb.from("products").select("id,name,type,image,category_id,customizable,variants(id,name,price,stock)").order("id"):r),sb.from("categories").select("*").order("position").order("id"),sb.from("settings").select("*"),sb.from("products").select("id,description,images").then(r=>r,()=>({error:1}))]);if(p.error||c.error||t.error)throw(p.error||c.error||t.error);
- S.C=c.data;const cn=id=>((S.C.find(x=>x.id==id)||{}).name||"").toLowerCase(),shape=n=>n.includes("sticker")?"sticker":n.includes("polaroid")?"polaroid":n.includes("uno")?"uno":"poster";
- S.P=p.data.map(x=>{const sh=x.type&&CL[x.type]?x.type:shape(cn(x.category_id)),cz=!!x.customizable||/customi[sz]/.test(cn(x.category_id));return{id:x.id,name:x.name,cat:x.category_id,cu:cz,t:sh,c:CL[sh],img:x.image?sb.storage.from("product-images").getPublicUrl(x.image).data.publicUrl:"",v:x.variants.sort((a,b)=>a.id-b.id).map(v=>({id:v.id,n:v.name,p:v.price,s:v.stock,m:cz?Math.max(1,v.min_qty||1,sh=="polaroid"?5:sh=="sticker"?10:1):1}))}}).filter(x=>x.v.length);
- const m={};t.data.forEach(r=>m[r.key]=r.value);S.set={band:m.band||"",bf:m.band_from||"",bt:m.band_to||"",upi:m.upi||"",min:+m.min_order||249};try{S.tags=JSON.parse(m.hashtags||"{}")}catch(e){S.tags={}}band();
- /* Optional product detail fields (description, extra images), fetched in parallel above so missing columns never break the shop or slow it down. */
- if(x&&!x.error&&x.data)x.data.forEach(r=>{const p=S.P.find(y=>y.id==r.id);if(p){p.desc=r.description||"";p.imgs=(r.images||[]).map(k=>sb.storage.from("product-images").getPublicUrl(k).data.publicUrl)}});}
+/* Data layer: fetchRaw() gets the raw rows (the early head request is used first), applyRaw() builds the store state, results are cached in this browser so the next visit paints instantly. */
+const RK="toa-raw-v1";
+const readCache=()=>{try{const o=JSON.parse(localStorage.getItem(RK));return o&&o.d&&Array.isArray(o.d.p)&&Array.isArray(o.d.c)&&Array.isArray(o.d.t)?o.d:null}catch(e){return null}};
+const writeCache=d=>{try{localStorage.setItem(RK,JSON.stringify({t:Date.now(),d}))}catch(e){}};
+async function fetchRaw(){
+ const pre=window.__pre;window.__pre=null;
+ if(pre){try{const r=await pre;if(r&&r.p&&r.c&&r.t)return r}catch(e){}}
+ if(!sb)throw new Error("Store is not connected yet");
+ const[p,c,t,x,h]=await Promise.all([sb.from("products").select("id,name,type,image,category_id,customizable,variants(id,name,price,stock,min_qty)").order("id").then(r=>r.error?sb.from("products").select("id,name,type,image,category_id,customizable,variants(id,name,price,stock)").order("id"):r),sb.from("categories").select("*").order("position").order("id"),sb.from("settings").select("*"),sb.from("products").select("id,description,images").then(r=>r,()=>({error:1})),sb.from("home_sections").select("key,product_ids,media_path,media_type,caption").then(r=>r,()=>({error:1}))]);
+ if(p.error||c.error||t.error)throw(p.error||c.error||t.error);
+ return{p:p.data,c:c.data,t:t.data,x:x&&!x.error&&x.data?x.data:[],h:h&&!h.error&&h.data?h.data:null}}
+function applyRaw(d){
+ S.C=d.c;const cn=id=>((S.C.find(x=>x.id==id)||{}).name||"").toLowerCase(),shape=n=>n.includes("sticker")?"sticker":n.includes("polaroid")?"polaroid":n.includes("uno")?"uno":"poster";
+ S.P=d.p.map(x=>{const sh=x.type&&CL[x.type]?x.type:shape(cn(x.category_id)),cz=!!x.customizable||/customi[sz]/.test(cn(x.category_id));return{id:x.id,name:x.name,cat:x.category_id,cu:cz,t:sh,c:CL[sh],img:x.image?sb.storage.from("product-images").getPublicUrl(x.image).data.publicUrl:"",v:x.variants.slice().sort((a,b)=>a.id-b.id).map(v=>({id:v.id,n:v.name,p:v.price,s:v.stock,m:cz?Math.max(1,v.min_qty||1,sh=="polaroid"?5:sh=="sticker"?10:1):1}))}}).filter(x=>x.v.length);
+ const m={};d.t.forEach(r=>m[r.key]=r.value);S.set={band:m.band||"",bf:m.band_from||"",bt:m.band_to||"",upi:m.upi||"",min:+m.min_order||249};try{S.tags=JSON.parse(m.hashtags||"{}")}catch(e){S.tags={}}
+ /* Optional product detail fields (description, extra images) */
+ (d.x||[]).forEach(r=>{const p=S.P.find(y=>y.id==r.id);if(p){p.desc=r.description||"";p.imgs=(r.images||[]).map(k=>sb.storage.from("product-images").getPublicUrl(k).data.publicUrl)}});
+ S.hs=d.h;HS.p=null}
+let lastSig="";
+async function loadData(){const d=await fetchRaw();lastSig=JSON.stringify(d);writeCache(d);applyRaw(d);band()}
 const normSearch=s=>String(s||"").toLowerCase().replace(/[#*]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 const tagsFor=p=>[...(Array.isArray(S.tags[p.id])?S.tags[p.id]:[]),...((p.desc||"").match(/[#*][\w-]+/g)||[]),((S.C.find(c=>c.id==p.cat)||{}).name||"")].map(t=>String(t).replace(/^[#*]+/,"").trim()).filter(Boolean);
 function productsForQuery(query){const terms=normSearch(query).split(/\s+/).filter(Boolean);if(!terms.length)return[];return S.P.filter(p=>{const text=normSearch([p.name,p.desc,p.t,(S.C.find(c=>c.id==p.cat)||{}).name,...tagsFor(p)].join(" "));return terms.every(term=>text.includes(term))})}
@@ -677,7 +706,7 @@ function homeSecs(){
 function homeLists(){
  if(HS.p)return HS.p;
  const pick=ids=>(ids||[]).map(id=>S.P.find(p=>p.id==id)).filter(Boolean);
- return HS.p=Promise.resolve(sb.from("home_sections").select("key,product_ids,media_path,media_type,caption")).then(r=>r,()=>({error:1})).then(r=>{
+ return HS.p=Promise.resolve(S.hs?{data:S.hs}:sb.from("home_sections").select("key,product_ids,media_path,media_type,caption")).then(r=>r,()=>({error:1})).then(r=>{
   const row={};(r.error?[]:r.data||[]).forEach(x=>row[x.key]=x);HS.row=row;
   const nl=pick(row.new_launches&&row.new_launches.product_ids),ff=pick(row.fan_favs&&row.fan_favs.product_ids);
   HS.new=nl.length?nl:shuf([...S.P].sort((a,b)=>b.id-a.id).slice(0,12));
@@ -871,7 +900,27 @@ function wishPage(){document.title="Wishlist – theoneanother";const box=$("pro
   if(t.dataset.wr){if(wlSave(V.wl.filter(x=>String(x)!==t.dataset.wr))){paint();toast("Removed from wishlist")}return}
   if(t.dataset.wa){const p=S.P.find(x=>x.id==t.dataset.wa);if(!p||out(p))return;if(p.cu&&!isSeparateUno(p)){location.href="index.html?product="+encodeURIComponent(p.id);return}if(p.v.length>1)openSheet(p);else addVariant(p,0)}};
  window.addEventListener("storage",()=>{V.wl=LS("toa-wl",[]);paint()});paint()}
-async function init(){band();$("cartBtn").innerHTML=ic("bag")+" "+C.reduce((a,i)=>a+i.q,0);hero();$("grid").innerHTML='<p class="mut">Loading…</p>';try{await loadData();if(typeof window.restoreCart=="function")await window.restoreCart()}catch(e){console.error("Store loading failed",e);const target=(PQ||WQ!=null)?$("productPage"):$("grid");if(PQ||WQ!=null)target.hidden=false;target.innerHTML='<div role="alert"><p class="mut">The store could not load. Check your connection and try again.</p><button type="button" class="pri" id="load-retry">Try again</button></div>';const b=$("load-retry");if(b)b.onclick=init;return}band();drawNav();if(PQ!=null)productPage(PQ);else if(WQ!=null)wishPage();else shop()}
+const paintAll=()=>{band();drawNav();if(PQ!=null)productPage(PQ);else if(WQ!=null)wishPage();else shop()};
+/* Live refresh: the shop re-checks products, prices and stock every REFRESH_MS while the tab is open and whenever you come back to it, and redraws only if something changed. */
+const REFRESH_MS=20000;let rBusy=false,rLast=0;
+async function refresh(force){
+ if(rBusy||!sb||(document.hidden&&!force)||(!force&&Date.now()-rLast<4000))return;rBusy=true;
+ try{const d=await fetchRaw(),sig=JSON.stringify(d);rLast=Date.now();if(sig===lastSig)return;lastSig=sig;writeCache(d);applyRaw(d);
+  if(PQ==null&&WQ==null&&!dg.open&&!dr.classList.contains("open")){band();cards(true);homeSecs();ldp()}}
+ catch(e){}finally{rBusy=false}}
+function startRefresh(){setInterval(()=>refresh(),REFRESH_MS);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh(true)});
+ addEventListener("focus",()=>refresh());addEventListener("online",()=>refresh(true));addEventListener("pageshow",e=>{if(e.persisted)refresh(true)})}
+async function init(){band();$("cartBtn").innerHTML=ic("bag")+" "+C.reduce((a,i)=>a+i.q,0);hero();
+ const cached=readCache();let painted=false;
+ if(cached){try{applyRaw(cached);lastSig=JSON.stringify(cached);paintAll();painted=true}catch(e){painted=false}}
+ if(!painted)$("grid").innerHTML='<p class="mut">Loading…</p>';
+ try{const d=await fetchRaw(),sig=JSON.stringify(d);rLast=Date.now();
+  if(!painted||sig!==lastSig){lastSig=sig;writeCache(d);applyRaw(d);if(!painted||(PQ==null&&WQ==null))paintAll()}
+  if(typeof window.restoreCart=="function")await window.restoreCart()}
+ catch(e){console.error("Store loading failed",e);if(painted){if(typeof window.restoreCart=="function")try{await window.restoreCart()}catch(x){}startRefresh();return}
+  const target=(PQ||WQ!=null)?$("productPage"):$("grid");if(PQ||WQ!=null)target.hidden=false;target.innerHTML='<div role="alert"><p class="mut">The store could not load. Check your connection and try again.</p><button type="button" class="pri" id="load-retry">Try again</button></div>';const b=$("load-retry");if(b)b.onclick=init;return}
+ startRefresh()}
 document.addEventListener("DOMContentLoaded",init,{once:true});
 </script>
 <script src="animations.js?v=20261130b" defer></script>

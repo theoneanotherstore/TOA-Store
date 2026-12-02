@@ -80,3 +80,8 @@ html .band{
  background:linear-gradient(90deg,rgba(33,27,23,0) 0,#211b17 7%,#211b17 93%,rgba(33,27,23,0) 100%),linear-gradient(135deg,#ff8a1f,#ff5a00);
  color:#f3e9df;-webkit-mask-image:none;mask-image:none}
 html .band a{color:#ffb27a}
+
+/* One-line description under a category title (set by the admin) */
+.catsec-hd .hd-t{min-width:0}
+.catsec-hd .cat-tag{margin:6px 0 0;color:var(--mut);font:400 14.5px/1.4 Roboto,system-ui,sans-serif;text-transform:none;letter-spacing:0}
+@media(max-width:700px){.catsec-hd .cat-tag{font-size:13px;margin-top:4px}}

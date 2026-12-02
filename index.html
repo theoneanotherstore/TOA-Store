@@ -422,7 +422,7 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 </style>
 <link rel="stylesheet" href="animations.css?v=20261130b">
 <link rel="stylesheet" href="trust.css?v=20261203d">
-<link rel="stylesheet" href="cart.css?v=20261202e">
+<link rel="stylesheet" href="cart.css?v=20261203a">
 <style id="cart-inline">
 /* Same rules as cart.css, inlined so the cart can never show unstyled if that file is stale or missing */
 /* Section 8: cart and mini cart. Load AFTER trust.css. */
@@ -444,6 +444,8 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 /* Cart lines */
 .c8-it{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--ln)}
 .c8-th .art{border-radius:14px}
+.c8-product-link{display:block;color:inherit;text-decoration:none}
+.c8-product-link:hover,.c8-product-link:focus-visible{color:var(--o2);text-decoration:underline;text-underline-offset:2px}
 .c8-in{display:grid;gap:3px;align-content:start;min-width:0}
 .c8-in>b{font-weight:500;line-height:1.3}
 .c8-q{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}

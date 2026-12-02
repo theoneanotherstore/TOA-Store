@@ -47,3 +47,8 @@
 .rv-lbx,.rv-lbn{position:absolute;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;width:44px;height:44px;padding:0;font-size:26px;line-height:1;display:grid;place-items:center;cursor:pointer}
 .rv-lbx{top:18px;right:18px}.rv-lbp{left:14px}.rv-lbf{right:14px}
 .rv-lbn[hidden]{display:none}
+
+/* ---- "View more reviews" link next to the Drop your review button ---- */
+.rv-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.rv-viewall{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 24px;border-radius:999px;border:1.5px solid #17120e;background:#fff;color:#17120e;font:700 13.5px Roboto,sans-serif;letter-spacing:.02em;white-space:nowrap;text-decoration:none;transition:background .2s,color .2s}
+.rv-viewall:hover{background:#17120e;color:#fff}

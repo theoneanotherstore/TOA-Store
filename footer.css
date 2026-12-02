@@ -14,8 +14,8 @@ footer.ft .ft-collab a{color:#ff8a1f;font-weight:700;text-decoration:none}
 footer.ft .ft-collab a:hover{text-decoration:underline;text-underline-offset:4px}
 .fband{background:#ff6a00;color:#17120e;text-align:center;font:500 12px/1.5 Roboto,system-ui,sans-serif;letter-spacing:.01em;padding:8px var(--gx,5vw)}
 .fband a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-.fband{background:#2b221c;color:#ffffffc2;font-size:12px;line-height:1.6}
-.fband a{color:#fff}
+.fband{background:#ff6a00;color:#17120e;font-size:12px;line-height:1.6}
+.fband a{color:inherit}
 .fband span{display:inline}
 .fband span+span::before{content:"·";margin:0 8px}
 @media(max-width:700px){

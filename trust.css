@@ -65,4 +65,14 @@ button.t5-chip{cursor:pointer;color:var(--o2);border-color:#f3cfae;background:va
 .t5-social__panel{padding:16px;border-radius:20px}
 }
 
-@media(prefers-reduced-motion:reduce){.t5-carousel{overflow-x:auto;mask-image:none}.t5-carousel__track{animation:none}}
+@media(hover:none) and (pointer:coarse){
+.t5-carousel{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;-webkit-mask-image:none;mask-image:none}
+.t5-carousel__track{-webkit-animation:none;animation:none;transform:none}
+.rv-row{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;-webkit-mask-image:none;mask-image:none}
+.rv-track{-webkit-animation:none;animation:none;transform:none}
+}
+
+@media(prefers-reduced-motion:reduce){
+.t5-carousel{overflow-x:auto;-webkit-overflow-scrolling:touch;-webkit-mask-image:none;mask-image:none}
+.t5-carousel__track{-webkit-animation:none;animation:none}
+}

@@ -30,7 +30,7 @@ a.btn.pri{background:#111;color:#fff}.err{color:#b00020}
 (function(){
  "use strict";
  const sb=supabase.createClient("https://eymxrutbkbtglynynokb.supabase.co","sb_publishable_wyqPB_t2uyQjEN_JFDdQLA_vAPUV79U");
- const POST="https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx";
+ const POST="https://www.indiapost.gov.in/#trackandtrace";
  const m=document.getElementById("m");
  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const tok=(new URLSearchParams(location.search).get("t")||"").trim();

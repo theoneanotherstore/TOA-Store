@@ -1,6 +1,6 @@
 /* Section 5: trust and conversion. Loaded with defer, after the main script. */
 (function(){
- var WA="917397193050",IG="https://www.instagram.com/theoneanother.in",FB="https://www.facebook.com/people/Theoneanother/61596827168250/?sk=about";
+ var WA="917397193050",IG="https://www.instagram.com/theoneanother.in",FB="https://www.facebook.com/people/Theoneanother/61596827168250/?sk=about",POST="https://www.indiapost.gov.in/#trackandtrace";
  var $=function(i){return document.getElementById(i)};
  var E=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
  var say=function(m){typeof toast=="function"?toast(m):alert(m)};
@@ -101,7 +101,7 @@
 
  /* ---- Order tracking ---- */
  function openTrack(e){if(e)e.preventDefault();var d=$("dg");if(!d)return;d.className="";
-  d.innerHTML='<h3 style="font:700 23.5px Roboto,sans-serif">Track your order</h3><p class="mut" style="margin-top:6px">Enter your order ID and the UTR, payment ID or tracking ID we sent you on WhatsApp or email.</p><form class="f" id="t5-tf"><input id="t5-on" placeholder="Order number (e.g. TOA-1001)" required><input id="t5-op" placeholder="UTR / payment ID / tracking ID" required minlength="6" maxlength="60" autocomplete="off"><button class="pri" style="font-size:13.5px">Track order</button><button type="button" id="t5-x">Close</button></form><div id="t5-res"></div>';
+  d.innerHTML='<h3 style="font:700 23.5px Roboto,sans-serif">Track your order</h3><p class="mut" style="margin-top:6px">Enter your order ID and the UTR, payment ID or tracking ID we sent you on WhatsApp or email.</p><form class="f" id="t5-tf"><input id="t5-on" placeholder="Order number (e.g. TOA-1001)" required><input id="t5-op" placeholder="UTR / payment ID / tracking ID" required minlength="6" maxlength="60" autocomplete="off"><button class="pri" style="font-size:13.5px">Track order</button><button type="button" id="t5-x">Close</button></form><p class="mut" style="margin-top:14px">For India Post parcel tracking, use your consignment/article number. A UTR is for payment tracking and will not work there.</p><a class="btn pri" target="_blank" rel="noopener noreferrer" href="'+POST+'">Track your order here</a><div id="t5-res"></div>';
   $("t5-x").onclick=function(){d.close()};
   $("t5-tf").onsubmit=function(ev){ev.preventDefault();var s=db(),res=$("t5-res");if(!s)return say("Store is not connected yet");var b=ev.target.querySelector(".pri");b.disabled=true;res.innerHTML="";
    var trackError=function(){res.innerHTML='<p class="mut" style="margin-top:14px">We could not retrieve tracking right now. Check your connection and try again, or <a target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent("Hi theoneanother, I need help tracking my order.")+'">message us on WhatsApp</a>.</p>'};

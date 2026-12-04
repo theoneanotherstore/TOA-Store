@@ -210,7 +210,7 @@ ${fld("k-s","Street and area","input",'type="text" name="address-line2" autocomp
   if(dg.open)dg.close();
   return new Promise((resolve,reject)=>{
    const rz=new Razorpay({key:RZP.keyId,order_id:cr.data.order_id,amount:cr.data.amount,currency:"INR",name:"theoneanother",description:"Order payment",
-    image:location.origin+"/TOA%20logo.jpg",
+    image:location.origin+"/favicon-192.png",
     prefill:{name:c.name,contact:c.phone,email:c.email||undefined},theme:{color:"#111111"},
     handler:async r=>{try{const v=await sb.functions.invoke(RZP.verifyFn,{body:{razorpay_order_id:r.razorpay_order_id,razorpay_payment_id:r.razorpay_payment_id,razorpay_signature:r.razorpay_signature}});
      if(v.error||!v.data||!v.data.order_number)throw new Error("We received your payment but could not confirm the order. Please message us on WhatsApp with payment ID "+r.razorpay_payment_id+". Do not pay again.");resolve(v.data.order_number)}catch(e){reject(e)}},

@@ -4,6 +4,7 @@
 @media(max-width:700px){
  .hmhero{display:block}
  .hm-stage,.hm-stage.ar{height:clamp(220px,68vw,340px);min-height:220px;max-height:70svh;aspect-ratio:auto}
+ .hm-stage::after{background:linear-gradient(transparent 58%,rgba(0,0,0,.36))}
  .hm-s::before{display:none}
  .hm-s img,.hm-s video{object-fit:cover}
  .hm-dots{bottom:76px}

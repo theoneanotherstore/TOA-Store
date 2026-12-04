@@ -26,7 +26,7 @@
   Object.keys(count).sort(function(a,b){return count[b]-count[a]}).slice(0,12).forEach(add);
   return list.slice(0,16);
  }
- function thumb(p){return p.img?'<img src="'+esc(tu(p.img,160))+'" data-o="'+esc(p.img)+'" alt="" width="70" height="70" loading="lazy">':'<span style="display:block;width:100%;height:100%;background:linear-gradient(135deg,'+p.c[0]+','+p.c[1]+')"></span>'}
+ function thumb(p){return p.img?'<img src="'+esc(p.img)+'" alt="" width="70" height="70" loading="lazy">':'<span style="display:block;width:100%;height:100%;background:linear-gradient(135deg,'+p.c[0]+','+p.c[1]+')"></span>'}
  function card(p){var c=(S.C.find(function(x){return x.id==p.cat})||{}).name||"";
   return '<a class="sx-card" href="index.html?product='+encodeURIComponent(p.id)+'"><span class="sx-th">'+thumb(p)+'</span><span><b>'+esc(p.name)+'</b>'+(c?'<small>'+esc(clean(c))+'</small>':'')+'<em>from '+from(p)+'</em></span></a>'}
  function suggestions(found,q){

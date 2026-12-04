@@ -1072,11 +1072,6 @@ dialog h2 {
   background: #fff5ec;
 }
 
-#waFloat {
-  border: 0;
-  box-shadow: 0 12px 30px rgba(33, 27, 23, .22);
-}
-
 /* ===== Responsive ===== */
 @media (min-width: 1200px) {
   .grid {

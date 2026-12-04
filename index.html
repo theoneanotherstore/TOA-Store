@@ -391,7 +391,7 @@ section{padding:52px 5vw}
 .rg{grid-template-columns:repeat(2,minmax(0,1fr))}
 dialog{inset:auto 0 0 0;margin:0;transform:none;width:100%;max-width:100%;max-height:92dvh;border-radius:22px 22px 0 0;border-width:1px 0 0;padding:18px 16px 16px;overscroll-behavior:contain;animation:sheet .32s cubic-bezier(.2,.8,.2,1)}
 dialog,dialog.wide{width:100%}
-.pd{display:flex;flex-direction:column}.pd>div:nth-child(2){display:contents}.pd .gal{margin-bottom:18px}.pd .qs{align-self:flex-start}.pd .buybar{order:99}
+.pd{display:flex;flex-direction:column;gap:12px}.pd>div:nth-child(2){display:contents}.pd .gal{margin-bottom:0}.pd .qs{align-self:flex-start}.pd .lb{margin:8px 0 6px}.pd .dsc{margin-top:0}.pd .eta{margin-top:4px}
 body.productpage #productPage{padding:24px 5vw 48px}
 dialog.wide{height:100dvh;max-height:100dvh;border-radius:0;border:0;padding-top:calc(18px + env(safe-area-inset-top,0px))}
 dialog .x{position:sticky;top:6px;right:auto;display:block;margin:-6px 0 -44px auto;background:#fff;box-shadow:0 4px 14px #17120e2e;z-index:6}
@@ -421,7 +421,7 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 @media(max-width:700px){#intro h1{font-size:clamp(19px,6.1vw,30px)}}
 </style>
 <link rel="stylesheet" href="animations.css?v=20261130b">
-<link rel="stylesheet" href="trust.css?v=20261203d">
+<link rel="stylesheet" href="trust.css?v=20261204a">
 <link rel="stylesheet" href="cart.css?v=20261203a">
 <style id="cart-inline">
 /* Same rules as cart.css, inlined so the cart can never show unstyled if that file is stale or missing */
@@ -504,12 +504,12 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 
 </style>
 <link rel="stylesheet" href="checkout.css?v=20261202a">
-<link rel="stylesheet" href="ui.css?v=20261130b">
+<link rel="stylesheet" href="ui.css?v=20261204a">
 <link rel="stylesheet" href="alignment.css?v=20261130b">
 <link rel="stylesheet" href="footer.css?v=20261203b">
 <link rel="stylesheet" href="headings.css?v=20261201f">
 <link rel="stylesheet" href="search.css?v=20261201g">
-<link rel="stylesheet" href="polish.css?v=20261203c">
+<link rel="stylesheet" href="polish.css?v=20261204a">
 <link rel="stylesheet" href="Reviews.css?v=20261203e">
 <style id="dark-panels">
 /* Top running band: identical on laptop and phone (black bar, faded ends blending into the orange gradient). Inline + !important so a cached older polish.css can never turn it orange on phones. */
@@ -556,7 +556,7 @@ section#policies .t5-ico{background:rgba(237,106,24,.22)!important;color:#ffb27a
 <details><summary>Is there a minimum order value?</summary><p>Yes! The minimum order value is ₹249. Make sure your cart total meets this amount before proceeding to checkout.</p></details>
 </section>
 <section class="brand thanks" id="thanks"><div><span class="eyebrow">A little note from us</span><h2>Thank you for <span class="sf">choosing us.</span></h2><p>Every order means a little more to us than you know. Your support keeps our small creative studio going and helps us turn fandoms, favourite moments and memories into things you can hold on to. Thank you for being a part of theoneanother story.</p></div></section>
-<script src="footer.js?v=20261202a"></script>
+<script src="footer.js?v=20261204a"></script>
 <div class="dov" id="dov" hidden></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" inert><div class="dwh"><a class="dwlogo" href="index.html">theoneanother</a><button type="button" class="dwx" id="dwx" aria-label="Close menu">×</button></div><nav class="dwn" id="dwn" aria-label="Mobile"></nav></aside>
 <dialog id="dg"></dialog>
@@ -927,8 +927,8 @@ async function init(){band();$("cartBtn").innerHTML=ic("bag")+" "+C.reduce((a,i)
 document.addEventListener("DOMContentLoaded",init,{once:true});
 </script>
 <script src="animations.js?v=20261130b" defer></script>
-<script src="polish.js?v=20261201b" defer></script>
-<script src="trust.js?v=20261203d" defer></script>
+<script src="polish.js?v=20261204a" defer></script>
+<script src="trust.js?v=20261204a" defer></script>
 <script src="upload.js?v=20261202b" defer></script>
 <script src="cart.js?v=20261203a" defer></script>
 <script src="checkout.js?v=20261202c" defer></script>

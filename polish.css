@@ -1,15 +1,13 @@
-/* Home banner adapts to every screen: it keeps your picture's own shape (nothing cropped, no coloured block or blurred bands).
-   Phones: banner on top, the two buttons underneath it. Tablets and desktop keep the banner size from ui.css. */
+/* Mobile home hero: use a taller frame with the actions overlaid at the bottom. */
 .hm-stage{background:#efe6dc}
 .hm-stage::after{background:linear-gradient(transparent 70%,rgba(0,0,0,.12))}
 @media(max-width:700px){
- .hmhero{display:flex;flex-direction:column}
- .hm-stage{height:auto;min-height:0;max-height:none;aspect-ratio:var(--ar,16/10)}
- .hm-stage.ar{min-height:0;max-height:70svh;aspect-ratio:var(--ar)}
+ .hmhero{display:block}
+ .hm-stage,.hm-stage.ar{height:clamp(220px,68vw,340px);min-height:220px;max-height:70svh;aspect-ratio:auto}
  .hm-s::before{display:none}
  .hm-s img,.hm-s video{object-fit:cover}
- .hm-dots{bottom:8px}
- .hm-actions{position:static;flex-wrap:nowrap;gap:10px;padding:16px 5vw 4px}
+ .hm-dots{bottom:76px}
+ .hm-actions{position:absolute;left:0;right:0;bottom:16px;flex-wrap:nowrap;gap:10px;padding:0 5vw}
  .hmhero .hm-actions a.btn{flex:1 1 0;min-width:0;min-height:48px;padding:0 12px;font-size:14px;white-space:nowrap}
  .hmhero .hm-actions a.btn:first-child{background:linear-gradient(135deg,#ffa35c 0%,#ff6a00 55%,#e85a00 100%);color:#fff;box-shadow:0 6px 16px rgba(255,106,0,.3)}
  .hmhero .hm-actions a.btn:first-child:active{background:linear-gradient(135deg,#ff6a00,#c2500a);transform:scale(.97)}
@@ -17,17 +15,12 @@
  .hmhero .hm-actions a.btn:last-child:active{background:linear-gradient(135deg,#ff6a00,#c2500a);transform:scale(.97)}
 }
 
-/* ===== 1. Floating "?" help button: smaller, and it slides away while you scroll down (comes back when you scroll up) ===== */
-#waFloat{transition:transform .25s ease,opacity .25s ease}
-body.wa-hide #waFloat{opacity:0;pointer-events:none;transform:translateY(16px)}
-@media(max-width:700px){#waFloat{width:42px;height:42px;font-size:19px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 6px 16px #ff6a0044}}
-
-/* ===== 2. Top strip: calm dark bar instead of a bright orange block; edges fade so cut text does not look broken ===== */
+/* ===== 1. Top strip: calm dark bar instead of a bright orange block; edges fade so cut text does not look broken ===== */
 .band{background:#211b17;color:#f3e9df;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .band a{color:#ffb27a}
 @media(max-width:700px){.band div{padding:7px 0}}
 
-/* ===== 3. Tighter spacing on phones ===== */
+/* ===== 2. Tighter spacing on phones ===== */
 @media(max-width:700px){
  section{padding-top:30px;padding-bottom:30px}
  .intro{padding:22px 5vw 0}
@@ -36,14 +29,14 @@ body.wa-hide #waFloat{opacity:0;pointer-events:none;transform:translateY(16px)}
  #how,#faq,#policies,footer.ft{contain-intrinsic-size:auto 360px}
 }
 
-/* ===== 4. "How it works": one swipeable row of step cards on phones (instead of cramped 2-up) ===== */
+/* ===== 3. "How it works": one swipeable row of step cards on phones (instead of cramped 2-up) ===== */
 @media(max-width:700px){
  section#how .steps{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:2px 16px 10px;scrollbar-width:none}
  section#how .steps::-webkit-scrollbar{display:none}
  section#how .steps>div{flex:0 0 80%;scroll-snap-align:start;padding:20px}
 }
 
-/* ===== 5. "All about your order": same swipeable row as "How it works" on phones (cards peek so people know to swipe) ===== */
+/* ===== 4. "All about your order": same swipeable row as "How it works" on phones (cards peek so people know to swipe) ===== */
 .swipe-dots{display:none}
 @media(max-width:700px){
  section#policies .t5-pol{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:2px 16px 10px;scrollbar-width:none}
@@ -55,7 +48,7 @@ body.wa-hide #waFloat{opacity:0;pointer-events:none;transform:translateY(16px)}
  .swipe-dots span.on{width:18px;background:#ff6a00}
 }
 
-/* ===== 6. "A little note from us": on phones it becomes a pinned paper note instead of a block of small light text on a dark panel ===== */
+/* ===== 5. "A little note from us": on phones it becomes a pinned paper note instead of a block of small light text on a dark panel ===== */
 .note-lead{font-weight:inherit}
 .note-sign{display:none}
 @media(max-width:700px){
@@ -75,7 +68,7 @@ body.wa-hide #waFloat{opacity:0;pointer-events:none;transform:translateY(16px)}
 @keyframes noteBeat{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.25)}90%{transform:scale(1.05)}}
 @media(prefers-reduced-motion:reduce){.note-sign svg{animation:none!important}}
 
-/* ===== 7. (removed) the old orange-on-phones band: phones now use the same black + orange-gradient band as the laptop, see the rule at the end of this file ===== */
+/* ===== 6. (removed) the old orange-on-phones band: phones now use the same black + orange-gradient band as the laptop, see the rule at the end of this file ===== */
 
 /* ===== Top running band: black bar whose faded ends blend into the site's orange gradient (desktop and mobile) ===== */
 html .band{

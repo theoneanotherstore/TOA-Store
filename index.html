@@ -46,7 +46,7 @@ window.__pre=Promise.all([
  g("categories?select=*&order=position,id"),
  g("settings?select=*"),
  g("products?select=id,description,images").catch(function(){return[]}),
- g("home_sections?select=key,product_ids,media_path,media_type,caption").catch(function(){return null})
+ g("home_sections?select=key,product_ids,media_path,media_type,mobile_path,mobile_type,caption").catch(function(){return null})
 ]).then(function(a){return{p:a[0],c:a[1],t:a[2],x:a[3],h:a[4]}});
 window.__pre.catch(function(){})})();
 </script>
@@ -579,7 +579,7 @@ async function fetchRaw(){
  const pre=window.__pre;window.__pre=null;
  if(pre){try{const r=await pre;if(r&&r.p&&r.c&&r.t)return r}catch(e){}}
  if(!sb)throw new Error("Store is not connected yet");
- const[p,c,t,x,h]=await Promise.all([sb.from("products").select("id,name,type,image,category_id,customizable,variants(id,name,price,stock,min_qty)").order("id").then(r=>r.error?sb.from("products").select("id,name,type,image,category_id,customizable,variants(id,name,price,stock)").order("id"):r),sb.from("categories").select("*").order("position").order("id"),sb.from("settings").select("*"),sb.from("products").select("id,description,images").then(r=>r,()=>({error:1})),sb.from("home_sections").select("key,product_ids,media_path,media_type,caption").then(r=>r,()=>({error:1}))]);
+ const[p,c,t,x,h]=await Promise.all([sb.from("products").select("id,name,type,image,category_id,customizable,variants(id,name,price,stock,min_qty)").order("id").then(r=>r.error?sb.from("products").select("id,name,type,image,category_id,customizable,variants(id,name,price,stock)").order("id"):r),sb.from("categories").select("*").order("position").order("id"),sb.from("settings").select("*"),sb.from("products").select("id,description,images").then(r=>r,()=>({error:1})),sb.from("home_sections").select("key,product_ids,media_path,media_type,mobile_path,mobile_type,caption").then(r=>r,()=>({error:1}))]);
  if(p.error||c.error||t.error)throw(p.error||c.error||t.error);
  return{p:p.data,c:c.data,t:t.data,x:x&&!x.error&&x.data?x.data:[],h:h&&!h.error&&h.data?h.data:null}}
 function applyRaw(d){
@@ -635,24 +635,28 @@ function cartBtn(){$("cartBtn").innerHTML=ic("bag")+" "+C.reduce((a,i)=>a+i.q,0)
 const tagLine=t=>t?`<p class="cat-tag">${esc(t)}</p>`:"";
 const secs=()=>{const cu=customProducts();return[...S.C,{id:null,name:"More"}].map(c=>({id:c.id,name:c.name,tag:c.tagline||"",l:S.P.filter(p=>((p.cat||null)===c.id&&(!p.cu||isSeparateUno(p)))||(c.name.toLowerCase()=="customizations"&&cu.includes(p)))})).filter(x=>x.l.length)};
 function hero(){const box=$("hmbg");if(CQ!=null||PQ!=null||WQ!=null||!box||box.dataset.ready||!sb)return;box.dataset.ready="1";
- sb.from("home_content").select("media_path,media_type,caption").eq("active",true).order("position").order("id").limit(12).then(r=>{
+ sb.from("home_content").select("media_path,media_type,mobile_path,mobile_type,caption").eq("active",true).order("position").order("id").limit(12).then(r=>{
   const L=r.error?[]:(r.data||[]);if(!L.length)return;
   const url=x=>/^https?:\/\//i.test(x.media_path)?x.media_path:sb.storage.from("product-images").getPublicUrl(x.media_path).data.publicUrl,
    isV=x=>x.media_type=="video"||/\.(mp4|webm|mov|m4v)$/i.test(x.media_path||""),
    calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-  box.innerHTML=L.map((x,i)=>`<div class="hm-s"${isV(x)?"":` style="--bgi:url(&quot;${esc(url(x))}&quot;)"`}>${isV(x)?`<video src="${esc(url(x))}" muted playsinline preload="${i?"none":"auto"}" ${L.length==1?"loop":""} aria-label="${esc(x.caption||"theoneanother")}"></video>`:`<img src="${esc(url(x))}" alt="${esc(x.caption||"theoneanother")}" ${i?'loading="lazy"':'fetchpriority="high"'}>`}</div>`).join("");
+  const mob0=matchMedia("(max-width:700px)").matches,
+   mel=(p,t,c,i,vis)=>{const u=esc(url({media_path:p}));return isV({media_path:p,media_type:t})?`<video class="${c}" src="${u}" muted playsinline preload="${vis&&!i?"auto":"none"}" ${L.length==1?"loop":""}></video>`:`<img class="${c}" src="${u}" alt="" ${vis&&!i?'fetchpriority="high"':'loading="lazy"'}>`};
+  box.innerHTML=L.map((x,i)=>{const dv=isV(x),al=esc(x.caption||"theoneanother"),has=!!x.mobile_path,
+   d=mel(x.media_path,x.media_type,has?"md":"md only",i,!has||!mob0),m2=has?mel(x.mobile_path,x.mobile_type,"mm",i,mob0):"";
+   return `<div class="hm-s" aria-label="${al}"${dv?"":` style="--bgi:url(&quot;${esc(url(x))}&quot;)"`}>${d.replace(/ alt=""/,` alt="${al}"`)}${m2.replace(/ alt=""/,` alt="${al}"`)}</div>`}).join("");
   const sl=[...box.children],dots=$("hmdots");let cur=-1,tm;
   const stage=box.parentElement,setAR=(w,h)=>{if(w>0&&h>0){stage.style.setProperty("--ar",Math.min(Math.max(w/h,.8),4).toFixed(4));stage.classList.add("ar")}},m0=sl[0].querySelector("img,video");
   if(m0){if(m0.tagName=="VIDEO"){const f=()=>setAR(m0.videoWidth,m0.videoHeight);m0.readyState>=1?f():m0.addEventListener("loadedmetadata",f,{once:true})}
    else{const f=()=>setAR(m0.naturalWidth,m0.naturalHeight);m0.complete&&m0.naturalWidth?f():m0.addEventListener("load",f,{once:true})}}
   if(L.length>1)dots.innerHTML=L.map((_,i)=>`<button type="button" class="hm-d" aria-label="Show item ${i+1}"></button>`).join("");
-  const show=n=>{clearTimeout(tm);if(cur>=0){sl[cur].classList.remove("on");const o=sl[cur].querySelector("video");if(o)o.pause()}
+  const show=n=>{clearTimeout(tm);if(cur>=0){sl[cur].classList.remove("on");sl[cur].querySelectorAll("video").forEach(o=>o.pause())}
    cur=(n+sl.length)%sl.length;sl[cur].classList.add("on");[...dots.children].forEach((d,i)=>d.classList.toggle("on",i==cur));
-   const v=sl[cur].querySelector("video");
+   const v=[...sl[cur].querySelectorAll("video")].find(o=>o.offsetParent!==null);
    if(v){v.currentTime=0;if(!calm)v.play().catch(()=>{});if(sl.length>1)v.onended=()=>show(cur+1)}
    else if(sl.length>1&&!calm)tm=setTimeout(()=>show(cur+1),6000)};
   dots.onclick=e=>{const d=e.target.closest(".hm-d");if(d)show([...dots.children].indexOf(d))};
-  show(0)},()=>{})}
+  show(0);matchMedia("(max-width:700px)").addEventListener("change",()=>{if(cur>=0)show(cur)})},()=>{})}
 const saved=p=>V.wl.includes(p.id);
 const card=p=>`<article class="pc"><div class="pw"><a class="pc-link" href="index.html?product=${encodeURIComponent(p.id)}" aria-label="View ${esc(p.name)}">${art(p)}</a><button type="button" class="wl ${saved(p)?"on":""}" data-w="${p.id}" aria-pressed="${saved(p)}" aria-label="${saved(p)?"Remove from":"Save to"} wishlist: ${esc(p.name)}">${saved(p)?"✦":"✧"}</button></div><a class="pc-name" href="index.html?product=${encodeURIComponent(p.id)}"><h3>${esc(p.name)}</h3></a><div class="row"><span>From <b>${from(p)}</b></span>${out(p)?'<span class="tag out">Out of stock</span>':'<span class="tag">In stock</span>'}</div><button class="${out(p)?"":"blk"}" data-o="${p.id}" ${out(p)?"disabled":""}>${out(p)?"Out of stock":p.cu&&!isSeparateUno(p)?"Customise":"View product"}</button></article>`;
 /* Fade cards in as they scroll into view */
@@ -693,13 +697,21 @@ function homeSecs(){
   if(v&&v.media_path&&$("hm-vid").dataset.ready)$("hm-vid").hidden=false;
   else if(v&&v.media_path){$("hm-vid").dataset.ready="1";const u=/^https?:\/\//i.test(v.media_path)?v.media_path:sb.storage.from("product-images").getPublicUrl(v.media_path).data.publicUrl,isV=v.media_type=="video"||/\.(mp4|webm|mov|m4v)$/i.test(v.media_path);
    const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,al=esc(v.caption||"theoneanother");
-   $("hm-vid-b").innerHTML=isV?`<div class="hm-s on"><video src="${esc(u)}" muted loop playsinline ${calm?"controls":"autoplay"} preload="auto" aria-label="${al}"></video></div>${calm?"":`<button type="button" class="hm-snd" id="hm-snd" aria-label="Turn sound on" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6" id="hm-snd-x"/></svg></button>`}`:`<div class="hm-s on" style="--bgi:url(&quot;${esc(u)}&quot;)"><img src="${esc(u)}" alt="${al}" loading="lazy"></div>`;
-   const vd=$("hm-vid-b").querySelector("video"),sb_=$("hm-snd"),st=$("hm-vid-b"),fitAR=(w,h)=>{if(w>0&&h>0){st.style.setProperty("--vr",(w/h).toFixed(4));st.classList.toggle("port",w/h<1)}},im=st.querySelector("img");
+   const U=p=>/^https?:\/\//i.test(p)?p:sb.storage.from("product-images").getPublicUrl(p).data.publicUrl,TV=(t,p)=>t=="video"||/\.(mp4|webm|mov|m4v)$/i.test(p||""),hm=v.mobile_path,
+    mel=(p,t,c)=>TV(t,p)?`<video class="${c}" src="${esc(U(p))}" muted loop playsinline ${calm?"controls":""} preload="auto" aria-label="${al}"></video>`:`<img class="${c}" src="${esc(U(p))}" alt="${al}" loading="lazy">`,
+    anyV=TV(v.media_type,v.media_path)||(hm&&TV(v.mobile_type,hm));
+   $("hm-vid-b").innerHTML=`<div class="hm-s on"${TV(v.media_type,v.media_path)?"":` style="--bgi:url(&quot;${esc(U(v.media_path))}&quot;)"`}>${hm?mel(v.media_path,v.media_type,"md")+mel(hm,v.mobile_type,"mm"):mel(v.media_path,v.media_type,"md only")}</div>${anyV&&!calm?`<button type="button" class="hm-snd" id="hm-snd" aria-label="Turn sound on" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6" id="hm-snd-x"/></svg></button>`:""}`;
+   const st=$("hm-vid-b"),sb_=$("hm-snd"),vids=()=>[...st.querySelectorAll("video")],vis=()=>vids().find(x=>x.offsetParent!==null),
+    fitAR=(w,h)=>{if(w>0&&h>0){st.style.setProperty("--vr",(w/h).toFixed(4));st.classList.toggle("port",w/h<1)}};let muted=true;
    {const hs=$("hmstage"),sync=()=>{const h=hs?Math.round(hs.getBoundingClientRect().height):0;if(h>0)st.style.setProperty("--bh",h+"px")};sync();if(hs&&window.ResizeObserver)new ResizeObserver(sync).observe(hs);addEventListener("resize",sync)}
-   if(vd){vd.readyState>=1?fitAR(vd.videoWidth,vd.videoHeight):vd.addEventListener("loadedmetadata",()=>fitAR(vd.videoWidth,vd.videoHeight),{once:true})}
-   else if(im){im.complete&&im.naturalWidth?fitAR(im.naturalWidth,im.naturalHeight):im.addEventListener("load",()=>fitAR(im.naturalWidth,im.naturalHeight),{once:true})}
-   if(vd&&sb_){sb_.onclick=()=>{vd.muted=!vd.muted;sb_.setAttribute("aria-pressed",String(!vd.muted));sb_.setAttribute("aria-label",vd.muted?"Turn sound on":"Turn sound off");$("hm-snd-x").style.display=vd.muted?"":"none";if(!vd.muted)vd.play().catch(()=>{})}}
-   $("hm-vid").hidden=false}
+   /* Play only the version that is visible at this screen size (web or mobile) */
+   const run=()=>{const cur=vis();vids().forEach(x=>{x.muted=muted;if(x===cur){if(!calm)x.play().catch(()=>{})}else x.pause()});
+    const a=cur||[...st.querySelectorAll("img")].find(x=>x.offsetParent!==null);if(!a)return;
+    if(a.tagName=="VIDEO")a.readyState>=1?fitAR(a.videoWidth,a.videoHeight):a.addEventListener("loadedmetadata",()=>fitAR(a.videoWidth,a.videoHeight),{once:true});
+    else a.complete&&a.naturalWidth?fitAR(a.naturalWidth,a.naturalHeight):a.addEventListener("load",()=>fitAR(a.naturalWidth,a.naturalHeight),{once:true})};
+   if(sb_){sb_.onclick=()=>{muted=!muted;vids().forEach(x=>x.muted=muted);sb_.setAttribute("aria-pressed",String(!muted));sb_.setAttribute("aria-label",muted?"Turn sound on":"Turn sound off");$("hm-snd-x").style.display=muted?"":"none";if(!muted){const d=vis();if(d)d.play().catch(()=>{})}}}
+   matchMedia("(max-width:700px)").addEventListener("change",run);
+   $("hm-vid").hidden=false;run()}
   else $("hm-vid").hidden=true;
   fitRows();reveal()};
  homeLists().then(paint)}
@@ -707,7 +719,7 @@ function homeSecs(){
 function homeLists(){
  if(HS.p)return HS.p;
  const pick=ids=>(ids||[]).map(id=>S.P.find(p=>p.id==id)).filter(Boolean);
- return HS.p=Promise.resolve(S.hs?{data:S.hs}:sb.from("home_sections").select("key,product_ids,media_path,media_type,caption")).then(r=>r,()=>({error:1})).then(r=>{
+ return HS.p=Promise.resolve(S.hs?{data:S.hs}:sb.from("home_sections").select("key,product_ids,media_path,media_type,mobile_path,mobile_type,caption")).then(r=>r,()=>({error:1})).then(r=>{
   const row={};(r.error?[]:r.data||[]).forEach(x=>row[x.key]=x);HS.row=row;
   const nl=pick(row.new_launches&&row.new_launches.product_ids),ff=pick(row.fan_favs&&row.fan_favs.product_ids);
   HS.new=nl.length?nl:shuf([...S.P].sort((a,b)=>b.id-a.id).slice(0,12));

@@ -46,7 +46,7 @@ window.__pre=Promise.all([
  g("categories?select=*&order=position,id"),
  g("settings?select=*"),
  g("products?select=id,description,images").catch(function(){return[]}),
- g("home_sections?select=key,product_ids,media_path,media_type,mobile_path,mobile_type,caption").catch(function(){return null})
+ g("home_sections?select=key,product_ids,media_path,media_type,mobile_path,mobile_type,caption").catch(function(){return g("home_sections?select=key,product_ids,media_path,media_type,caption")}).catch(function(){return null})
 ]).then(function(a){return{p:a[0],c:a[1],t:a[2],x:a[3],h:a[4]}});
 window.__pre.catch(function(){})})();
 </script>
@@ -509,7 +509,7 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 <link rel="stylesheet" href="footer.css?v=20261203b">
 <link rel="stylesheet" href="headings.css?v=20261201f">
 <link rel="stylesheet" href="search.css?v=20261201g">
-<link rel="stylesheet" href="polish.css?v=20261204b">
+<link rel="stylesheet" href="polish.css?v=20261206a">
 <link rel="stylesheet" href="Reviews.css?v=20261203e">
 <style id="dark-panels">
 /* Top running band: identical on laptop and phone (black bar, faded ends blending into the orange gradient). Inline + !important so a cached older polish.css can never turn it orange on phones. */
@@ -579,7 +579,7 @@ async function fetchRaw(){
  const pre=window.__pre;window.__pre=null;
  if(pre){try{const r=await pre;if(r&&r.p&&r.c&&r.t)return r}catch(e){}}
  if(!sb)throw new Error("Store is not connected yet");
- const[p,c,t,x,h]=await Promise.all([sb.from("products").select("id,name,type,image,category_id,customizable,variants(id,name,price,stock,min_qty)").order("id").then(r=>r.error?sb.from("products").select("id,name,type,image,category_id,customizable,variants(id,name,price,stock)").order("id"):r),sb.from("categories").select("*").order("position").order("id"),sb.from("settings").select("*"),sb.from("products").select("id,description,images").then(r=>r,()=>({error:1})),sb.from("home_sections").select("key,product_ids,media_path,media_type,mobile_path,mobile_type,caption").then(r=>r,()=>({error:1}))]);
+ const[p,c,t,x,h]=await Promise.all([sb.from("products").select("id,name,type,image,category_id,customizable,variants(id,name,price,stock,min_qty)").order("id").then(r=>r.error?sb.from("products").select("id,name,type,image,category_id,customizable,variants(id,name,price,stock)").order("id"):r),sb.from("categories").select("*").order("position").order("id"),sb.from("settings").select("*"),sb.from("products").select("id,description,images").then(r=>r,()=>({error:1})),sb.from("home_sections").select("key,product_ids,media_path,media_type,mobile_path,mobile_type,caption").then(r=>r.error?sb.from("home_sections").select("key,product_ids,media_path,media_type,caption"):r).then(r=>r,()=>({error:1}))]);
  if(p.error||c.error||t.error)throw(p.error||c.error||t.error);
  return{p:p.data,c:c.data,t:t.data,x:x&&!x.error&&x.data?x.data:[],h:h&&!h.error&&h.data?h.data:null}}
 function applyRaw(d){
@@ -635,7 +635,7 @@ function cartBtn(){$("cartBtn").innerHTML=ic("bag")+" "+C.reduce((a,i)=>a+i.q,0)
 const tagLine=t=>t?`<p class="cat-tag">${esc(t)}</p>`:"";
 const secs=()=>{const cu=customProducts();return[...S.C,{id:null,name:"More"}].map(c=>({id:c.id,name:c.name,tag:c.tagline||"",l:S.P.filter(p=>((p.cat||null)===c.id&&(!p.cu||isSeparateUno(p)))||(c.name.toLowerCase()=="customizations"&&cu.includes(p)))})).filter(x=>x.l.length)};
 function hero(){const box=$("hmbg");if(CQ!=null||PQ!=null||WQ!=null||!box||box.dataset.ready||!sb)return;box.dataset.ready="1";
- sb.from("home_content").select("media_path,media_type,mobile_path,mobile_type,caption").eq("active",true).order("position").order("id").limit(12).then(r=>{
+ sb.from("home_content").select("media_path,media_type,mobile_path,mobile_type,caption").eq("active",true).order("position").order("id").limit(12).then(r=>r.error?sb.from("home_content").select("media_path,media_type,caption").eq("active",true).order("position").order("id").limit(12):r).then(r=>{
   const L=r.error?[]:(r.data||[]);if(!L.length)return;
   const url=x=>/^https?:\/\//i.test(x.media_path)?x.media_path:sb.storage.from("product-images").getPublicUrl(x.media_path).data.publicUrl,
    isV=x=>x.media_type=="video"||/\.(mp4|webm|mov|m4v)$/i.test(x.media_path||""),
@@ -719,7 +719,7 @@ function homeSecs(){
 function homeLists(){
  if(HS.p)return HS.p;
  const pick=ids=>(ids||[]).map(id=>S.P.find(p=>p.id==id)).filter(Boolean);
- return HS.p=Promise.resolve(S.hs?{data:S.hs}:sb.from("home_sections").select("key,product_ids,media_path,media_type,mobile_path,mobile_type,caption")).then(r=>r,()=>({error:1})).then(r=>{
+ return HS.p=Promise.resolve(S.hs?{data:S.hs}:sb.from("home_sections").select("key,product_ids,media_path,media_type,mobile_path,mobile_type,caption").then(r=>r.error?sb.from("home_sections").select("key,product_ids,media_path,media_type,caption"):r)).then(r=>r,()=>({error:1})).then(r=>{
   const row={};(r.error?[]:r.data||[]).forEach(x=>row[x.key]=x);HS.row=row;
   const nl=pick(row.new_launches&&row.new_launches.product_ids),ff=pick(row.fan_favs&&row.fan_favs.product_ids);
   HS.new=nl.length?nl:shuf([...S.P].sort((a,b)=>b.id-a.id).slice(0,12));

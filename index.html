@@ -509,7 +509,7 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 <link rel="stylesheet" href="footer.css?v=20261203b">
 <link rel="stylesheet" href="headings.css?v=20261201f">
 <link rel="stylesheet" href="search.css?v=20261201g">
-<link rel="stylesheet" href="polish.css?v=20261206a">
+<link rel="stylesheet" href="polish.css?v=20261206b">
 <link rel="stylesheet" href="Reviews.css?v=20261203e">
 <style id="dark-panels">
 /* Top running band: identical on laptop and phone (black bar, faded ends blending into the orange gradient). Inline + !important so a cached older polish.css can never turn it orange on phones. */
@@ -643,7 +643,7 @@ function hero(){const box=$("hmbg");if(CQ!=null||PQ!=null||WQ!=null||!box||box.d
   const mob0=matchMedia("(max-width:700px)").matches,
    mel=(p,t,c,i,vis)=>{const u=esc(url({media_path:p}));return isV({media_path:p,media_type:t})?`<video class="${c}" src="${u}" muted playsinline preload="${vis&&!i?"auto":"none"}" ${L.length==1?"loop":""}></video>`:`<img class="${c}" src="${u}" alt="" ${vis&&!i?'fetchpriority="high"':'loading="lazy"'}>`};
   box.innerHTML=L.map((x,i)=>{const dv=isV(x),al=esc(x.caption||"theoneanother"),has=!!x.mobile_path,
-   d=mel(x.media_path,x.media_type,has?"md":"md only",i,!has||!mob0),m2=has?mel(x.mobile_path,x.mobile_type,"mm",i,mob0):"";
+   d=mel(x.media_path,x.media_type,has?"hm-web":"hm-web hm-only",i,!has||!mob0),m2=has?mel(x.mobile_path,x.mobile_type,"hm-mob",i,mob0):"";
    return `<div class="hm-s" aria-label="${al}"${dv?"":` style="--bgi:url(&quot;${esc(url(x))}&quot;)"`}>${d.replace(/ alt=""/,` alt="${al}"`)}${m2.replace(/ alt=""/,` alt="${al}"`)}</div>`}).join("");
   const sl=[...box.children],dots=$("hmdots");let cur=-1,tm;
   const stage=box.parentElement,setAR=(w,h)=>{if(w>0&&h>0){stage.style.setProperty("--ar",Math.min(Math.max(w/h,.8),4).toFixed(4));stage.classList.add("ar")}},m0=sl[0].querySelector("img,video");
@@ -700,7 +700,7 @@ function homeSecs(){
    const U=p=>/^https?:\/\//i.test(p)?p:sb.storage.from("product-images").getPublicUrl(p).data.publicUrl,TV=(t,p)=>t=="video"||/\.(mp4|webm|mov|m4v)$/i.test(p||""),hm=v.mobile_path,
     mel=(p,t,c)=>TV(t,p)?`<video class="${c}" src="${esc(U(p))}" muted loop playsinline ${calm?"controls":""} preload="auto" aria-label="${al}"></video>`:`<img class="${c}" src="${esc(U(p))}" alt="${al}" loading="lazy">`,
     anyV=TV(v.media_type,v.media_path)||(hm&&TV(v.mobile_type,hm));
-   $("hm-vid-b").innerHTML=`<div class="hm-s on"${TV(v.media_type,v.media_path)?"":` style="--bgi:url(&quot;${esc(U(v.media_path))}&quot;)"`}>${hm?mel(v.media_path,v.media_type,"md")+mel(hm,v.mobile_type,"mm"):mel(v.media_path,v.media_type,"md only")}</div>${anyV&&!calm?`<button type="button" class="hm-snd" id="hm-snd" aria-label="Turn sound on" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6" id="hm-snd-x"/></svg></button>`:""}`;
+   $("hm-vid-b").innerHTML=`<div class="hm-s on"${TV(v.media_type,v.media_path)?"":` style="--bgi:url(&quot;${esc(U(v.media_path))}&quot;)"`}>${hm?mel(v.media_path,v.media_type,"hm-web")+mel(hm,v.mobile_type,"hm-mob"):mel(v.media_path,v.media_type,"hm-web hm-only")}</div>${anyV&&!calm?`<button type="button" class="hm-snd" id="hm-snd" aria-label="Turn sound on" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6" id="hm-snd-x"/></svg></button>`:""}`;
    const st=$("hm-vid-b"),sb_=$("hm-snd"),vids=()=>[...st.querySelectorAll("video")],vis=()=>vids().find(x=>x.offsetParent!==null),
     fitAR=(w,h)=>{if(w>0&&h>0){st.style.setProperty("--vr",(w/h).toFixed(4));st.classList.toggle("port",w/h<1)}};let muted=true;
    {const hs=$("hmstage"),sync=()=>{const h=hs?Math.round(hs.getBoundingClientRect().height):0;if(h>0)st.style.setProperty("--bh",h+"px")};sync();if(hs&&window.ResizeObserver)new ResizeObserver(sync).observe(hs);addEventListener("resize",sync)}

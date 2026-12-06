@@ -81,3 +81,7 @@ html .band a{color:#ffb27a}
 .catsec-hd .hd-t{min-width:0}
 .catsec-hd .cat-tag{margin:6px 0 0;color:var(--mut);font:400 14.5px/1.4 Roboto,system-ui,sans-serif;text-transform:none;letter-spacing:0}
 @media(max-width:700px){.catsec-hd .cat-tag{font-size:13px;margin-top:4px}}
+
+/* Separate web / mobile banner + home video: phones show the .mm file when one was uploaded */
+.hm-s .mm{display:none!important}
+@media(max-width:700px){.hm-s .md:not(.only){display:none!important}.hm-s .mm{display:block!important}}

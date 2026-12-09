@@ -19,22 +19,28 @@ async function cartRecovery() {
   if (q.error) { console.error("cart-recovery query", q.error.message); return { error: q.error.message }; }
 
   let sent = 0, skipped = 0, failed = 0;
+  const why: Record<string, number> = {};   // why each cart was skipped, returned in the response and logged
+  const skip = (r: string) => { skipped++; why[r] = (why[r] ?? 0) + 1; };
   for (const c of (q.data ?? []) as any[]) {
     if (sent + failed >= PER_RUN) break;
     const last = ms(c.last_activity_at ?? c.updated_at ?? c.created_at);
     const phone = digits10(c.phone);
-    if (!last || now - last < MINUTES * 60_000 || now - last > MAX_AGE_H * 3600_000) { skipped++; continue; }
-    if (c.payment_status === "paid" || c.order_number || !validPhone(phone) || !(c.items ?? []).length) { skipped++; continue; }
+    if (!last) { skip("no_activity_time"); continue; }
+    if (now - last < MINUTES * 60_000) { skip("too_recent"); continue; }
+    if (now - last > MAX_AGE_H * 3600_000) { skip("older_than_max_age"); continue; }
+    if (c.payment_status === "paid" || c.order_number) { skip("already_paid_or_ordered"); continue; }
+    if (!validPhone(phone)) { skip("invalid_phone"); continue; }
+    if (!(c.items ?? []).length) { skip("empty_cart"); continue; }
 
     // already followed up on WhatsApp for this checkout (manual or automatic)? failed sends do not count, so they are retried
     const { data: prev } = await d.from("rec_messages").select("id").eq("checkout_id", c.id).eq("channel", "whatsapp").neq("status", "failed").limit(1);
-    if (prev?.length) { skipped++; continue; }
+    if (prev?.length) { skip("already_followed_up"); continue; }
     const { data: oo } = await d.rpc("wa_is_opted_out", { p: phone });
-    if (oo) { skipped++; continue; }
+    if (oo) { skip("opted_out"); continue; }
 
     // placed an order after leaving this cart? then do not nag (orders.created_at is a timestamp)
     const { data: mine } = await d.from("orders").select("id,created_at").ilike("phone", `%${phone}`).limit(30);
-    if ((mine ?? []).some((o: any) => ms(o.created_at) > last)) { skipped++; continue; }
+    if ((mine ?? []).some((o: any) => ms(o.created_at) > last)) { skip("ordered_since"); continue; }
 
     const items = (c.items ?? []).map((i: any) => `${i.name}${i.qty > 1 ? " x" + i.qty : ""}`).join(", ") || "your items";
     const r = await sendTemplate({ to: phone, template: env("WA_TPL_FOLLOWUP") || "toa_cart_followup", params: [firstName(c.name), items, `${SHOP()}/#r=${c.token}`], names: ["customer_name", "items", "link"], ref: "followup:" + c.id });
@@ -42,7 +48,9 @@ async function cartRecovery() {
     r.ok ? sent++ : failed++;
     await sleep(150);
   }
-  return { due: q.data?.length ?? 0, sent, skipped, failed };
+  const out = { due: q.data?.length ?? 0, sent, skipped, failed, why };
+  console.log("cart-recovery run", JSON.stringify(out));
+  return out;
 }
 
 async function retryConfirmations() {

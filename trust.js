@@ -57,30 +57,36 @@
  function reviewPhotoSrc(value,bucket){var p=String(value||"").trim();if(!p)return"";if(/^https?:\/\//i.test(p))return p;if(/^[a-z][a-z0-9+.-]*:/i.test(p))return"";var s=db();return s?s.storage.from(bucket).getPublicUrl(p).data.publicUrl:""}
  function photosOf(x){var a=x.photo_urls;if(typeof a=="string"){try{a=JSON.parse(a)}catch(e){a=[a]}}var out=Array.isArray(a)?a.map(function(p){return reviewPhotoSrc(p,"review-photos")}).filter(Boolean):[],p=reviewPhotoSrc(x.photo_url,"product-images");if(p&&out.indexOf(p)<0)out.unshift(p);return out}
  function card(x,i,clone){var ph=photosOf(x),nm=E(x.name||"Customer"),ini=E((x.name||"C").trim().charAt(0).toUpperCase());
-  return'<article class="rv-card'+(ph.length?" rv-has-photo":"")+'" '+(clone?'aria-hidden="true"':"")+'>'+(ph.length?'<button type="button" class="rv-ph" data-i="'+i+'" data-k="0" '+(clone?'tabindex="-1"':"")+' aria-label="View customer photos"><img src="'+E(ph[0])+'" alt="" decoding="async" draggable="false">'+(ph.length>1?'<span class="rv-more">+'+(ph.length-1)+'</span>':"")+'</button>':"")+
+  return'<article class="rv-card'+(ph.length?" rv-has-photo":"")+'" '+(clone?'aria-hidden="true"':"")+'>'+(ph.length?'<button type="button" class="rv-ph" data-i="'+i+'" data-k="0" '+(clone?'tabindex="-1"':"")+' aria-label="View customer photos"><img src="'+E(ph[0])+'" alt="" loading="lazy" decoding="async" draggable="false">'+(ph.length>1?'<span class="rv-more">+'+(ph.length-1)+'</span>':"")+'</button>':"")+
   '<div class="rv-bd"><span class="t5-st" aria-label="'+x.rating+' out of 5">'+stars(x.rating)+'</span><p>'+E(x.body)+'</p></div><footer><span class="rv-av">'+ini+'</span><span><b>'+nm+'</b><small>'+(ago(x.created_at)||"Customer")+'</small></span></footer></article>'}
  function row(list,rev,dur){var base=list.map(function(x,i){return{x:x,i:i}}),rep=base;while(rep.length<6&&base.length)rep=rep.concat(base);
   var g=function(c){return'<div class="rv-group">'+rep.map(function(o){return card(o.x,o.i,c)}).join("")+'</div>'};
   return'<div class="rv-row'+(rev?" rv-rev":"")+'" style="--rv-dur:'+Math.max(30,rep.length*7+dur)+'s"><div class="rv-track">'+g(false)+g(true)+'</div></div>'}
+ /* Touch devices (iPhone/iPad): iOS Safari drops CSS-animated layers and long scrolled areas, so the reviews are moved by JS instead.
+    Same speed as the CSS slide. Only one set of cards exists; the first card is moved to the end as it leaves the screen, so the scroll position never gets large and the feed never runs out. Touch pauses it; it resumes 2.5s later. */
+ var AR={on:false,rows:[],last:0};
+ function arRot(r){var e=r.el,g=r.g,f,w,n=0;
+  while(n++<30&&(f=g.firstElementChild)){w=f.offsetWidth+r.gap;if(w<=r.gap||r.x<w)break;g.appendChild(f);r.x-=w;e.scrollLeft=r.x}}
+ function autoTick(t){var dt=Math.min(64,t-(AR.last||t));AR.last=t;
+  AR.rows.forEach(function(r){var e=r.el;if(!e.isConnected||!r.vis||t<r.hold)return;
+   r.x+=r.speed*dt/1000;e.scrollLeft=r.x;arRot(r)});
+  requestAnimationFrame(autoTick)}
+ function autoRun(){
+  var touch=matchMedia("(hover:none),(pointer:coarse)").matches,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if(!touch||calm)return;
+  AR.rows=[].slice.call(document.querySelectorAll(".rv-row")).map(function(e){
+   var gs=e.querySelectorAll(".rv-group"),g=gs[0];if(!g)return null;
+   var dur=parseFloat(getComputedStyle(e).getPropertyValue("--rv-dur"))||48,speed=g.getBoundingClientRect().width/dur;
+   for(var i=1;i<gs.length;i++)gs[i].remove();
+   var r={el:e,g:g,speed:speed||45,gap:parseFloat(getComputedStyle(g).columnGap)||16,x:0,hold:0,vis:true};
+   e.scrollLeft=0;
+   var stop=function(){r.hold=Infinity},go=function(){r.x=e.scrollLeft;r.hold=performance.now()+2500};
+   e.addEventListener("touchstart",stop,{passive:true});e.addEventListener("touchend",go,{passive:true});e.addEventListener("touchcancel",go,{passive:true});
+   if("IntersectionObserver" in window)new IntersectionObserver(function(es){r.vis=es[es.length-1].isIntersecting}).observe(e);
+   return r}).filter(Boolean);
+  if(!AR.on){AR.on=true;requestAnimationFrame(autoTick)}}
  function drawFeed(L){var el=$("t5-rg");if(!el)return;if(!L.length){el.innerHTML="";return}
-  el.innerHTML=row(L,false,0);keepRunning();autoSlide(el)}
- /* Touch devices: native scroller + gentle auto-slide (paused while the finger is down or just lifted, and while off screen) */
- var asRaf=0;
- function autoSlide(feed){if(asRaf){cancelAnimationFrame(asRaf);asRaf=0}
-  var row=feed.querySelector(".rv-row"),g=row&&row.querySelector(".rv-group");
-  if(!row||!g||!matchMedia("(hover:none) and (pointer:coarse)").matches||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-  var pos=row.scrollLeft,last=0,hold=0,down=false,vis=true;
-  function pause(ms){hold=Date.now()+ms}
-  row.addEventListener("touchstart",function(){down=true;pause(3000)},{passive:true});
-  row.addEventListener("touchend",function(){down=false;pause(2500)},{passive:true});
-  row.addEventListener("touchcancel",function(){down=false;pause(2500)},{passive:true});
-  row.addEventListener("scroll",function(){if(down||Date.now()<hold)pos=row.scrollLeft},{passive:true});
-  if("IntersectionObserver" in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(row);
-  function step(t){asRaf=requestAnimationFrame(step);var dt=Math.min(64,t-(last||t));last=t;
-   if(!vis||down||Date.now()<hold||document.hidden)return;
-   var w=g.offsetWidth;if(!w)return;
-   pos+=dt*0.035;if(pos>=w)pos-=w;row.scrollLeft=pos}
-  asRaf=requestAnimationFrame(step)}
+  el.innerHTML=row(L,false,0);keepRunning();autoRun()}
  var lb;function lightbox(i,k){var ph=photosOf(RV[i]);if(!ph.length)return;if(!lb){lb=document.createElement("div");lb.className="rv-lb";lb.hidden=true;lb.innerHTML='<button type="button" class="rv-lbx" aria-label="Close">×</button><button type="button" class="rv-lbn rv-lbp" aria-label="Previous">‹</button><img alt="Customer photo"><button type="button" class="rv-lbn rv-lbf" aria-label="Next">›</button><p></p>';document.body.appendChild(lb);
    lb.onclick=function(e){if(e.target===lb||e.target.classList.contains("rv-lbx"))lb.hidden=true;else if(e.target.closest(".rv-lbn")){lb._k=(lb._k+(e.target.classList.contains("rv-lbf")?1:-1)+lb._p.length)%lb._p.length;show()}};
    document.addEventListener("keydown",function(e){if(lb.hidden)return;if(e.key=="Escape")lb.hidden=true;if(e.key=="ArrowRight")lb.querySelector(".rv-lbf").click();if(e.key=="ArrowLeft")lb.querySelector(".rv-lbp").click()})}

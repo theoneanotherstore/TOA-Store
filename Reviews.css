@@ -57,3 +57,15 @@
 .rv-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .rv-viewall{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 24px;border-radius:999px;border:1.5px solid #17120e;background:#fff;color:#17120e;font:700 13.5px Roboto,sans-serif;letter-spacing:.02em;white-space:nowrap;text-decoration:none;transition:background .2s,color .2s}
 .rv-viewall:hover{background:#17120e;color:#fff}
+
+/* ---- iPhone / iPad fix ----
+   WebKit drops the paint layer of a very wide, transform-animated track that sits inside overflow:hidden + mask + isolation
+   (cards show half-painted, then the whole row vanishes). On touch devices the row is a plain native scroller instead;
+   trust.js nudges its scrollLeft to keep the gentle auto-slide. */
+@media(hover:none) and (pointer:coarse){
+.rv-row{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;-webkit-mask-image:none;mask-image:none;isolation:auto;scrollbar-width:none;padding:4px 0 26px;margin-bottom:-18px}
+.rv-row::-webkit-scrollbar{display:none}
+.rv-track{-webkit-animation:none;animation:none;transform:none;-webkit-transform:none;will-change:auto;-webkit-backface-visibility:visible;backface-visibility:visible}
+.rv-group:first-child{padding-left:5vw}
+.rv-card{transition:none}
+}

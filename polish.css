@@ -10,10 +10,10 @@
  .hm-dots{bottom:76px}
  .hm-actions{position:absolute;left:0;right:0;bottom:16px;flex-wrap:nowrap;gap:10px;padding:0 5vw}
  .hmhero .hm-actions a.btn{flex:1 1 0;min-width:0;min-height:48px;padding:0 12px;font-size:14px;white-space:nowrap}
- .hmhero .hm-actions a.btn:first-child{background:linear-gradient(135deg,#ffa35c 0%,#ff6a00 55%,#e85a00 100%);color:#fff;box-shadow:0 6px 16px rgba(255,106,0,.3)}
- .hmhero .hm-actions a.btn:first-child:active{background:linear-gradient(135deg,#ff6a00,#c2500a);transform:scale(.97)}
- .hmhero .hm-actions a.btn:last-child{background:linear-gradient(135deg,#ffa35c 0%,#ff6a00 55%,#e85a00 100%);color:#fff;border:0;box-shadow:0 6px 16px rgba(255,106,0,.3)}
- .hmhero .hm-actions a.btn:last-child:active{background:linear-gradient(135deg,#ff6a00,#c2500a);transform:scale(.97)}
+ .hmhero .hm-actions a.btn:first-child{background:#000;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+ .hmhero .hm-actions a.btn:first-child:active{background:#2b2b2b;transform:scale(.97)}
+ .hmhero .hm-actions a.btn:last-child{background:#000;color:#fff;border:0;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+ .hmhero .hm-actions a.btn:last-child:active{background:#2b2b2b;transform:scale(.97)}
 }
 
 /* ===== 1. Top strip: calm dark bar instead of a bright orange block; edges fade so cut text does not look broken ===== */

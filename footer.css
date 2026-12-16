@@ -29,3 +29,14 @@ footer.ft .ft-collab a:hover{text-decoration:underline;text-underline-offset:4px
 }
 footer.ft .ft-links .ft-home{color:inherit;text-decoration:none}
 footer.ft .ft-links .ft-home:hover,footer.ft .ft-links .ft-home:focus-visible{color:#ff8a1f;text-decoration:underline;text-underline-offset:4px}
+
+/* Tap targets on touch screens: every footer link gets at least a 44px-tall hit area.
+   (They were 14-18px tall, so people kept hitting the neighbouring link.) */
+@media(pointer:coarse){
+ footer.ft .ft-links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 4px}
+ footer.ft .ft-links{row-gap:0}
+ /* links that sit inside a line of text: grow the hit area with padding and cancel it with a negative margin, so the layout does not move */
+ footer.ft .ft-links .ft-home{display:inline-block;min-height:0;padding:12px 6px;margin:-12px -6px}
+ footer.ft .ft-collab a{display:inline-block;padding:12px 6px;margin:-12px -6px}
+ .fband a{display:inline-block;padding:13px 4px;margin:-13px -4px}
+}

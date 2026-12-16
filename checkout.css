@@ -34,7 +34,7 @@ dialog.wide[data-co]{width:min(96vw,1000px)}
 
 .k9-fd{display:grid;gap:5px}
 .k9-fd label{font-size:13px;font-weight:500}
-.k9-fd input,.k9-fd select,.k9-fd textarea{width:100%;font-size:15px}
+.k9-fd input,.k9-fd select,.k9-fd textarea{width:100%;font-size:16px}
 .k9-fd [aria-invalid="true"]{border-color:#dc2626;background:#fff8f8}
 .k9-er{color:#b91c1c;font-size:12.5px}
 .k9-er:empty{display:none}
@@ -50,7 +50,7 @@ dialog.wide[data-co]{width:min(96vw,1000px)}
 .k9-opt.off{opacity:.6;cursor:not-allowed}
 .k9-opt input{width:auto;margin-top:4px}
 .k9-opt small{display:block;color:var(--mut);margin-top:2px}
-.k9-soon{font-style:normal;font-size:11px;font-weight:700;background:#f3ebe2;color:var(--mut);border-radius:99px;padding:2px 8px;margin-left:6px}
+.k9-soon{font-style:normal;font-size:12px;font-weight:700;background:#f3ebe2;color:var(--mut);border-radius:99px;padding:2px 8px;margin-left:6px}
 .k9-box{display:grid;gap:8px;padding:14px;border-radius:16px;background:var(--peach)}
 .k9-st{border-radius:14px;padding:12px 14px;font-size:13.5px;display:grid;gap:8px}
 .k9-st.work{background:var(--peach)}
@@ -95,7 +95,7 @@ dialog.wide[data-co]{overflow-x:hidden}
 .k9-cp{display:grid;gap:6px}
 .k9-cp label{font-size:13px;font-weight:500}
 .k9-cpr{display:flex;gap:8px}
-.k9-cpr input{flex:1;min-width:0;font-size:15px;text-transform:uppercase;letter-spacing:.06em}
+.k9-cpr input{flex:1;min-width:0;font-size:16px;text-transform:uppercase;letter-spacing:.06em}
 .k9-cpr button,.k9-cpok button{white-space:nowrap}
 .k9-cpok{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--peach);font-size:13.5px}
 .k9-disc b,.k9-disc span{color:#15803d}

@@ -21,3 +21,9 @@ main.pol li{margin-bottom:4px}
 main.pol a.lnk{color:var(--o2);text-decoration:underline;text-underline-offset:3px}
 .ph{margin:6px 0 0;padding:18px 20px;border:1.5px dashed #e5cdb5;border-radius:14px;background:var(--peach);max-width:75ch}
 .ph p{margin:0;color:var(--mut)}
+
+/* touch screens: bigger tap areas without moving anything (padding is cancelled by a negative margin) */
+@media(pointer:coarse){
+  .logo{padding:13px 0;margin-block:-7px}
+  main.pol a.lnk{display:inline-block;padding:12px 0;margin:-12px 0}
+}

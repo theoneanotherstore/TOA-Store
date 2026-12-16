@@ -83,7 +83,7 @@ main.acc{flex:1 0 auto;width:100%;padding:clamp(24px,5vw,56px) var(--gx) 40px;ba
 .ord{border:1px solid #e5e5e5;border-radius:10px;margin:0 0 16px;overflow:hidden;background:#fff}
 .ord-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 16px;background:#faf8f5;border-bottom:1px solid #eee}
 .ord-h b{display:block;font:700 16px Roboto,sans-serif;letter-spacing:.02em;word-break:break-all}
-.chip{flex:none;padding:4px 10px;border-radius:99px;font:700 11.5px Roboto,sans-serif;letter-spacing:.05em;text-transform:uppercase;background:#eee;color:#444}
+.chip{flex:none;padding:4px 10px;border-radius:99px;font:700 12px Roboto,sans-serif;letter-spacing:.05em;text-transform:uppercase;background:#eee;color:#444}
 .chip.s-pending{background:#fff1d6;color:#8a5a00}
 .chip.s-confirmed{background:#e2eefc;color:#134a96}
 .chip.s-shipped{background:#efe6fb;color:#5b2aa8}
@@ -94,7 +94,7 @@ main.acc{flex:1 0 auto;width:100%;padding:clamp(24px,5vw,56px) var(--gx) 40px;ba
 .ord-items li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14.5px;color:#3a332d}
 .ord-items li span:last-child{flex:none;color:var(--mut)}
 .stp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 14px;padding:0;list-style:none}
-.stp li{position:relative;padding-top:14px;text-align:center;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:#a3a3a3;font-weight:500}
+.stp li{position:relative;padding-top:14px;text-align:center;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#a3a3a3;font-weight:500}
 .stp li:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:4px;background:#e7e7e7}
 .stp li.on{color:var(--ink)}
 .stp li.on:before{background:var(--o)}

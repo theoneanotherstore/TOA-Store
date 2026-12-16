@@ -70,6 +70,15 @@ textarea {
   font-size: 13.5px;
 }
 
+/* iOS Safari zooms the whole page when a field under 16px gets focus - touch devices get 16px */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 textarea {
   min-height: 100px;
   resize: vertical;
@@ -171,7 +180,7 @@ header nav {
   border-radius: 9px;
   background: var(--o);
   color: #fff;
-  font: 700 10px/17px Roboto, sans-serif;
+  font: 700 11px/17px Roboto, sans-serif;
   text-align: center;
 }
 
@@ -253,7 +262,7 @@ header nav {
 .band {
   background: #ff6a00;
   color: #4c3322;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: .08em;
 }
 
@@ -364,7 +373,7 @@ h2 {
 .eyebrow {
   margin-bottom: 12px;
   color: var(--o2);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: .16em;
 }
 

@@ -507,7 +507,7 @@ h2 {
   padding: 0 5vw;
 }
 
-/* Both buttons orange, with hover / press effect */
+/* Both buttons solid black (no gradient), with hover / press effect */
 .hmhero .hm-actions a.btn {
   min-height: 52px;
   padding: 0 34px;
@@ -517,30 +517,30 @@ h2 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #ff9a45, #ed6a18);
-  color: #24170f;
-  box-shadow: 0 8px 20px rgba(237, 106, 24, .28);
+  background: #000;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
   transition: background .25s ease, color .25s ease, transform .2s ease, box-shadow .25s ease;
 }
 
 .hmhero .hm-actions a.btn:active {
   transform: scale(.97);
-  background: linear-gradient(135deg, #ed6a18, #c2500a);
+  background: #2b2b2b;
   color: #fff;
 }
 
 .hmhero .hm-actions a.btn:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 2px;
-  box-shadow: 0 0 0 6px rgba(237, 106, 24, .55);
+  box-shadow: 0 0 0 6px rgba(0, 0, 0, .55);
 }
 
 @media (hover: hover) {
   .hmhero .hm-actions a.btn:hover {
-    background: linear-gradient(135deg, #ed6a18, #c2500a);
+    background: #2b2b2b;
     color: #fff;
     transform: translateY(-2px);
-    box-shadow: 0 14px 28px rgba(194, 80, 10, .40);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, .35);
   }
 }
 

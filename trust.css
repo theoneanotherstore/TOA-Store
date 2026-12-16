@@ -73,3 +73,6 @@ button.t5-chip{cursor:pointer;color:var(--o2);border-color:#f3cfae;background:va
 .t5-carousel{overflow-x:auto;-webkit-overflow-scrolling:touch;-webkit-mask-image:none;mask-image:none}
 .t5-carousel__track{-webkit-animation:none;animation:none}
 }
+
+/* touch screens: the "Follow on Facebook" pill was 39px tall */
+@media(pointer:coarse){.t5-social__profile{min-height:44px}}

@@ -71,3 +71,19 @@ label:has(>input[type=checkbox]),.k9-chk,#acct .ac-ck{display:flex;align-items:f
 .k9-act>span:empty{display:none}
 .k9-act>.pri:last-child{margin-left:auto}                  /* single "Continue" button sits on the right like the other steps */
 .k9-act{margin-top:4px}
+
+/* 5. Small tablets (701-820px): the desktop header has to fit on ONE row. Before this, the logo was squeezed
+      and clipped by up to 12px and "All products / Orders" wrapped onto two lines (header grew 72px -> 105px). */
+@media(min-width:701px) and (max-width:820px){
+  header.top{padding-inline:3vw;gap:4px}
+  header.top .logo{flex:none}                      /* never shrink / clip the animated logo */
+  #nav{flex:0 0 auto}                              /* nav keeps its natural width ... */
+  .nbs{flex-wrap:nowrap}                           /* ... and its two links stay side by side */
+  .nb{white-space:nowrap;padding-inline:8px}
+  .search-form{flex:1 1 170px;min-width:140px}     /* the search box gives up the spare space instead */
+}
+
+/* 6. Touch screens: bigger tap area for the logo (it was 29px tall). The header is 58-72px tall anyway, so the layout does not change. */
+@media(pointer:coarse){
+  header.top .logo{padding-block:13px}
+}
